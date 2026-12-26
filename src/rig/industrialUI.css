@@ -1,0 +1,61 @@
+/* Graphite overlays stay consistent across the illuminated plant and the
+   dark inspection studio. Amber belongs to warnings and active equipment. */
+.rigapp{
+  --mint:#78e0ea;--lit:#c6f5fc;--line:#ccdfec33;--glass:#171d22ed;
+  --instrument:linear-gradient(135deg,#232b31f2,#11171df2);
+  --instrument-border:#c7dbe335;
+  --instrument-shadow:inset 0 1px 0 #ffffff09,0 5px 14px #030b1240
+}
+.rigapp:not(.overview)>header,.rigapp>footer,.rigapp .waTop,.rigapp .flTop{
+  background:linear-gradient(100deg,#161a1e,#22282e 58%,#181e23);
+  border-color:var(--instrument-border)
+}
+.rigapp.overview>header{background:linear-gradient(#0a0f15ed,#0c111695 55%,transparent)}
+.rigapp.overview .edgeFade{
+  background:linear-gradient(#080e1485,transparent 14%,transparent 77%,#05090ed9),
+    radial-gradient(ellipse at 50% 47%,transparent 50%,#111b2320 74%,#070e1645)
+}
+.rigapp.closeup:not(.presenting) .edgeFade{
+  background:linear-gradient(180deg,#12171c65,transparent 17%,transparent 79%,#10161eaf),
+    radial-gradient(ellipse 34% 37% at left top,#0b1017ee,transparent)
+}
+.rigapp .campusStrip :is(.productionPalette,.viewDock,.timeMenu button),
+.rigapp .mapLayers .layerStack,.rigapp .campusTargets .stageBeacon .anchorTag,
+.rigapp .engRoom.rdOverview .engPin:not(.rdSpot,:hover,:focus-visible){
+  background:var(--instrument);border-radius:5px;box-shadow:var(--instrument-shadow)
+}
+.rigapp .campusTargets .stageBeacon:not(.attention,.targeted) .anchorTag,
+.rigapp .campusStrip :is(.productionPalette,.viewDock),.rigapp .mapLayers .layerStack{
+  border-color:var(--instrument-border)
+}
+.rigapp .campusTargets .stageBeacon:not(.attention,.targeted) code{color:#afd4e6}
+.rigapp .campusTargets .officeBeacon{--spot:#78e0ea}
+.rigapp .campusTargets .officeBeacon .anchorTag{
+  background:linear-gradient(114deg,#c3f6fc,#76daed);border-color:#c7f7ff;
+  color:#0a2630;box-shadow:0 3px 14px #061b2a77
+}
+.rigapp .campusTargets .officeBeacon:is(:hover,:focus-visible,.targeted) .anchorTag{background:#d5fbff}
+.rigapp .campusTargets .anchor>i,.rigapp .engRoom .engPin i:after{box-shadow:0 0 0 3px #0a121b7a}
+.rigapp .productionPalette button:first-child,
+.rigapp .layerStack button[aria-pressed=true]{background:#53c5ed1f;border-color:#62dcf255}
+.rigapp .engRoom.rdOverview .engPin.rdSpot{--spot:var(--mint);background:#13323df5;border-color:#83dbea99;box-shadow:var(--instrument-shadow)}
+.rigapp .engRoom.rdOverview .engTint{background:linear-gradient(#080d13c7,transparent 16%,transparent 78%,#080c12cc)}
+.rigapp .engRoom .engPanel{
+  background:linear-gradient(132deg,#283239c9,#121a22e6);
+  box-shadow:var(--instrument-shadow);border-color:#b8d5e24d;border-radius:6px;
+  backdrop-filter:blur(20px) saturate(.87) brightness(.77)
+}
+.rigapp.unified:is(.design,.processBench){--xline:#91acbe40;--xpop:#77d9f2}
+.rigapp.unified :is(.rigTree,.desk,.revealBar,.sceneAccess.resetView),
+.rigapp.operationsBench .wa :is(.waPane,.waTime,.pmChart){
+  background:linear-gradient(136deg,#1c252ded,#10171ff5);
+  border-color:var(--xline);box-shadow:var(--instrument-shadow);border-radius:6px
+}
+.rigapp.operationsBench>.wa{background:radial-gradient(ellipse at 48% 42%,#303c46,#10171e 73%)}
+.operationsBench .waWorld:after{background:linear-gradient(#10171e96,transparent 19%,transparent 84%,#10171ec9)}
+.rigapp .wa .waFoot,.rigapp .pwModes,.rigapp .deskFoot{background:#0c141c63}
+.rigapp.unified .productBack{background:#83dded;border-color:#b5eefb}
+.rigapp.unified .productBack:hover{background:#bdf6ff}
+@media (prefers-reduced-transparency:reduce){
+  .rigapp .engRoom .engPanel{backdrop-filter:none;background:#151d24}
+}

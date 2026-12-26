@@ -1,0 +1,14 @@
+.tpAction,.tpReply,.tpResult,.tpDetail,.tpList{display:grid;gap:5px;font:13px/1.55 var(--ui);color:#bbd0db}
+.tpAction{margin:7px 0}
+.rigapp .tpAction button,.rigapp .tpReply .tpBack{padding:7px 4px;font:500 13px/1.45 var(--ui);color:var(--mint,#8ee8ce);width:100%;gap:7px;border:1px solid #85e4ce40;border-radius:4px;background:#71e8d009}
+.rigapp .tpAction button:enabled:hover,.rigapp .tpReply .tpBack:hover,.tpRow:hover,.tpRow[data-active=true]{background:#71e8d014}
+.tpAction small,.tpRow small,.tpList h4 small{display:block;color:#a6bac7;font:12px/1.55 var(--ui)}
+.tpList{margin:14px 0}
+.tpList h4{display:flex;gap:8px;align-items:center;margin:0;padding:4px 0;color:#d6edf5;font:500 14px var(--ui)}
+.tpRow{border-bottom:1px solid #97c6d626}
+.rigapp .tpRow button{width:100%;padding:9px 5px;text-align:left;color:#e6f5ff;font:14px/1.6 var(--ui);gap:6px}
+.tpRow b{margin-left:auto;white-space:nowrap;font:500 12px var(--ui);color:var(--mint,#8ee8ce)}
+.tpResult,.tpDetail{padding:5px 8px 9px;gap:3px}
+.tpResult b,.tpReply>span{color:#8ee8ce}
+.tpList svg,.tpAction svg,.tpReply svg{width:16px;height:16px;flex:none}
+.tpReply>span{display:flex;align-items:center;gap:6px}

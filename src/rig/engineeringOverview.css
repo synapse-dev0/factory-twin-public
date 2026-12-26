@@ -1,0 +1,316 @@
+/* One line above the floor and a schematic along the lower edge. Neither
+   displaces the camera, intercepts dragging on the floor or covers the scene. */
+.engRoom.all{overflow:clip}
+.rdOverview .engHeading{z-index:1;max-width:calc(100% - 2 * var(--pad) - 315px)}
+.rdPurpose{
+  max-width:calc(100vw - 2 * var(--pad));margin:6px 0 0;line-height:1.6;
+  font-size:clamp(12px,.95vw,15px);color:#d0e0e3;text-shadow:0 2px 4px #03080c,0 0 14px #000
+}
+.engRoom.rdOverview .engPin{--spot:#aac8cd}
+.engRoom.rdOverview .engPin.rdSpot{
+  --spot:#91fada;border-color:#95ffe3bb;color:#f8fffd;
+  background:linear-gradient(115deg,#113d39f7,#0e232af2);
+  box-shadow:0 2px 19px #041318aa,0 0 17px #62f4d62b;z-index:2
+}
+.engRoom.rdOverview .engPin i{transform-origin:top center;transform:rotate(var(--tilt,0rad))}
+.engRoom .engPin.rdSpot small{color:var(--mint)}
+/* The workbench comes first. The handoff is secondary and its links
+   only visit a desk. Document approval remains inside the active task. */
+.rdDepartment h3:first-child{margin-top:0}
+.rdDepartment .prChoices{margin:0 0 18px;gap:5px}
+.rdDepartment .prChoices button{flex:1;text-align:center;min-height:36px;padding:5px}
+.rdDepartment .prTools button{padding:13px 5px}
+.rdDepartment .prTools:has(.rdModelView){border-top:0}
+.rdDepartment .prTools .rdModelView{
+  border:1px solid #70eac458;padding:15px 11px;gap:13px;margin-bottom:3px;
+  background:linear-gradient(112deg,#68e5c31a,#396c7412);
+  color:#effffb
+}
+.rdDepartment .rdModelView svg:first-child{width:29px;height:29px}
+.rdDepartment .rdModelView svg:last-child,.rdDepartment .rdModelView b{color:var(--mint)}
+.rdDepartment .rdModelView small{color:#c9dcdd}
+.rdDepartment .prTools button:is(:hover,:focus-visible) svg:last-child{color:var(--mint);transform:translateX(2px)}
+.rdDepartment .rdModelView:is(:hover,:focus-visible){border-color:var(--mint)}
+.rdRole{margin-top:19px}
+/* Task choices stay inside the overview at both panel sizes. */
+.rdOverviewBody .rdTaskList{margin:17px -1px 0;padding-top:2px;border-top:1px solid #b8f5ee35}
+.rdTaskList .rdPickTask{
+  width:100%;min-height:44px;padding:6px 0;justify-content:flex-start;
+  font-size:15px;font-weight:500;letter-spacing:.03em;color:#eefcfb;gap:8px
+}
+.rdTaskList .rdPickTask svg:first-child{color:var(--mint);width:19px;height:19px}
+.rdTaskList .rdPickTask small{font:12px var(--mono,monospace);color:var(--mint);border:1px solid #87eacc38;background:#78d6bc10;padding:2px 6px;border-radius:4px}
+.rdTaskList .rdPickTask svg:last-child{margin-left:auto;color:#a0c6cd}
+.rdTaskList .rdPickTask[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.rdTaskList #rdTaskRows[hidden]{display:none}
+.rdTaskList h4,.rdTaskFilter{display:flex;align-items:center;gap:7px;color:#e4f5f7;font-weight:500;font-size:13px;margin:1px 0 4px}
+.rdTaskList h4 small{color:#9cb9c6;font:12px var(--serial);font-weight:400}
+.rdTaskFilter{justify-content:space-between;gap:10px}
+.rdTaskFilter button{color:var(--mint);font-size:12px;gap:2px;min-height:28px}
+.rdTaskFilter b{font-weight:500}
+.rdTaskList section+section{margin-top:14px}
+.rdTaskList .prChoices button{flex:1 1 28%;padding-inline:4px;text-align:center}
+.rdTaskList p{margin:2px 0 8px;line-height:1.5;color:#bad1d9}
+.prComponents .prChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.prComponents .prChoices button{text-align:center;padding-inline:3px}
+/* The department describes the design process. Only the task screen can sign. */
+.engRoom .rdPanelNav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:4px 16px 4px 10px;border-bottom:1px solid #b3d6d325;background:#71d6b808}
+.engRoom .rdPanelNav span{font-size:12px;color:#a2b9c3}
+.engRoom .rdPanelNav button,.engRoom .rdFloorBack{font-size:13px;color:var(--mint);gap:4px;min-height:32px;padding:0 5px;pointer-events:auto}
+.engRoom .rdPanelNav svg,.engRoom .rdFloorBack svg{height:16px;width:16px}
+.engRoom .rdPanelNav button:is(:hover,:focus-visible),.engRoom .rdFloorBack:hover{color:#fff;background:#7cf8d416}
+.engRoom .rdFloorBack{order:2;justify-self:start;margin-left:-6px;min-height:26px;font-size:12px}
+.rdTaskList .rdTasks .rdTaskButton{width:100%;text-align:left;display:flex;align-items:center;padding:9px 1px;gap:8px;border-bottom:1px solid var(--thin);min-height:53px}
+.rdTaskList .rdTasks>div:first-child>.rdTaskButton{border-top:1px solid var(--thin)}
+.rdTaskList .rdTasks .rdTaskButton>span{flex:1;min-width:0;display:grid;gap:3px}
+.rdTasks strong{font-weight:500;color:#e2eff3;font-size:13px}
+.rdTasks .rdTaskButton:hover strong,.rdTasks b.released{color:var(--mint)}
+.rdTasks .rdTaskButton span small{color:#b0c7d1;font-size:11px;line-height:1.35}
+.rdTasks .rdTaskButton b{font-size:12px;color:#efc481;font-weight:400}
+.rdTasks .rdTaskButton>svg{color:var(--muted)}
+.rdTaskList .rdTasks .rdTaskButton.rdChanged{background:linear-gradient(90deg,#6addbd13,transparent);padding-left:10px;border-left:2px solid var(--mint)}
+@media(min-width:761px){
+  .engRoom.detail .engPanel.projectPanel{bottom:auto;max-height:calc(100% - 2 * var(--pad))}
+  .projectPanel .prScroll{flex:0 1 auto}
+}
+@media(max-width:760px),(max-height:760px){
+  .rdDepartment .prChoices{margin-bottom:11px}
+  .rdDepartment .prTools button,.rdDepartment .prTools .rdModelView{padding-block:9px}
+  .rdDepartment .prTools button span{gap:2px}
+  .rdRole{margin-top:12px}
+
+}
+/* Department labels stay anchored at the same point as their captions open. */
+.rdOverview .engPin .deptTitle{min-height:39px;padding:7px 10px;gap:8px}
+.rdOverview .engPin .deptTitle>.rdSymbol{width:18px;height:18px;margin-left:0}
+.rdOverview .engPin .deptTitle>svg:last-child{width:13px;height:13px;opacity:.78}
+.rdOverview .engPin.rdSpot .deptTitle{padding-block:9px}
+.rdOverview .engPin.rdSpot .rdSymbol{color:var(--mint)}
+.rdOverview .engPin.rdSpot small{display:block;margin-top:2px}
+.rdOverview.rdTour .engPin:not(.rdSpot){--spot:#a6bcbc;background:#0b151de0;color:#d9e5e8}
+.rdOverview.rdTour .engPin:not(.rdSpot) i:after{box-shadow:0 0 0 3px #06110e75}
+.rdOverview .engPin.rdSpot i:after{width:9px;height:9px;left:-5px;box-shadow:0 0 0 5px #07504799,0 0 15px var(--mint)}
+.rdFocusing .engPin:not(.rdSpot){display:none}
+.rdFocusing .engPin.rdSpot{border-top:2px solid var(--mint)}
+.rdFocusing .engPin.rdSpot i{border-left-width:1.5px;opacity:var(--leaderAlpha,1)}
+.rdTour .engHeading:before{
+  content:'';position:absolute;z-index:-1;inset:-32px -40px -18px -48px;
+  background:linear-gradient(100deg,#081119f5,#0b161fdd 84%,#0b161fa8);
+  mask-image:linear-gradient(to bottom,black calc(100% - 16px),transparent),
+    linear-gradient(to right,black calc(100% - 36px),transparent);
+  mask-composite:intersect
+}
+.rdTour .rdPurpose{color:#f1f7fa}
+.rdPurpose b{white-space:nowrap}
+.rdStep{font-family:var(--serial);font-variant-numeric:tabular-nums;margin-right:.85em}
+.rdSwitch,.rdResume{color:var(--mint);font-size:12px;gap:6px;pointer-events:auto}
+.rdSwitch{margin-left:auto;border-left:1px solid var(--thin);padding-left:10px;min-height:24px}
+.rdSwitch svg.tabler-icon,.rdResume svg.tabler-icon{width:14px}
+.rdReset{position:absolute;padding:9px 11px;background:#0b191fdb;border:1px solid #bddeda40}
+.rdFloorActions{position:absolute;right:var(--pad);top:var(--pad);display:flex;gap:8px;align-items:center}
+.rdFloorActions button{border:1px solid #bcece445;background:#0c1d24b5;backdrop-filter:blur(16px);padding:9px 12px;border-radius:4px}
+.rdFloorActions button:is(:hover,:focus-visible){color:var(--mint);border-color:#83e9d18a;background:#163b42e0}
+.rdReset{bottom:var(--pad);left:var(--pad);color:#cae0e3}
+.rdReset:hover,.rdResume:hover,.rdSwitch:hover{color:#fff}
+.rdSettings{
+  position:fixed;inset:62px var(--pad) auto auto;margin:0;min-width:235px;
+  padding:14px 18px 7px;border:1px solid #bddeda40;box-shadow:0 12px 30px #0005;
+  background:#0c1b21f5;color:#e3eeef;font:13px var(--ui)
+}
+.rdSettings b{display:block;font-weight:500;color:var(--mint);padding-bottom:10px}
+.rigapp header .rdSettings button{border-top:1px solid #bddeda25;min-height:40px;justify-content:space-between;width:100%;gap:18px;font-size:13px}
+.rdSettings button svg{color:var(--mint)}
+.rdSettings button[aria-pressed=false] svg{visibility:hidden}
+.rdSettings small{color:#b6cbcd}
+
+@media(max-width:1000px),(max-height:650px){
+  .rdPurpose{margin-top:3px;font-size:12px}
+  .rdOverview .engPin .deptTitle{padding:4px 6px;gap:5px;min-height:32px}
+  .rdOverview .engPin .deptTitle>.rdSymbol{width:15px;height:15px}
+  .rdOverview .engPin.rdSpot .deptTitle{padding-block:5px}
+  .rdOverview .engPin.rdSpot small{font-size:10px}
+}
+@media(max-width:980px){
+  .rdOverview .engHeading{top:13px;left:15px}
+  .rdPurpose{max-width:calc(100vw - 30px)}
+  .rdFloorActions{top:10px;right:12px;flex-direction:column;align-items:flex-end;gap:5px}
+  .rdFloorActions button{padding:5px 8px}
+  .rdOverview .engHeading{max-width:calc(100% - 148px)}
+  .rdReset{left:12px;bottom:16px}
+}
+@media(max-width:760px){
+  .rdOverview .engPin .deptTitle>svg:last-child{display:none}
+  .rdOverview .engPin .deptTitle{gap:4px;min-height:29px}
+  .rdOverview .engPin.rdSpot small{display:none}
+  .rdReset{bottom:75px;padding:7px}
+  .engRoom.detail .rdReset{bottom:62%}
+  .engRoom.dpWide .rdReset{display:none}
+}
+@media(max-width:560px){
+  .rdPurpose{font-size:11.5px}
+  .rdDepartment .prTools button{padding-block:9px}
+  .rdOverview .engPin .deptTitle>.rdSymbol{display:none}
+}
+@media(max-height:540px){
+  .rdOverview .engHeading{top:7px}
+  .rdOverview .engHeading h1{font-size:16px}
+  .rdPurpose{font-size:10.5px;line-height:1.35}
+}
+
+/* A shorter display keeps all initial tasks in view, with full details a click away. */
+@media (min-width:761px) and (max-height:1110px){
+  .rdOverviewBody .rdDepartment .prChoices{margin-bottom:10px}
+  .rdOverviewBody .rdDepartment .prTools .rdModelView{padding-block:9px}
+  .rdOverviewBody .rdRole{margin-top:12px}
+  .rdOverviewBody .rdTaskList{margin-top:12px}
+  .rdTaskList .rdPickTask{min-height:37px}
+  .rdTaskList .rdTasks .rdTaskButton{min-height:42px;padding:5px 2px}
+  .rdTaskList .rdTasks .rdTaskButton>span{gap:1px}
+  .rdTaskList section+section{margin-top:9px}
+}
+@media (min-width:761px) and (max-height:955px){
+  .rdOverviewBody .rdTaskList .rdTasks .rdTaskButton:not(.rdChanged){min-height:34px;padding-block:5px}
+  .rdTaskList .rdTasks .rdTaskButton:not(.rdChanged)>span{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px}
+  .rdOverviewBody .rdTaskList p{margin:1px 0 5px}
+  .rdOverviewBody .rdTaskList{margin-top:8px}
+}
+@media (min-width:761px) and (max-height:865px){
+  .rdOverviewBody .rdTaskList .rdTasks .rdTaskButton:not(.rdChanged){min-height:30px;padding-block:3px}
+  .rdOverviewBody .rdTaskList .rdPickTask{min-height:33px;padding:4px 0}
+  .prScroll.rdOverviewBody{padding-block:9px}
+}
+@media (min-width:761px) and (max-height:790px){
+  .engRoom .engPanel:has(.rdOverviewBody) .engPanelHead{padding-block:6px}
+  .rdOverviewBody .rdDepartment h3{margin-bottom:5px}
+  .rdOverviewBody .rdRole{margin-top:7px}
+  .rdOverviewBody .rdDepartment .prTools .rdModelView{padding-block:6px}
+  .rdOverviewBody .rdDepartment .prChoices{margin-bottom:7px}
+  .rdOverviewBody .rdTaskList section+section{margin-top:5px}
+}
+@media (min-width:1220px) and (max-height:760px){
+  .rdOverviewBody .rdTaskList section:has(>p){display:flex;align-items:baseline;gap:0 9px;flex-wrap:wrap}
+  .rdOverviewBody .rdTaskList section>.rdTasks{flex-basis:100%}
+}
+.rdTasks [aria-current=step] em{color:var(--mint);font-style:normal}
+.rdTasks [aria-current=step]{background-color:#74f1c709}
+/* Peer navigation at floor level. The amber plant endpoint is off-site. */
+.rdPurpose b{color:var(--mint);font-weight:550;margin-right:.75em;padding-right:.75em;border-right:1px solid #aae6df66}
+.rdRoute{
+  --navInk:var(--mint);position:absolute;bottom:clamp(14px,2.25vh,28px);left:50%;
+  transform:translateX(-50%);display:flex;align-items:center;gap:clamp(8px,1.1vw,21px);
+  width:min(1180px,calc(100% - 40px));box-sizing:border-box;padding:7px 15px;
+  background:linear-gradient(115deg,#0c202be6,#0a1922ef 76%,#1e272be6);
+  border:1px solid #acdeed44;box-shadow:inset 0 1px #d6f9ff10,0 9px 35px #01080e66;
+  border-radius:9px;backdrop-filter:blur(18px);color:#dceaf2;pointer-events:auto
+}
+.rdTourControls,.rdRoute .rdPlay{display:flex;align-items:center;gap:8px;flex:none}
+.rdTourControls{min-width:128px;justify-content:center}
+.en .rdTourControls{min-width:154px}
+.rdRoute .rdPlay{font-size:13px;color:var(--lit);white-space:nowrap}
+.rdRoute .rdPlayRing{
+  width:35px;height:35px;position:relative;place-items:center;background:#132f38;
+  color:var(--mint);border-radius:50%;border:1px solid #81e9d450
+}
+.rdRoute .rdEnd{width:28px;height:32px;color:#adc3cd}
+.rdRoute .rdEnd:is(:hover,:focus-visible){color:#fff;background:#ffffff17;border-radius:4px}
+.rdRoute :is(.rdPlay,.rdEnd) svg{width:16px;height:16px}
+.rdTour .rdPlayRing:before{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  background:conic-gradient(var(--mint) var(--elapsed,0%),transparent 0);
+  mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 0)
+}
+.rdRoute .rdPlay:is(:hover,:focus-visible) .rdPlayRing{background:var(--mint);color:#072321}
+.rdTeams{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,1fr);border-inline:1px solid #9fcfd02e;padding-inline:5px}
+.rdRoute :is(.rdNode,.rdDelivery){
+  font-size:clamp(13px,1.07vw,16px);gap:clamp(6px,.7vw,12px);min-height:54px;padding:4px;
+  min-width:0;line-height:1.32;transition:background .18s,color .18s;
+  border-radius:3px;cursor:pointer;text-align:left
+}
+.rdRoute .rdDelivery{--navInk:#ffcf89;flex:none;padding-inline:6px}
+.rdRoute button span{display:grid;gap:3px}
+.rdRoute .rdShort{display:none}
+.rdRoute b{font-weight:550;letter-spacing:.02em}
+.rdRoute small{font-size:clamp(11px,.83vw,13px);color:#a2b9c6}
+.rdRoute :is(.rdNode,.rdDelivery) svg{color:var(--navInk);width:21px;height:21px;flex:none}
+.rdRoute :is(.rdNode,.rdDelivery):is(:hover,:focus-visible,.lit){
+  background:linear-gradient(0deg,#75ecd520,#76dbea08);color:var(--navInk);
+  box-shadow:inset 0 -2px var(--navInk)
+}
+.rdRoute .rdDelivery:is(:hover,:focus-visible,.lit){background:#ffbc4d15}
+.rdRoute :is(.rdNode,.rdDelivery):is(:hover,:focus-visible,.lit) small{color:#def7fa}
+.rdTour .rdRoute :is(.rdNode,.rdDelivery):not(.lit):is(:hover,:focus-visible){
+  color:#fff;background:#d7eeff12;box-shadow:none
+}
+.rdOverview .rdReset{bottom:108px}
+.rdDesignFlow .rdHandoffHead,.rdDesignFlow .rdHandoff{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rdHandoffHead{font-size:12px;color:#abc5ce}
+.rdDesignFlow ul{list-style:none;margin:4px 0 0;padding:0}
+.rdDesignFlow li{padding:9px 0;border-top:1px solid #9ebfcd21}
+.rdDesignFlow li:last-child{padding-bottom:2px}
+.rdDesignFlow li.rdActivePath{background:linear-gradient(90deg,#6addbd16,transparent);box-shadow:inset 2px 0 var(--mint);padding-left:10px;padding-bottom:8px}
+.rdHandoff{font-size:13px;line-height:1.5;color:#eaf4fb}
+.rdHandoff button{color:var(--mint);flex:none;max-width:44%;font-size:13px;gap:3px;min-height:23px;text-align:right}
+.rdHandoff button svg{width:14px;height:14px;flex:none}
+.rdHandoff button:is(:hover,:focus-visible){color:white;text-decoration:underline;text-underline-offset:4px}
+.rdDesignFlow li :is(p,small){display:block;font-size:12px;color:#b5cbd6;line-height:1.55;margin:2px 0 0}
+.rdDesignFlow li small{color:#d0e0e6}
+.rdHandoffHead span:last-child{padding-right:16px}
+@media(max-height:920px){.rdDesignFlow li{padding-block:5px}.rdDesignFlow li p{margin-top:0}}
+@media(max-width:1080px),(max-height:690px){
+  .rdRoute{padding:5px 9px;gap:7px;bottom:12px;width:min(990px,calc(100% - 24px))}
+  .rdRoute :is(.rdNode,.rdDelivery){min-height:42px;font-size:13px;gap:6px;text-align:center}
+  .rdRoute :is(.rdNode,.rdDelivery) small{display:none}
+  .rdRoute :is(.rdNode,.rdDelivery) svg{width:17px;height:17px}
+  .rdOverview .rdReset{bottom:74px}
+}
+@media(max-width:1200px){
+  .en .rdRoute :is(.rdNode,.rdDelivery){white-space:normal;line-height:1.2;font-size:12px}
+  .en .rdRoute .rdNode svg{display:none}
+}
+@media(max-width:980px){
+  .rdRoute .rdTourControls{min-width:62px;gap:3px}
+  .rdRoute .rdPlay b{display:none}
+}
+@media(max-width:820px){
+  .rdRoute{padding:4px 6px;gap:4px;width:calc(100% - 12px)}
+  .rdRoute .rdPlayRing{width:29px;height:29px}
+  .rdRoute :is(.rdNode,.rdDelivery){padding:3px 2px;min-height:35px;font-size:12px}
+  .rdRoute :is(.rdNode,.rdDelivery) svg{display:none}
+  .rdTeams{padding-inline:2px}
+  .en .rdRoute :is(.rdNode,.rdDelivery){font-size:11px}
+  .en .rdDelivery{max-width:54px}
+}
+@media(max-width:540px){
+  .rdRoute :is(.rdNode,.rdDelivery){font-size:11px;white-space:normal}
+  .rdRoute .rdDelivery{max-width:49px}
+  .rdRoute :is(.rdNode,.rdDelivery) b:first-child{display:none}
+  .rdRoute .rdShort{display:block}
+  .rdRoute .rdTeams{grid-template-columns:1fr 1.28fr 1.24fr 1.26fr .86fr}
+  .en .rdRoute :is(.rdNode,.rdDelivery){font-size:10px}
+}
+@media(max-height:540px){
+  .rdRoute{bottom:5px;padding-block:2px}
+  .rdRoute :is(.rdNode,.rdDelivery){min-height:33px}
+  .rdOverview .rdReset{bottom:53px}
+}
+
+.rdGate{
+  width:max-content;white-space:nowrap;position:absolute;transform:translateX(-50%);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:10px;border:1px solid #ffc36999;
+  background:linear-gradient(108deg,#293137ee,#10202aeb);color:#ffd298;
+  padding:10px 14px;box-shadow:0 8px 28px #02090e66;backdrop-filter:blur(14px)
+}
+.rdGate div{display:grid;gap:4px}
+.rdGate b{font-size:14px;font-weight:550}
+.rdGate span{font-size:12px;color:#e6f3f6}
+.rdGate code{font:12px var(--serial);color:#c5dce6}
+.rdOverviewBody .mixBrief[aria-pressed=false]{color:#b2c7ce;background:#0b1b2433;border-color:#65808f4f}
+@media(max-width:710px),(max-height:560px){
+  .rdGate{gap:6px;padding:6px 8px}
+  .rdGate b,.rdGate span,.rdGate code{font-size:11px}
+  .rdGate>svg{display:none}
+}
+
+.rigapp .rdOverviewBody .mixBrief{justify-items:stretch;justify-content:stretch;grid-template-columns:minmax(0,1fr);gap:5px}
+.rigapp .rdOverviewBody .mixBrief[aria-pressed=true]{border-left:2px solid var(--mint)}
+.rdTour .rdGate{z-index:1}

@@ -1,0 +1,306 @@
+/* The return control, BOM tree, inspector and bottom bar inherit the
+   product workbench. The canvas and its projected dimensions share a frame. */
+.rigapp.processBench .processWorld{
+  --dim:#9eb6ce;--fine:12px;--edge:var(--xline);--face:13px;
+  color:#d8e7f4;background:radial-gradient(ellipse at center,#15253c,#0b1017 75%);
+}
+.processWorld:has(.pwRight[hidden]){--x-edge:0px;--x-bottom:7px}
+.processWorld .engCanvas,.pwMarks{position:absolute;inset:0 var(--x-edge) 0 var(--tree);overflow:hidden}
+.processWorld .engCanvas{mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+.pwMarks{pointer-events:none}
+.processWorld .hudOpen{z-index:3;right:var(--safe);top:var(--safe);font-size:13px}
+.processWorld button:focus-visible,.processWorld select:focus-visible{outline:1px solid var(--xpop);outline-offset:-1px}
+.rigapp.processBench .productBack{overflow:hidden}
+.processBench .productBack span{min-width:0;text-overflow:ellipsis;overflow:hidden}
+.rigapp.workbench .pwTree{overflow:auto;scrollbar-width:thin;scrollbar-color:#43637a transparent}
+.pwTree .bomFind,.pwTree .bomTitle,.pwModel{flex:none}
+.pwModel{display:flex;gap:6px;align-items:center;padding:7px 7px 6px;color:#b4effe}
+.pwModel select{appearance:none;min-width:0;max-width:calc(100% - 52px);width:auto;field-sizing:content;cursor:pointer;
+  color:inherit;background:transparent;padding:5px 19px 5px 0;border:0;font:500 13px var(--ui);text-overflow:ellipsis}
+.pwModel select:hover{color:var(--xpop)}
+.pwModel select+svg{margin-left:-22px;width:13px;pointer-events:none}
+.pwModel option{background:#102337;color:#d8e7f4}
+.pwModel small{margin-left:auto;color:#98b1c7;font:11px var(--serial);white-space:nowrap}
+.pwParts{min-height:clamp(125px,19vh,220px);overflow-anchor:none}
+.pwParts small{font-size:11px;flex:none}
+.pwParts .pwPart{scroll-margin-top:53px}
+.pwPart span{flex:1}
+.pwPart svg{margin-left:auto}
+.pwParts .pwAssembly[aria-expanded=true]{position:sticky;top:0;z-index:1;background-color:#102133}
+.rigapp.workbench .pwTree .pwAssembly[aria-expanded=true][aria-pressed=true]{background:#1b3549}
+.pwEmpty{padding:12px 6px;color:var(--dim);font-size:12px}
+.pwEmpty button{margin-top:8px;color:var(--xpop);text-align:left}
+.pwParams h3,.pwParams h4{display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:.025em;font-weight:500;color:#e0ebf5;margin:14px 0 9px}
+.pwParams h4 span{font:11px var(--serial);color:var(--dim)}
+.processWorld .pwParams button[aria-pressed=true]{color:#b4f5ff;border-color:#7de7fb78;background:#1640579e}
+.rigapp.processBench .rigTrail button{width:27px;height:26px;border-radius:4px}
+.rigapp.processBench .rigTrail button:hover{background:#83dcff1c;color:var(--xpop)}
+.pwCenter .rigTrail svg{width:16px}
+.pwCenter .rigTrail code{font-size:11px;color:var(--xpop)}
+.pwOp{min-width:0;display:flex;align-items:center;gap:9px;font-size:12px;margin-right:auto;white-space:nowrap;flex:1}
+.pwOp span{overflow:hidden;text-overflow:ellipsis}
+.pwOp code,.pwOp b{font:12px var(--serial);color:var(--xpop)}
+.pwOp b{color:#ffcf82}
+.rigapp .pwTools button[aria-pressed=true]{color:var(--xpop)}
+.rigapp.processBench .pwTools.revealBar{height:84px;padding:6px 12px 43px;gap:9px}
+.pwOp b{overflow:hidden;text-overflow:ellipsis}
+.pwRail{position:absolute;inset:auto 15px 3px;height:38px}
+.pwRail input{appearance:none;position:absolute;top:0;left:0;width:100%;height:16px;cursor:ew-resize;background:none;margin:0;padding:0}
+.pwRail input::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,var(--xpop) var(--progress),#38536c var(--progress))}
+.rigapp .pwRail input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border:2px solid #cdf7ff;border-radius:50%;margin-top:-4.5px;background:#49bddd;box-shadow:0 0 8px #53ccff99}
+.pwRail input::-moz-range-track{height:3px;background:#38536c}
+.pwRail input::-moz-range-progress{height:3px;background:var(--xpop)}
+.pwRail input::-moz-range-thumb{width:10px;height:10px;border-radius:50%;border:2px solid #cdf7ff;background:#49bddd}
+.rigapp .pwTools .pwRail button{position:absolute;bottom:0;height:22px;transform:translateX(-50%);padding:0 5px;
+  border:0;background:none;color:#a3bdd3;font-size:12px;white-space:nowrap}
+.rigapp .pwTools .pwRail button:first-of-type{transform:none;padding-left:0}
+.rigapp .pwTools .pwRail button:last-of-type{transform:translateX(-100%);padding-right:0}
+.rigapp .pwTools .pwRail button:is([aria-current],:hover,:focus-visible){color:var(--xpop);text-shadow:0 0 10px #75dfff50}
+.pwRail button:before{content:"";position:absolute;left:50%;top:-11px;pointer-events:none;width:2px;height:6px;background:currentColor}
+.pwRail button:is(:first-of-type,:last-of-type):before{display:none}
+.pwBlueprint{margin:0 0 15px;border-block:1px solid var(--xline);font-size:13px}
+.rigapp .pwBlueprint>button{display:flex;justify-content:flex-start;width:100%;font-size:13px;gap:7px;align-items:center;padding:10px 0;cursor:pointer;color:#bcd2e5}
+
+.pwBlueprint button:hover,.pwBlueprint button[aria-expanded=true]{color:var(--xpop)}
+.pwBlueprint button small{margin-left:auto;color:var(--dim);font-size:11px}
+.pwBlueprint button svg{width:16px;height:16px}
+.pwBlueprint button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.pwHandoff{border-top:1px solid var(--xline);padding-top:8px;color:var(--dim);line-height:1.6}
+.pwHandoff>div{display:flex;align-items:center;gap:7px;color:var(--xpop)}
+.pwHandoff>div+div{justify-content:space-between;color:#e2edf7;font-variant-numeric:tabular-nums;flex-wrap:wrap;margin-block:3px}
+.pwHandoff svg{width:14px;height:14px}
+.pwHandoff p{font-size:11px}
+.pwParams,.pwApproval{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#43637a transparent}
+.pwRight .pwParams h4{font-size:13px}
+.pwRight .prChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.pwRight .prChoices button{border:1px solid var(--xline);border-radius:4px;background:#aaccf008;min-height:29px;
+  color:#cee0ed;white-space:normal;font-size:12px;padding:4px}
+.pwParams button:hover,.pwApproval button:hover{background:#8fcbff12;color:var(--xpop)}
+.pwParams button:focus-visible{border-color:var(--xpop)}
+.pwRow,.pwNumber>span,.pwResult{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.pwRow{color:#a2b9cf;padding:7px 0;border-bottom:1px solid #7599b326;font-variant-numeric:tabular-nums}
+.pwRow span{flex:none}
+.pwRow b{font-weight:500;color:#e9f7ff;text-align:right;white-space:normal}
+.pwNumber{display:grid;gap:6px;margin:13px 0 8px}
+.pwNumber output{color:var(--xpop);font:500 14px var(--serial);white-space:nowrap}
+.pwNumber input{width:100%;appearance:none;padding:0;margin:0;height:16px;cursor:pointer;background:transparent}
+.pwNumber input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--xpop) var(--filled),#405770 var(--filled));height:3px;border-radius:8px}
+.rigapp .pwNumber input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-4.5px;background:#10263a;border:2px solid var(--xpop);box-shadow:0 0 0 3px #75dfff16}
+.pwNumber input::-moz-range-thumb{background:var(--xpop)}
+.pwNumber input::-moz-range-track{background:#405770}
+.pwNumber input::-moz-range-progress{background:var(--xpop)}
+.pwResult,.pwSizes{padding:9px;margin:12px 0;background:#091828;border:1px solid var(--edge);border-radius:5px}
+.pwSizes{padding:.42em;margin:.85em 0}
+.pwSizes>div,.pwSizes>button{display:grid;grid-template-columns:1fr 1.4fr .65fr 1.4fr;align-items:center;gap:5px;padding:.52em;width:100%;text-align:left}
+.pwSizes>div:first-child{color:var(--dim);font-size:var(--fine);padding-top:0}
+.pwSizes>button{border:1px solid transparent;border-top-color:var(--edge)}
+.pwSizes b,.pwResult strong{font:500 1.08em var(--serial);white-space:nowrap}
+.pwSizes button[aria-pressed=true] code{color:#fff}
+.pwRight .pwHole{width:100%;font-size:inherit;padding-inline:5px;border:1px solid transparent;border-bottom-color:var(--edge)}
+.pwRight .pwHole b{font:500 .96em var(--serial)}
+.pwSection{margin:.85em 0;color:#ffc37b;font-size:var(--fine);font-variant-numeric:tabular-nums}
+.pwSection>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pwSection>div:first-child span{color:#d1e3ec}
+.pwSection>div.pwReverse{flex-direction:row-reverse}
+.pwSection>div:nth-of-type(2) span:last-child{color:var(--xpop)}
+.pwSection svg{display:block;width:100%;margin:.42em 0}
+.pwSection b{font-weight:500}
+.pwSection p{margin:.72em 0}
+.pwSection p b{color:var(--xpop)}
+.pwSection.pwConflict,.pwSection.pwConflict p{color:#ff9981}
+.processWorld .rdBoreText[role=button]{cursor:pointer;pointer-events:all;outline:none}
+.processWorld [data-finished=true] .rdBoreLeader{color:var(--xpop)}
+.processWorld [data-focus] .rdBoreLeader[data-selected=false]{opacity:.52}
+.processWorld [data-focus] .rdBoreLeader:is(:hover,:focus-within){opacity:1}
+.processWorld .rdBoreLeader:is([data-selected=true],:hover,:focus-within) .rdBoreText rect:first-child{fill:#173546;stroke-opacity:1;stroke-width:2}
+.processWorld .rdBoreText[role=button]:focus-visible rect:first-child{stroke:white}
+.processWorld .rdPlateMarks .pwBoreOutline{stroke-width:3.2;fill:currentColor;fill-opacity:.14}
+.pwSizes svg,.pwSizes code{color:var(--dim)}
+.pwSizes .pwAmber,.pwResult strong,.pwApproval .prAlert{color:#ffca80}
+.processWorld .pwCyan{color:var(--xpop)}
+.pwParams p,.pwApproval p,.pwApproval small{font-size:var(--fine);color:var(--dim);line-height:1.7;margin:0}
+.pwSection>p{margin-top:9px}
+.processBench .pwApproval{flex:none;max-height:33%;overflow:auto;display:grid;gap:8px;font-size:12px;background:#0915258f;border-top:1px solid var(--xline)}
+.pwApproval .teamNeeds,.pwApproval .teamDraft{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;border:0;padding:0;background:none}
+.pwApproval .teamNeeds button,.pwApproval .teamDraft button,.pwApproval .pwRestore{padding:6px 8px;border:1px solid #73deff60;background:#19476675;border-radius:5px;color:#99e7fc}
+.pwApproval .rdIssue{padding:10px 8px;background:#82e1ee;color:#052330;font-size:13px;font-weight:550;border-radius:5px;white-space:normal}
+.pwApproval .rdIssue:enabled:hover{background:#b7f3ff;color:#052330}
+.pwApproval small{color:#8ba7bd;font-size:11px}
+.pwMarks .rdPlateMarks{color:var(--xpop)}
+.pwMarks .rdPlateMarks rect{fill:#0b1b2c}
+.pwMarks .rdBoreText rect:nth-of-type(2){fill:currentColor}
+.pwRight .partMaterial,.pwRight .pwRow{flex-wrap:wrap}
+@media(max-height:870px) and (min-width:790px){
+  .pwRight .pwParams .rdDrawing,.pwRight .pwParams .changeDrawing{max-height:102px}
+  .pwRight .pwParams .partContext{margin-bottom:7px}
+  .pwRight .pwParams .partMaterial{padding-bottom:7px}
+  .pwParams h3,.pwParams h4,.pwNumber{margin:9px 0 6px}
+  .pwSection,.pwSizes{margin:7px 0}
+  .pwSection svg{max-height:32px}
+  .pwRow{padding-block:5px}
+  .rigapp.processBench .pwApproval{padding-block:8px;gap:5px}
+}
+@media(min-width:790px) and (max-width:1100px){
+  .pwParts .pwPart small{white-space:normal;max-width:4em;text-align:right;font-size:10px}
+  .pwModel{padding-inline:4px}
+  .pwModel select{font-size:12px}
+  .pwModel small{font-size:10px}
+  .pwOp{gap:4px}
+  .pwCenter .rigTrail code,.pwOp b{display:none}
+}
+@media(max-width:960px){
+  .pwOp>span,.pwTools .xLevel svg,.pwCenter .rigTrail>span:first-of-type,.pwCenter .rigTrail>i:first-of-type{display:none}
+  .pwOp{font-size:11px}
+  .pwCenter .pwTools .xLevel{font-size:11px;padding-inline:4px}
+  .pwParams .pwSizes{font-size:12px}
+  .pwSizes>div,.pwSizes>button{padding-inline:2px}
+}
+@media(max-width:789px){
+  .processWorld .engCanvas,.pwMarks{inset:64px 0 calc(var(--x-bottom) + 78px)}
+  .processWorld .engCanvas{mask-image:none}
+  .pwTree .pwParts{min-height:80px}
+  .rigapp.processBench .pwTree.showTree{overflow-y:auto}
+  .rigapp.processBench .pwRight .pwParams{display:block}
+  .pwParams .rdDrawing,.pwParams .changeDrawing{max-height:115px}
+  .pwRight .pwRow{flex-wrap:wrap}
+  .pwRight .pwApproval{max-height:35%;gap:4px}
+  .pwCenter .rigTrail code,.pwOp b{display:none}
+  .pwRail{inset-inline:10px}
+  .processWorld .hudOpen{top:5px;right:5px;padding:6px 8px}
+}
+@media(max-width:480px){
+  .processWorld .hudOpen{top:auto;bottom:82px}
+  .pwCenter .pwTools button{font-size:11px;gap:2px}
+  .rigapp.processBench .pwTools{gap:4px}
+}
+
+@media(max-width:1180px){
+  .rigapp.processBench .pwTools.revealBar{gap:5px;padding-inline:7px}
+  .pwOp b{display:none}
+  .rigapp .pwTools .pwRail button{font-size:11px;padding:0 2px}
+}
+@media(max-width:990px){
+  .pwTools .xLevel svg{display:none}
+  .rigapp.processBench .pwTools .xLevel{padding-inline:4px}
+  .rigapp.processBench .pwTools .pwOp{font-size:11px}
+  .rigapp.processBench .pwTools.revealBar{padding-inline:5px;gap:4px}
+}
+@media(max-width:789px){
+  .rigapp.processBench .pwTools.revealBar{height:78px;padding-block:4px 42px}
+  .pwApproval .pwHandoff{display:none}
+}
+@media(max-width:400px){
+  .rigapp.processBench .pwTools .xReset{padding:0 3px}
+  .rigapp.processBench .pwTools .xLevel{padding-inline:2px}
+  .rigapp.processBench .pwTools .pwOp code{font-size:10px}
+  .rigapp .pwTools .pwRail button{font-size:10px}
+}
+
+.pwRemoval:not([hidden]){position:absolute;top:54px;left:50%;transform:translateX(-50%);display:flex;align-items:center;
+  gap:7px;color:#ffce85;font-size:13px;text-shadow:0 1px 5px #081324;z-index:1;pointer-events:none}
+.pwRemoval:before{content:"";width:8px;height:8px;background:#ffb74c;box-shadow:0 0 7px #ffb74c66;border-radius:2px}
+@media(max-width:789px){.pwRemoval:not([hidden]){top:9px;font-size:11px}}
+
+/* Operation selection stays in the rail. The inspector is scoped to a drawing. */
+.rigapp.processBench.unified.workbench{--panel:clamp(330px,26vw,414px)}
+.pwModes,.pwAdd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none}
+.pwModes{padding:7px 12px 0;border-bottom:1px solid var(--xline);background:#06131e77}
+.pwModes button,.pwAdd button,.pwCardLink,.pwSummary,.pwMove button{display:flex;align-items:center;justify-content:center;
+  font-size:13px;min-width:0;gap:5px;color:#b3c9dc;border:1px solid var(--xline);border-radius:4px;background:#659fbe0a}
+.pwModes button{min-height:38px;padding:4px 0;border:0;border-radius:3px 3px 0 0;border-bottom:2px solid transparent;background:none}
+.pwModes button:is(:hover,[aria-pressed=true]){color:#89e6ff;border-color:var(--xpop);background:linear-gradient(transparent,#4bcbff1f)}
+.pwModes svg,.pwSummary svg,.pwCheckState svg,.pwFix svg,.pwCardLink svg,.pwAdd svg,.pwSequence svg,.pwAudit svg,.pwCurrent svg{
+  width:16px;height:16px;flex:none;stroke-width:1.7}
+.pwModes svg{color:#ff9875}
+.pwCurrent{border-left:2px solid var(--xpop);padding:10px 10px 10px 11px;background:linear-gradient(90deg,#2ab6ec1c,#1864840a);margin:0 0 13px}
+.pwCurrent>div,.pwCurrent button,.pwCheckState,.pwFix,.pwAudit button,.pwSequence>div,.pwStepName,.pwMove,.pwSummary span,.pwSheet strong{
+  display:flex;align-items:center;gap:8px}
+.pwCurrent code,.pwSheet code{font:12px var(--serial);color:var(--xpop);white-space:nowrap}
+.pwCurrent strong{font-weight:550;color:#e3f6ff;font-size:14px}
+.pwCurrent small,.pwSheet strong span{font-size:12px;color:#a2bdd4;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.pwCurrent button{font-size:12px;color:#92d4ee;padding:8px 0 0;justify-content:space-between;width:100%;text-align:left}
+.pwAdd{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pwAdd button{min-height:35px;padding:6px 3px;color:var(--xpop);font-size:12px}
+.pwSequence{padding-bottom:9px}
+.pwSequence>div{border-bottom:1px solid #789ec623;border-radius:3px;gap:4px}
+.pwSequence>div[data-hot=true]{background:#0f658539;color:var(--xpop)}
+.pwStepName{min-width:0;flex:1;text-align:left;padding:8px 6px;min-height:38px;font-size:13px;color:inherit}
+.pwStepName code{color:#91bcce;font:12px var(--serial);width:20px}
+.pwStepName small{display:block;font-size:11px;color:#afc1d1;margin-top:4px}
+.pwStepName svg,.pwAudit svg:last-child{margin-left:auto;color:#779bb8}
+.pwSequence>div[data-hot=true] .pwStepName code{color:var(--xpop)}
+.pwMove{gap:3px;padding-right:4px}
+.pwMove button{width:27px;height:27px;color:var(--xpop)}
+.pwMove button:disabled{opacity:.28;cursor:default}
+.pwSummary,.pwCardLink{width:100%;margin:16px 0 2px;padding:10px 8px;color:var(--xpop);border-color:#72d6f740;background:#0c3f552d}
+.pwSummary{justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:12px}
+.pwSummary span{gap:5px}
+.pwSummary span+span{font-variant-numeric:tabular-nums;margin-left:auto}
+.pwCheckState{color:#78ebd1;font-size:14px;font-weight:500;padding:2px 0 8px}
+.pwRight .issue,.pwFix,.pwAudit [data-issue=true]{color:#ffac86}
+.pwSummary.issue{border-color:#e5825b77}
+.pwRight .pwParams :is(.pwFix,.pwAudit button,.pwCurrent button,.pwStepName,.pwAdd button){
+  white-space:normal;overflow-wrap:anywhere;min-width:0}
+.pwRight .pwParams .pwFix span{min-width:0}
+.pwFix b{display:block;font-size:13px;margin-bottom:3px}
+.pwAudit button[aria-current=step]{background:#72d5f810;box-shadow:inset 2px 0 var(--xpop);padding-inline-start:7px}
+.pwAudit button[aria-current=step][data-issue=true]{box-shadow:inset 2px 0 #ffac86}
+.pwFix{font-size:12px;text-align:left;line-height:1.55;background:#9f502f22;padding:8px;width:100%;margin:3px 0;justify-content:space-between;gap:8px}
+.pwCompare{padding:4px 0 8px;line-height:1.55;font-variant-numeric:tabular-nums}
+.pwCompare>div{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:5px;align-items:center;border-bottom:1px solid var(--xline);padding:6px 0;
+  font-size:12px;color:var(--dim);text-align:right;overflow-wrap:anywhere}
+.pwCompare span:first-child{text-align:left}
+.pwCompare b,.pwAudit b{font-weight:500;color:#deedf9}
+.pwCompare b[data-changed=true]{color:#ffd08a}
+.pwCompare>div:first-child span:last-child{color:var(--xpop)}
+.pwAudit button{justify-content:flex-start;width:100%;font-size:12px;border-bottom:1px solid var(--xline);padding:8px 3px;text-align:left;color:#c2d2e2;gap:5px}
+.pwAudit svg:first-child{color:#72dbc9}
+.pwAudit [data-issue=true] :is(svg,b){color:#ff9f74}
+.pwAudit b{margin-left:auto;text-align:right}
+.pwAudit svg:last-child{margin-left:0}
+.pwCardLink[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+.pwCardLink:disabled{opacity:.48}
+.pwSheet{padding:1px 11px 10px;border:1px solid var(--xline);background:#091424;margin-top:6px}
+.pwSheet>div{padding-top:9px;margin-top:8px;border-top:1px dashed var(--xline)}
+.pwSheet strong{font-size:13px;font-weight:500}
+.pwSheet small{display:block;font-size:12px;color:var(--dim);margin-top:5px}
+.pwWitness{position:absolute;inset:0;width:100%;height:100%;color:var(--xpop);visibility:hidden}
+.pwWitness[data-stock=true]{color:#ffc673}
+.pwWitness[data-invalid=true]{color:#ff836d}
+.pwWitness path{stroke:currentColor;fill:none;stroke-width:1.4}
+.pwWitness circle{fill:currentColor}
+.pwWitness rect{stroke:currentColor;fill:#08192aed}
+.pwWitness text{fill:currentColor;font-size:13px;font-variant-numeric:tabular-nums}
+.pwSceneNote{position:absolute;bottom:116px;left:50%;transform:translateX(-50%);color:#93e7ff;background:#071829d9;
+  padding:5px 12px;border:1px solid #75dfff38;border-radius:4px;font-size:12px;white-space:nowrap}
+.pwSceneNote[data-alert=true]{color:#ffa784;border-color:#ffa78460}
+.pwRail{container-type:inline-size}
+.pwShort{display:none}
+@container(max-width:750px){
+  .pwShort{display:inline}
+  .pwLong{display:none}
+}
+@media(min-width:790px) and (max-width:1100px){
+  .rigapp.processBench.unified.workbench{--panel:clamp(254px,30vw,310px)}
+  .pwModes{padding-inline:5px}
+  .pwModes button,.pwAdd button,.pwCurrent strong,.pwStepName{font-size:12px}
+  .pwCurrent,.pwStepName{padding-inline:5px}
+  .pwCurrent>div,.pwStepName,.pwAudit button{gap:4px}
+  .pwCurrent small,.pwAudit button,.pwSummary,.pwAdd button,.pwCompare>div{font-size:11px}
+}
+@media(max-height:860px){
+  .pwModes{padding-top:2px}
+  .pwModes button{min-height:33px}
+  .pwCurrent{padding-block:7px;margin-bottom:8px}
+  .pwBlueprint{margin-bottom:9px}
+  .rigapp .pwBlueprint>button{padding-block:6px}
+}
+@media(max-width:789px){
+  .pwSceneNote{bottom:3px}
+  .pwModes button{min-height:30px}
+}
+.pwNumber>div{display:grid;align-items:center;grid-template-columns:26px minmax(0,1fr) 26px;gap:10px}
+.pwNumber button{display:grid;place-items:center;width:26px;height:26px;color:var(--xpop);border:1px solid var(--xline);border-radius:4px;background:#74d3ff0a}
+.pwNumber button:disabled{opacity:.35}
+.pwNumber svg{width:14px;height:14px}
+.pwSceneNote b{margin-left:10px;font:12px var(--serial);color:#fff}

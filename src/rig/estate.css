@@ -1,0 +1,46 @@
+/* Keep the model and the geographic overlay on the same interactive canvas. */
+.playbackStats{margin-top:18px;border-block:1px solid var(--line);padding:14px 0}
+.playbackStats h3{margin:0 0 12px;font-weight:550;font-size:15px}
+.playbackStats dl{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.playbackStats dt,.playbackStats dd,.playbackStats p{font-size:12px;color:#bdcbd4;margin:0}
+.playbackStats dd{margin-top:6px}
+.playbackStats b{color:var(--mint);font:500 clamp(12px,2.8vw,16px) 'Plex Mono',monospace}
+.playbackStats small{display:block;font-size:11px;margin-top:3px}
+.playbackStats p{margin-top:12px;line-height:1.55}
+.home header,.siteRail{background:#101317;border-color:#858e9938}
+
+.home .brand b,.home .tools .ask svg,.aerial .pin code,.aerial .pin svg{display:none}
+.home .tools .ask{background:none;border:none;color:#f0f2f4}
+.home .edgeFade{background:linear-gradient(180deg,#070b10a6,transparent 24%,transparent 73%,#090d13a1),radial-gradient(ellipse 34% 50% at left top,#070a0deb,#0c0f1480 55%,transparent)}
+
+.home .resetView{background:#0d1218d9;border-color:#f3f6ff26;border-radius:5px}
+.aerial .pin{background:transparent;border:none;border-bottom:1px solid #eeffffcf;box-shadow:none;color:#f7fbff;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 13px #000;font-size:15px;font-weight:600;border-radius:0;transform:translate(-110%,calc(-100% - 53px))}
+.aerial .pin:before{top:100%;left:100%;height:57px;transform:rotate(-20deg);transform-origin:top;background:#eef6fa}
+.aerial .pin:after{top:calc(100% + 49px);left:calc(100% + 16px)}
+.aerial .pin span{padding:6px}
+.aerial .pin:hover,.aerial .pin.bright{color:var(--mint);background:#111820cf}
+.siteRail{height:63px;gap:3vw;justify-content:space-between}
+.siteRail>button{color:#a5b6bc;font-size:13px}
+.lineSteps{flex:1;justify-content:center;display:flex;gap:clamp(20px,4vw,84px);overflow:auto;scrollbar-width:none;height:100%}
+.lineSteps button{position:relative;font-size:clamp(13px,1.08vw,18px);color:#ebeef1}
+.lineSteps .current,.siteRail button:hover{color:var(--mint)}
+.lineSteps button+button:before{content:"";position:absolute;width:1.85vw;left:-2.95vw;border-top:1px solid #919ba480;top:50%}
+.lineSteps .current:after{content:"";position:absolute;width:100%;height:2px;bottom:9px;background:var(--mint)}
+.timelineBack{width:24px;height:32px}
+.sitePlan .mapLegend{position:absolute;left:var(--pad);bottom:85px;display:grid;grid-template-columns:20px auto;align-items:center;gap:10px;color:#cfd7df;font-size:12px;background:#0a0e14cb;padding:13px 14px;border-radius:4px;pointer-events:none}
+.mapLegend i{border-top:2px solid #e8c278}
+.mapLegend i:nth-of-type(2){border-color:#669fff}
+.mapLegend i:nth-of-type(3){border-color:var(--mint)}
+.mapLegend span{font:11px 'Plex Mono';text-align:center;border:solid #f3f7ff;border-width:0 1px 1px;padding-bottom:2px}
+.mapLegend strong{white-space:nowrap}
+.parcelTag{position:absolute;transform:translate(-50%,-50%);font-size:13px;background:#091319dc;padding:6px 9px;border:1px solid #e7d19753;color:#f0d2a5;white-space:nowrap;border-radius:3px;pointer-events:none}
+button.parcelTag{color:#d7fffa;pointer-events:auto;border-color:#70ffe757}
+.parcelTag svg{width:13px;height:14px;color:var(--mint)}
+.moving .parcelTag,.moving .mapLegend{visibility:hidden!important}
+.sitePlan .pin{transform:translate(-50%,-50%)}
+.sitePlan .pin:after,.sitePlan .pin:before,.sitePlan .pin code{display:none}
+@media(min-width:790px){.home header{height:55px}}
+@media(max-width:1250px){.siteRail{gap:16px}.lineSteps{gap:2.8vw}.lineSteps button+button:before{width:1.3vw;left:-2.02vw}.en .lineSteps{justify-content:flex-start}.sitePlan .parcelTag,.sitePlan .pin{font-size:11px}}
+@media(max-width:1040px),(max-height:680px){.aerial .pin{font-size:13px}.lineSteps{justify-content:flex-start;gap:26px}.lineSteps button+button:before{display:none}.sitePlan .mapLegend{font-size:10px;padding:7px}}
+@media(max-width:789px){.home .tools .ask svg.tabler-icon{display:block}.home .tools .ask b{display:none}.siteRail{padding:0 12px;height:48px}.siteRail>button{font-size:11px;gap:2px}.lineSteps button{font-size:12px}.lineSteps{gap:16px}.sitePlan .mapLegend{bottom:70px;left:12px}.parcelTag svg,.sitePlan .pin svg{display:none}.sitePlan .parcelTag,.sitePlan .pin{padding:3px 4px;font-size:10px}.aerial .pin{font-size:11px}}
+@media(max-width:600px){.sitePlan .parcelTag,.sitePlan .pin{font-size:9px}.sitePlan .tag5,.sitePlan .tag6,.sitePlan .tag2,.sitePlan .mapLegend{display:none}.aerial .pin{transform:translate(-80%,calc(-100% - 15px))}.aerial .pin:before{height:15px}.aerial .pin:after{top:calc(100% + 11px);left:100%}.lineSteps{gap:13px}.siteRail{gap:10px}.siteRail>button svg{display:none}}

@@ -1,0 +1,93 @@
+/* MX-03 studies share the cutting desk's glass, type and order colours. */
+.rigapp .mxLab {isolation:isolate;gap:clamp(6px,1.05vh,15px);color:#b1ccda;font:14px var(--ui);font-variant-numeric:tabular-nums}
+.mxStage{position:relative;flex:1 1 0;min-height:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 52% 50%,#29465780,transparent 76%)}
+.mxStage canvas,.mxPins{position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mxPins{z-index:1;user-select:none;pointer-events:none}
+.mxPins span{position:absolute;font:500 clamp(11px,.86vw,16px) var(--serial),var(--ui);white-space:pre;transform:translate(-50%,-50%);color:#d3e2eb;text-shadow:0 1px 4px #00111f,0 0 6px #06131e}
+.mxPins .narrow{color:#92ffde}
+.mxPins .piece{font-size:clamp(10px,.79vw,15px);font-weight:600;letter-spacing:.01em;color:#102332;text-shadow:0 0 5px #d4eaff85}
+.mxPins .off{color:#829cad}
+.mxFallback{display:none}
+.mxNoGL .mxFallback,.mxNoExample{display:flex;flex:auto;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100px}
+.mixDrawing .mxNoExample svg{height:56px;width:56px}
+.mxStage.mxNoGL{display:flex}
+.mxStage.mxNoGL .mxFallback{height:100%}
+.rigapp .mxOrbit,.mxSheetTabs,.mxStockTags,.mxBankTabs{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.mxLab .mxOrbit{justify-content:space-between;padding-bottom:6px;color:#93afc3;font-size:13px}
+.mxOrbit strong{font-weight:400;color:#cce0ef}
+.rigapp .mxLab :is(.mxOrbit,.mxRunState,.mxStockTags,.mxSheetTabs,.mxBankTabs) button,.rigapp .mxSwitch button,.rigapp button.mxExplain{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:7px 12px;background:#18384d73;border:1px solid #8ac2d042;border-radius:4px;
+  color:#c6e0ee;font:13px var(--ui);white-space:nowrap;transition:background .18s,border-color .18s}
+.rigapp .mxLab .mxRunState button,.rigapp button.mxExplain{color:var(--xpop);padding:9px 14px;border-color:#76ebce55}
+.rigapp .mxLab button:is([aria-pressed=true],:hover),.rigapp .mxSwitch button:is([aria-pressed=true],:hover),.rigapp button.mxExplain:hover{background:#1e635e69;border-color:#7aead480;color:var(--xpop)}
+.rigapp :is(.mxLab,.mxSwitch) button svg,.rigapp button.mxExplain svg{width:15px;height:15px;min-width:15px;max-height:15px;filter:none;pointer-events:none}
+.mxLab .mxRunState span{line-height:1.6}
+.mxLab .mxSheetTabs{flex-wrap:nowrap;justify-content:safe center;overflow:auto;padding-block:2px;scrollbar-width:thin}
+.rigapp .mxLab .mxSheetTabs button{font:14px var(--serial);flex-direction:column;gap:1px;min-width:72px;align-self:stretch}
+.mxSheetTabs small{font:11px var(--ui);color:#81decb}
+.mxSheetTabs small:empty{display:none}
+.mxRackRead{display:grid;gap:12px}
+.mxStockTags span{font:13px var(--serial);padding:7px 10px;background:#122636a1;color:#96b4c6;border-radius:3px}
+.mxStockTags span.used{background:#17444699;color:var(--xpop)}
+.mxStockTags span b{font-weight:500;color:#f0fcff}
+.rigapp .mxSwitches{border:0;margin:0;padding:0}
+.mxSwitch{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--xline);padding:8px 0}
+.mxSwitch label{flex:auto}
+.mxSwitch label span{display:grid;gap:4px;align-items:center}
+.mxSwitch label span small{margin:0}
+.mxSwitch input{width:15px;height:15px}
+.rigapp .mxSwitch button{font-size:12px;gap:2px;padding:6px 8px;color:var(--xpop)}
+.mxSwitch label:has(:disabled){cursor:default;opacity:.68}
+.mxSwitches h4{padding:2px 0}
+.mxSwitches .mxSwitch:has(:checked) label span{color:#cdfcef}
+.mxRunStats .mxTrace{width:17%;min-width:78px}
+.mixDrawing .mxTrace svg{width:100%;max-height:40px;filter:none;grid-column:1/-1}
+.mxStages,.mxMatrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mxMatrix{grid-template-columns:.78fr repeat(2,minmax(0,1fr));align-items:center}
+.mxMatrix>span{font:12px var(--ui);color:#b4cdde;text-align:center;line-height:1.4}
+.mxMatrix>span:first-child{color:#7294a9;font:12px var(--serial)}
+.mxInsights .pwParams .mxBoreMode{margin:10px 0 14px}
+.rigapp :is(.mxStages,.mxMatrix) button,.rigapp button.mxSuggest{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#16344882;color:#c1daea;padding:10px 3px;font:12px var(--ui);border:1px solid #739bae32;border-radius:4px;transition:background .15s}
+.rigapp :is(.mxStages,.mxMatrix) button b,.rigapp button.mxSuggest b{font:500 clamp(16px,1vw,21px) var(--serial);color:#e7f2fe}
+.rigapp :is(.mxStages,.mxMatrix) button small{color:#98b4c5;font:11px var(--serial)}
+.rigapp :is(.mxStages,.mxMatrix) button:is(:hover,[aria-pressed=true]),.rigapp button.mxSuggest:is(:hover,[aria-pressed=true]){background:#1e635e60;border-color:#74e0c488}
+.rigapp :is(.mxStages,.mxMatrix) button[aria-pressed=true] b,.rigapp button.mxSuggest b{color:var(--xpop)}
+.mxMatrix .topYield:after{content:"";position:absolute;top:0;right:0;border:5px solid transparent;border-top-color:#efbc62;border-right-color:#efbc62}
+.rigapp .mxInsights .pwApproval{gap:7px;max-height:38%;padding:11px 14px}
+.rigapp button.mxSuggest{align-items:flex-start;padding:8px 11px;width:100%;font-size:13px;text-align:left;gap:1px}
+.rigapp button.mxSuggest small{color:#add0d9;line-height:1.48;font:12px var(--ui)}
+.rigapp button.mxSuggest span{display:flex;align-items:center;justify-content:space-between;width:100%}
+.mxInsights .pwParams .mxRules{margin-top:10px}
+.mxInsights .pwParams .mxReason{padding-block:11px 3px}
+@media(max-width:1510px),(max-height:815px){
+ .mxLab .mxOrbit,.mxLab .mxRunState{font-size:12px}
+ .rigapp .mxLab :is(.mxOrbit,.mxRunState,.mxSheetTabs,.mxStockTags,.mxBankTabs) button,.rigapp button.mxExplain{padding:5px 8px;font-size:12px;min-height:27px}
+ .mxRackRead{gap:6px}
+ .mxStockTags span{font-size:11px;padding:4px 6px}
+ .rigapp :is(.mxStages,.mxMatrix) button{padding:6px 2px;gap:2px}
+ .mxSwitch{padding:6px 0}
+ .mxSwitch label small,.mxMatrix>span{font-size:11px}
+ .mxInsights h4 span{font-size:11px}
+ .mxPins span{font-size:11px}
+ .mxPins span.piece{font-size:9px}
+ .rigapp .mxLab .mxSheetTabs button{min-width:58px}
+}
+@media(max-width:1260px){
+ .mxRunStats .mxTrace,.mxLab .mxOrbit>span,.mxRunState:has(.mxExplain) code{display:none}
+ .mxLab .mxOrbit{justify-content:center}
+ .mxPins span{font-size:10px}
+ .rigapp .mxSwitch button{padding:5px}
+ .mxLab .mxRunState{flex-wrap:wrap}
+ .mxLab .mxRunStats strong{font-size:13px}
+}
+@media(max-height:680px),(max-width:780px){
+ .mxRunStats .mxTrace,.mxLab .mxOrbit strong,.mxSheetTabs small,.mxLab .mxRunStats small{display:none}
+ .mxLab .mxOrbit{padding:0}
+ .rigapp .mxLab{gap:4px}
+ .mxLab .mxRunStats{padding:4px 0}
+ .mxRackRead{gap:3px}
+ .mxStockTags,.mxBankTabs{flex-wrap:nowrap;overflow:auto;justify-content:safe center;white-space:nowrap}
+ .mxLab .mxOrbit span{display:none}
+ .mxPins span{font-size:9px}
+ .rigapp button.mxSuggest small{display:none}
+}

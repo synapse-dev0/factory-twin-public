@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 180">
+  <title>Equipment Manufacturing Digital Twin</title>
+  <defs>
+    <path id="link" d="M60 0H219L193 39H82L49 88.5 60 105H102L78 141H34L0 90Z"/>
+  </defs>
+  <use href="#link" fill="#ecf5fc"/>
+  <use href="#link" transform="rotate(180 144 90)" fill="#32dbef"/>
+  <path fill="#32dbef" d="M108 114 140 66H180L148 114Z"/>
+</svg>

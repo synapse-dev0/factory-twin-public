@@ -1,0 +1,44 @@
+.traceBack,.traceHero>div,.traceNext,.dispatchLine,.traceHud .traceSiblings,.fleetSelect,.eventTrail button{display:flex;align-items:center;gap:8px}
+.traceBack,.traceHero>div,.traceNext{justify-content:space-between}
+.traceBack{margin:13px 0}
+.traceHero{padding:14px;background:linear-gradient(118deg,#20464099,#14253277);border-left:2px solid var(--mint);font-size:12px}
+.traceHero b{font-size:16px;font-weight:500}
+.traceHero p{color:var(--mint);margin:10px 0;word-break:break-word;font:12px/1.6 var(--serial)}
+.dispatchLine{font-size:12px;color:#ffce88;margin-top:9px}
+.traceHud .choices,.traceHud .lineText{margin-top:10px}
+.sheetMini{margin:10px auto;width:93%;max-width:320px}
+.sheetMini svg{width:100%;height:auto;display:block}
+.sheetMini polygon{stroke:#0c1519;stroke-width:8;cursor:pointer}
+.sheetMini polygon:hover{fill:white}
+.traceHud .traceSiblings{max-height:82px;overflow:auto;flex-wrap:wrap;gap:5px;margin-top:9px}
+.traceSiblings button{padding:5px 6px;border:1px solid var(--line);font:11px var(--serial);color:#9eb7c2}
+.traceSiblings [aria-pressed=true],.traceNext button:last-child{background:#79ffe317;border-color:var(--mint);color:var(--mint)}
+.traceSiblings button svg{width:12px;height:12px}
+.traceNext button{border:1px solid var(--line);padding:9px}
+.traceNext button:last-child{flex:1;white-space:normal}
+.eventTrail{margin:12px 0}
+.eventTrail button{width:100%;justify-content:flex-start;text-align:left;position:relative;color:#a7b8c0;font-size:12px;min-height:32px;white-space:normal;padding-left:5px}
+.eventTrail button small{margin-left:auto;white-space:nowrap;font:10px var(--serial)}
+.eventTrail button i{width:7px;height:7px;flex:none;background:#5b7482;border-radius:50%}
+.eventTrail button:not(:last-child):after{content:'';position:absolute;top:calc(50% + 5px);left:8px;width:1px;height:calc(100% - 10px);background:#476471}
+.eventTrail .recorded,.traceLaunch{color:var(--mint)}
+.eventTrail .next{color:#ffd08a}
+.eventTrail button:is(.recorded,.next) i{background:currentColor;box-shadow:0 0 8px currentColor}
+.eventTrail button:hover{color:white;background:#a3eeff10}
+.rigapp .traceLaunch{margin:10px 0;justify-content:space-between;width:100%;border-bottom:1px solid var(--line);padding:10px 4px;font-size:13px}
+.rigapp .payloadPin,.fleetSelect{position:absolute;z-index:3;color:var(--lit);background:#0d2028ef;border:1px solid #7bc8bb77;box-shadow:0 4px 13px #0006;font-size:12px;padding:9px 12px}
+.rigapp .payloadPin{transform:translate(-50%,calc(-100% - 24px));color:var(--mint);border-color:currentColor}
+.payloadPin:after{content:'';position:absolute;top:100%;width:1px;height:24px;background:currentColor}
+.fleetSelect{top:15px;left:50%;transform:translateX(-50%);gap:12px}
+.fleetSelect button:last-child{color:var(--mint)}
+@media(max-width:780px){.fleetSelect{top:6px;padding:6px;gap:6px;font-size:10px}.fleetSelect svg.tabler-icon{display:none}.payloadPin{font-size:10px!important}.fleetSelect code{display:none}}
+.eventTrail button[aria-pressed=true]{background:#a1e6f313;outline:1px solid #83cbd326}
+@media(max-width:420px){.fleetSelect{gap:8px;max-width:calc(100vw - 12px);justify-content:center}.fleetSelect button{gap:4px}.fleetSelect button code{display:none}}
+.rigapp .dispatchJobs{margin:12px 0;padding:10px 12px;background:#33291999;border-left:2px solid #ecb566;font-size:12px}
+.rigapp .dispatchJobs button{display:flex;align-items:center;text-align:left;gap:9px;width:100%;padding:9px 0;color:#ffd39b;border-bottom:1px solid #fdd8a321}
+.rigapp .dispatchJobs button span{flex:1}
+.rigapp .dispatchJobs button small{display:block;margin-top:4px;color:#c3ced0}
+.rigapp .dispatchJobs button:hover{color:white}
+.rigapp .stockPanel .choices button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.rigapp .stockPanel .lineText{font-size:12px;margin:10px 0;flex-wrap:wrap}
+.rigapp .stockPanel summary{font-size:12px;padding:9px 0;cursor:pointer}

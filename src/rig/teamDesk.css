@@ -1,0 +1,133 @@
+/* Department studies reuse the design desk's type scale, glass and task rows. */
+.rdDepartment .prTools .teamUtility{width:100%;justify-content:flex-start;gap:9px;color:#cbe1e5;font-size:13px;padding:10px 5px}
+.rdDepartment .prTools .teamUtility svg.tabler-icon{height:16px;width:16px}
+.rdDepartment .prTools .teamUtility svg:last-child{margin-left:auto}
+.teamHome .rdTaskList section+section{margin-top:13px}
+.teamHome .rdTaskButton[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.teamHome .rdTaskButton b{max-width:40%;text-align:right}
+.teamStudy{gap:9px;min-width:0;display:flex;flex-direction:column}
+.teamWorkspace .teamStudy{padding:0}
+.teamWorkspace>.prChoices button,.teamStudy .prChoices button{text-align:center;flex:1;min-width:0}
+.teamWorkspace>.prChoices{margin-bottom:12px}
+.teamStudy .prChoices{margin:3px 0}
+.teamStudy .prChoices button{border-radius:3px;font-size:13px}
+.teamStudy .rdInspectMeta{margin:2px 0 0;flex-wrap:wrap}
+.teamStudy .rdInspectMeta small{color:var(--mint);font-size:12px}
+.teamStudy h3{font-weight:500;margin:5px 0 1px}
+.teamStudy h3 small{margin-left:auto;font-size:11px;letter-spacing:0;color:var(--muted);font-weight:400}
+.teamStudy p,.rdTaskList .teamStudy p{font-size:12px;margin:0;line-height:1.58;color:#bcd3db}
+.teamStudy p strong{color:#ecf6f8;font-weight:500}
+.teamStudy .prRow{padding:5px 0 7px}
+.teamStudy .prRow span{flex:none}
+.teamStudy .prRow b{overflow-wrap:anywhere}
+.teamDrawing{display:flex;align-items:center;gap:10px;position:relative;color:#aecbd0;font-size:12px;margin:5px 0 14px}
+.teamDrawing>span{flex:none}
+.teamDrawing select{flex:1;min-width:0;font:500 13px var(--ui);color:#f4f9ff;border:1px solid #85ded74a;border-radius:3px;appearance:none;background:#102731b0;padding:9px 29px 9px 10px;cursor:pointer;text-overflow:ellipsis}
+.teamDrawing option{color:white;background:#11262e}
+.teamDrawing svg{position:absolute;right:10px;pointer-events:none;color:var(--mint)}
+.teamMetrics{display:flex;gap:7px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.teamMetrics div{flex:1 1 auto;display:grid;gap:3px;border:1px solid #a2d5e522;background:#07131e52;padding:8px 10px;border-radius:3px}
+.teamMetrics span,.teamNote{font-size:11px;color:#aac4cc}
+.teamMetrics b{font-size:14px;font-weight:500;color:#edfcff}
+.teamRoute,.teamCode,.teamChecks{display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.teamRoute button,.teamCode button,.teamPortfolio button{display:grid;grid-template-columns:26px minmax(90px,1.4fr) 1fr minmax(46px,auto);gap:9px;align-items:center;color:#daebf0;min-height:33px;padding:6px 9px;border-left:2px solid transparent;background:#94c6ce09}
+.teamRoute button[aria-pressed=true],.teamCode button[aria-pressed=true],.teamPortfolio button[aria-pressed=true]{background:#8cffe116;color:var(--mint);border-left-color:var(--mint)}
+.teamRoute i,.teamPortfolio i{position:relative;display:block;background:#70939b36;height:4px;border-radius:2px}
+.teamRoute em,.teamPortfolio em{display:block;height:100%;background:#7bd5c4;border-radius:inherit}
+.teamRoute .slow{background:#ffba70}
+.teamRoute b,.teamCode b{text-align:right;font-weight:500}
+.teamRoute code,.teamCode code{color:var(--muted);font-size:11px}
+.teamCode button{grid-template-columns:45px auto 1fr 15px;min-height:36px}
+.teamCode [aria-pressed=true] code,.teamRoute [aria-pressed=true] code{color:inherit}
+.teamSequence{list-style:none;display:flex;gap:7px;flex-wrap:wrap;margin:0;padding:0}
+.teamSequence li{padding:6px;background:#8cffe110}
+.teamSequence li+li:before{content:'→';margin-right:8px;color:var(--mint)}
+.teamStudy .prPlay{margin:5px 0;background:#0b222db0;padding:8px;border-radius:3px}
+.teamStudy .prPlay button{justify-content:center}
+.teamStudy .prPlay input{appearance:auto;max-width:100%}
+.torchResult,.teamDraft,.teamSent{display:flex;align-items:center;gap:6px;padding:8px 9px;background:#6bffc711;color:var(--mint);border-radius:3px}
+.torchResult b{font-weight:500}
+.torchResult button,.teamDraft button{margin-left:auto;flex:none;gap:3px;padding:5px}
+.torchResult.blocked,.teamDraft,.teamStudy p.prAlert{color:#ffce90;background:#ffb76210}
+.teamDraft button,.teamNeeds button{color:var(--mint)}
+.teamNeeds{border-top:1px solid #b8e7eb26;padding-top:9px}
+.teamNeeds div{display:flex;gap:10px;flex-wrap:wrap}
+.teamNeeds button{padding:6px 0;gap:5px}
+.teamNote{display:block;color:#91aeb7}
+.teamStudy .rdIssue{width:100%}
+.teamPortfolio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.teamPortfolio button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:9px;justify-content:flex-start}
+.teamPortfolio strong{font-size:13px;font-weight:500}
+.teamPortfolio b{font-size:17px;line-height:1.3;font-weight:500}
+.teamPortfolio small{font-size:11px;color:#b6ced6}
+.teamChecks>div{display:flex;gap:7px;border-bottom:1px solid #b5d0dc21}
+.teamChecks button{padding:5px 2px;flex:1;gap:8px;min-height:39px}
+.teamChecks button:disabled{opacity:1;cursor:default}
+.teamChecks button i{display:grid;place-items:center;color:inherit;width:25px;height:25px;font:11px var(--serial);border:1px solid currentColor;border-radius:50%}
+.teamChecks span{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font-size:13px;color:#e9f5f7}
+.teamChecks small{font-size:11px;color:var(--muted)}
+.teamChecks b{font-size:12px;font-weight:400}
+.teamChecks .signed{color:var(--mint)}
+.teamChecks .ready,.teamChecks .return,.teamReturn strong{color:#ffc887}
+.teamChecks .pending{color:#acc3cd}
+.teamChecks button.return{flex:none;gap:3px}
+.teamReturn{padding:10px;border:1px solid #ffc77961;background:#6c4c231e}
+.teamReturn p{margin:5px 0}
+.teamReturn button{padding:6px 12px;background:#bad9ec16;margin-right:6px}
+.teamReturn button:last-child{color:#ffc887}
+.teamStudy .engCapacity{margin:0}
+.teamStudy .engCapacity p{margin:8px 0}
+.teamDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:10px 0}
+.teamDays button{flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 0;gap:3px;background:#132934}
+.teamDays button i{background:#58bca9;width:52%}
+.teamDays button[aria-pressed=true]{color:#ffcb85;background:#e9a84816}
+.teamDays button[aria-pressed=true] i{background:#ffcb85}
+.teamMarker{position:absolute;inset:0;visibility:hidden;color:#92efda;pointer-events:none;font-variant-numeric:tabular-nums}
+.teamMarker.warn{color:#ffc884}
+.teamMarker svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 1px #071319)}
+.teamMarker path{stroke:currentColor;stroke-width:1.4;fill:none}
+.teamMarker circle{fill:currentColor;stroke:#12222c;stroke-width:1.5}
+.teamMarker>div{position:absolute;top:0;left:0;display:grid;gap:2px;min-width:clamp(145px,10.6vw,212px);max-width:28vw;padding:9px 14px;border:1px solid #b9deeb40;border-left:2px solid currentColor;background:linear-gradient(120deg,#112a37f7,#081721e6);box-shadow:0 5px 24px #0003;border-radius:3px;font-size:clamp(12px,.85vw,16px);line-height:1.45}
+.teamMarker small{font-size:.83em;color:#b5cdd7}
+.teamMarker b{font-size:1.06em;font-weight:500;color:#f5fbfc}
+@media(max-height:850px),(max-width:900px){
+ .teamStudy{gap:6px}
+ .teamStudy .prRow{padding:4px 0}
+ .teamHome .rdTaskList section+section{margin-top:8px}
+ .teamRoute button,.teamCode button{min-height:29px;padding-block:4px}
+ .teamMarker>div{font-size:12px;padding:6px 9px;min-width:115px}
+ .teamPortfolio button{padding:7px}
+}
+@media(max-width:760px){
+ .teamMarker>div{min-width:85px;max-width:42vw;font-size:10px;padding:4px 7px;gap:0}
+ .teamMarker small{display:none}
+ .teamDrawing{margin-bottom:7px}
+ .teamStudy .prRow span{flex:0 1 auto}
+ .teamRoute button,.teamCode button{column-gap:4px}
+ .teamRoute button{grid-template-columns:21px 1.3fr 1fr 44px}
+ .teamStudy .rdInspectOptions button{font-size:12px}
+}
+.ncPath{display:flex;align-items:center;gap:16px;color:#b3c9d2;font-size:13px}
+.ncPath b{color:#e5f7fa;font-weight:500}
+.ncPath .engBack{min-height:34px;gap:4px}
+@media(max-width:900px){.ncPath span{display:none}}
+@media(max-width:620px){.ncPath b{display:none}}
+
+.processBrief .prRow{gap:14px;padding-block:6px}
+.processBrief .prRow span{flex:none}
+.processBrief .prRow b{line-height:1.55;overflow-wrap:anywhere}
+
+/* Keep the single workbench entrance available while browsing the shared queue. */
+.processEntry{padding:13px 17px 0;flex:none}
+.processEntry .prTools .rdModelView{line-height:1.4;text-align:left;white-space:normal}
+.processHome .rdRole{margin-top:0}
+.processHome .rdTaskButton b{max-width:36%;text-align:right}
+.processHome .rdTaskButton small{overflow-wrap:anywhere}
+@media(max-width:760px),(max-height:850px){
+  .processEntry{padding:8px 14px 0}
+  .processEntry .prTools .rdModelView{padding-block:8px}
+  .processEntry .rdModelView span{gap:1px}
+}
+@media(max-height:510px){
+  .processEntry .rdModelView small{display:none}
+}

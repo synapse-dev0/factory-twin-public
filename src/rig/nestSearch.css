@@ -1,0 +1,72 @@
+.rigapp .pwParams button.nsStart,.nsStage .nsControls button,.nsStage .nsHead button,.nsStage button.nsBack{display:flex;align-items:center;gap:7px;justify-content:center;border:1px solid #70dbed47;background:#61c6f10d;color:#96ebff;border-radius:4px;min-height:34px;padding:6px 12px;font:500 13px var(--ui)}
+.rigapp .pwParams button.nsStart{width:100%;color:#a7f8e5;background:#51c8ac19;border-color:#78d9c175;margin:12px 0 10px;min-height:40px;font-size:14px}
+.rigapp .pwParams button.nsStart:hover,.nsStage button:enabled:hover{background:#7ce4d42e}
+.nsStart svg,.nsStage svg:not(.nsSheet){width:17px;height:17px;flex:none}
+.nsStage{position:absolute;inset:0;z-index:5;pointer-events:auto;background:radial-gradient(ellipse at 38% 50%,#172e44,#0a1523 78%);display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,23vw,365px);grid-template-rows:auto minmax(0,1fr);gap:16px;padding:var(--safe) clamp(14px,2vw,42px) clamp(14px,2vw,36px);color:#c5daeb;font:14px/1.5 var(--ui)}
+.nsHead,.nsControls,.nsPart,.nsChoice,.nsHead strong,.nsChoice span{display:flex;align-items:center;gap:12px}
+.nsHead{grid-column:1/-1;border-bottom:1px solid var(--xline);padding:8px 0 16px}
+.nsHead strong{font-weight:500;color:#e1f5ff;font-size:18px;margin-left:10px}
+.nsHead code,.nsXY{margin-left:auto;color:#9dc7dc}
+.nsStage code{font:13px var(--serial)}
+.nsMain{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-right:10px}
+.nsPart{min-height:44px;padding:7px 0;flex-wrap:wrap}
+.nsPart span{font-weight:550}
+.nsPart b{font-weight:400;color:#e6f4ff}
+.nsSheet{display:block;width:100%;height:100%;overflow:visible;font-family:var(--serial);min-height:0}
+.nsControls{border-top:1px solid var(--xline);padding-top:14px}
+.nsControls input{flex:1;accent-color:#83e5c9;min-width:40px}
+.nsControls code{min-width:40px;text-align:center}
+.nsInfo{min-height:0;overflow:auto;display:flex;flex-direction:column;align-self:stretch;background:#12263a88;border:1px solid var(--xline);border-radius:6px;padding:0 18px 15px;scrollbar-width:thin}
+.nsInfo h3{font-size:15px;font-weight:500;letter-spacing:.03em;margin:18px 0 10px;color:#eaf7ff}
+.nsInfo p,.nsRules,.nsChoice small,.nsNumbers{font:12px/1.7 var(--ui);color:#a5bccf}
+.nsNumbers{display:grid;grid-template-columns:1fr 1fr}
+.nsNumbers b{display:block;color:#8fe6dc;font:500 23px var(--serial);margin-top:5px}
+.nsRules{margin-top:12px;padding-bottom:14px;border-bottom:1px solid var(--xline)}
+.nsChoice{justify-content:space-between;flex-wrap:wrap;gap:3px;padding:10px 8px;border:1px solid transparent;border-bottom-color:#91c8df24;font-size:13px}
+.nsChoice[data-best=true]{color:#8ff0d9;border:1px solid #81cdb46b;background:#52ceb313;border-radius:4px}
+.nsChoice b{font:500 13px var(--serial)}
+.nsChoice small{width:100%}
+.nsDecision{margin-top:auto}
+.nsInfo p{margin:10px 0}
+.nsDecision p{color:#d0e4ee}
+.nsError{place-items:center;display:flex;flex-direction:column;justify-content:center}
+@media(max-height:790px){
+  .nsStage{gap:8px;padding-top:8px;padding-bottom:10px}
+  .nsHead{padding-bottom:8px}
+  .nsInfo h3{margin:11px 0 6px}
+  .nsChoice{padding:6px}
+  .nsRules{margin-top:9px;padding-bottom:6px}
+  .nsInfo p{margin:6px 0}
+}
+@media(max-width:870px){
+  .nsStage{grid-template-columns:minmax(0,1fr) 235px;padding-inline:9px}
+  .nsInfo{padding-inline:8px}
+  .nsHead span,.nsXY{display:none}
+  .nsControls{gap:5px}
+}
+
+.nsYield{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;color:#a5bccf;font-size:12px}
+.nsYield b{margin-left:auto;color:#94ebd2;font:14px var(--serial)}
+.nsYield div{width:100%;height:4px;background:#30455a}
+.nsYield i{display:block;height:100%;background:#7ee8c8;transition:width .18s}
+@media(max-height:730px){.nsInfo{padding:0 11px 10px}.nsRules{line-height:1.4;margin-top:6px}.nsChoice{padding:4px 5px}.nsInfo p,.nsChoice small{line-height:1.45}}
+.nsStage{background:radial-gradient(ellipse at 50% 42%,#162938,#0b151f 75%)}
+.nsMain{background-image:linear-gradient(#94b8ca0f 1px,transparent 1px),linear-gradient(90deg,#94b8ca0f 1px,transparent 1px);background-size:36px 36px}
+.nsControls input{accent-color:#ffba36}
+.nsCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;padding:1% 2%;min-height:0}
+.nsSet{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-width:0;min-height:0;padding:2%}
+.nsSet>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(14px,1.2vw,26px);color:#edf6ff}
+.nsSet b{font-weight:500}
+.nsSet.winner>div{color:#58d7c4}
+.nsStage .nsSet>svg{display:block;width:100%;height:100%;overflow:visible;min-height:0}
+@media(prefers-reduced-motion:no-preference){
+ .nsSet.winner svg>g{animation:nsPlaced .48s both ease-out}
+ .nsSet.winner svg>g:nth-of-type(2){animation-delay:.12s}
+ .nsSet.winner svg>g:nth-of-type(n+3){animation-delay:.24s}
+ @keyframes nsPlaced{from{opacity:.14}to{opacity:1}}
+}
+.nsBatch>.nsSet,.nsBatch>.nsCompare{flex:1 1 0%;min-height:0}
+.nsBatch .nsSet>svg{display:block;width:100%;height:100%;max-height:none;overflow:visible;filter:none}
+.rigapp .pwParams button.nsChoice{display:flex;width:100%;margin-bottom:6px;padding:12px 8px;white-space:normal;color:#bbd3e7;line-height:1.55;text-align:left}
+.rigapp .pwParams button.nsChoice[aria-pressed=true]{background:#1a4553;border-color:#63baca8f;color:#bcf9ea;border-radius:5px}
+.rigapp .pwParams button.nsChoice:hover:enabled{background:#a1d2ef16}

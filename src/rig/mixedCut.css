@@ -1,0 +1,109 @@
+.mixPlan .engCanvas{opacity:0;pointer-events:none}
+.mixDrawing{position:absolute;inset:105px calc(var(--x-edge) + 2 * var(--safe)) 123px calc(var(--tree) + 2 * var(--safe));display:flex;flex-direction:column;justify-content:center;gap:12px;pointer-events:auto}
+.mixDrawing svg{width:100%;height:auto;min-height:0;max-height:calc(100% - 70px);font-family:var(--serial);overflow:visible;user-select:none;touch-action:none;filter:drop-shadow(0 14px 21px #040b1550)}
+.mixDrawing .mixTop,.mixFoot{display:flex;align-items:center;justify-content:space-between;color:#a5bdd0;gap:10px;font:12px var(--ui)}
+.mixDrawing .mixTop{padding:12px 0 0;border-top:1px solid #6a91ad40;letter-spacing:.04em}
+.mixTop i{display:inline-block;width:6px;height:6px;background:#77d9f1;margin:0 9px 2px 0}
+.mixFoot{border-top:1px solid #6a91ad40;padding-top:13px}
+.mixFoot code{color:#fcd199;font:12px var(--serial)}
+.mixPiece:hover polygon{fill-opacity:.35;stroke:#fff}
+.mixPiece:active{cursor:grabbing!important}
+.rigapp.workbench .ncTree .mixModes{display:flex;align-items:stretch;container-type:inline-size;border-bottom:1px solid #607e9942;margin-bottom:12px;flex:none}
+.rigapp.workbench .ncTree .mixModes button{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:flex-start;text-align:center;white-space:normal;padding:9px 1px;color:#95b0c3;font-size:13px;border-bottom:2px solid transparent}
+.rigapp.workbench .ncTree .mixModes button[aria-pressed=true]{color:#95e6fa;border-color:#6cd5ed}
+.mixOrders{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin}
+.mixOrders p,.mixHint,.mixOffice>small{font:12px/1.65 var(--ui);color:#95acc0;margin:10px 0}
+.mixOffice>small{display:block;margin:6px 0 0;font-size:11px}
+.mixMeta{margin:7px 0 14px;font:12px/1.45 var(--ui);color:#a4bcd3}
+.rigapp.workbench .ncTree .mixOrders button.mixRow,.rigapp .mixBrief{width:100%;display:grid;text-align:left;border:1px solid #6c899d30;gap:8px;padding:13px 12px;background:#09182755;margin:0 0 9px;border-radius:5px}
+.rigapp.workbench .ncTree .mixOrders button.mixRow{border-left:3px solid var(--tint);color:#def0fa;white-space:normal;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:start;gap:5px}
+.rigapp.workbench .ncTree .mixOrders button.mixRow:is([aria-pressed=true],:hover),.rigapp .mixBrief:hover{background:#18344d;border-color:#78c5ed7a;border-left-color:var(--tint)}
+.mixRow span,.mixRow b,.mixBrief span,.mixCaption,.mixCompare{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mixRow b,.mixRow em{font:500 14px var(--ui)}
+.mixRow small,.mixBrief small{color:#a2b9cd;font:12px var(--ui)}
+.mixRow span code,.mixBrief code,.mixCaption code{font:12px var(--serial);color:#b9d2e5}
+.mixRow span:first-child code{color:var(--tint);font-size:14px}
+.mixCompare{padding:16px 4px;border-block:1px solid #8ca7b92b;margin-top:16px}
+.mixCompare span{display:grid;gap:7px;color:#a2b9cd;font-size:12px}
+.mixCompare strong{font:500 19px var(--ui);color:#e2edf6}
+.mixCompare span:last-child strong,.mixHint.ok{color:#82e4bd}
+.rigapp .mixBrief{border:1px solid #81cfdf4d;margin:10px 0 6px;background:#15404a56;color:#cde9ed}
+.mixBrief strong{font:500 15px var(--ui)}
+.rigapp button.mixPrimary,.rigapp button.mixLink,.rigapp button.mixReset,.rigapp button.mixEdge{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:10px;color:#acd8ed;font-size:13px;background:#4989b51c;border:1px solid #73b2d343;border-radius:4px}
+.rigapp button.mixPrimary{background:#21749357;border-color:#69d3f18c;color:#b9f3ff;font-weight:500;margin:10px 0 5px;min-height:37px}
+.rigapp button.mixEdge{width:auto;padding:6px 10px}
+.rigapp button.mixPrimary:disabled{opacity:.5;cursor:default}
+.rigapp button:is(.mixPrimary,.mixLink,.mixReset,.mixEdge):enabled:hover{background:#20678597;color:#e7fbff}
+.rigapp button:is(.mixPrimary,.mixLink,.mixEdge) svg{width:16px;height:16px}
+.mixCaption{font:13px var(--ui);margin:10px 0}
+.mixCaption>strong{font-weight:500;color:#e4f2ff}
+.mixCaption span{font-size:12px;color:#8ee0d0}
+.mixOffice{padding:2px 10px 9px;border:1px solid #8cd0ce33;background:#193b4433;border-radius:5px;margin:10px 0 15px}
+.mixLine,.rigapp .mixCutList button{display:flex;align-items:center;width:100%;gap:10px;border-bottom:1px solid #98afc526;font:12px var(--ui);padding:9px 3px;text-align:left}
+.mixLine>span,.mixCutList button span{flex:1}
+.mixLine small,.rigapp .mixLine .mixUrgent{font-size:11px;color:#aebfca}
+.rigapp .mixLine .mixUrgent{color:#f1c073;padding:2px 0}
+.mixSite{position:absolute;top:clamp(104px,17vh,178px);right:var(--safe,26px);width:clamp(264px,21vw,345px);max-height:calc(100% - 295px);overflow:auto;scrollbar-width:thin;padding:10px 18px 15px;border:1px solid #81c8ee45;border-radius:8px;background:linear-gradient(120deg,#112538e6,#08141fec);backdrop-filter:blur(15px);box-shadow:0 15px 40px #0003;color:#d3e7f7;pointer-events:auto;z-index:4}
+.mixSite .mixCutList button:is(:hover,[aria-pressed=true]),.mixSheetList button[aria-pressed=true]{background:#39749566;color:#def5ff}
+.mixCutList button svg{width:14px;height:14px}
+.mixCutList code{font:12px var(--serial)}
+.mixSheetList{display:flex;flex-wrap:wrap;gap:6px}
+.rigapp .mixSheetList button{border:1px solid #7192a657;padding:5px;font-size:12px}
+.mixPlayback span{font-size:13px;white-space:nowrap}
+@media(max-width:1150px){
+.mixDrawing{inset-block:84px 104px;gap:3px}
+.mixDrawing .mixTop,.mixFoot{font-size:11px}
+.mixFoot code,.mixDrawing .mixTop span+span{display:none}
+.mixRow span small{font-size:11px}
+.rigapp.workbench .ncTree .mixOrders button.mixRow{padding:10px 7px}
+}
+@media(max-width:789px){
+.mixDrawing{bottom:calc(var(--x-bottom) + 104px);top:54px}
+.mixSite{max-height:30vh;top:80px;right:12px;width:245px}
+.mixPlayback span,.mixDrawing .mixTop{display:none}
+}
+.mixLine input{width:13px;margin:0;accent-color:#81dacb}
+.mixLine[data-off=true]>:is(span,code){opacity:.6}
+.mixOffice .mixLine{gap:7px}
+.mixOrders .mixLink{margin-bottom:8px}
+
+.rigapp.workbench .ncTree .mixModes strong{font:500 13px/1.35 var(--ui);white-space:nowrap}
+.mixModes small{font:11px/1.4 var(--ui);font-variant-numeric:tabular-nums;color:#93b4c8;white-space:nowrap}
+.rigapp.workbench .ncTree .mixModes button[aria-pressed=true]{background:linear-gradient(0deg,#56c8e817,transparent)}
+.rigapp.workbench .ncTree .mixModes button[aria-pressed=true] small{color:#b4e6f5}
+.rigapp.workbench .ncTree .mixModes button:hover:enabled{color:#cefbff;background:#74dfff10}
+.rigapp.workbench .ncTree .mixModes button:focus-visible{outline:1px solid var(--mint);outline-offset:-1px}
+@container (max-width:245px){
+  .mixModes small span{display:none}
+  .rigapp.workbench .ncTree .mixModes strong{font-size:12px}
+}
+@container (max-width:176px){
+  .rigapp.workbench .ncTree .mixModes strong{font-size:11px}
+  .mixModes small{font-size:10px}
+}
+.rigapp.workbench .ncTree .mixModes{gap:3px}
+.rigapp.workbench .ncTree .mixModes button{border-radius:3px}
+.mixOrders{container-type:inline-size;scrollbar-gutter:stable}
+.mixOrders .mixSource{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;margin:6px 4px 12px}
+.mixSource span{white-space:nowrap}
+.mixOrders .mixRow :is(span,b){flex-wrap:wrap;row-gap:2px;line-height:1.45}
+.mixOrders .mixRow b{flex-wrap:nowrap;align-items:baseline;text-wrap:balance}
+.mixOrders .mixRow em{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.mixOrders .mixRow small{overflow-wrap:anywhere}
+.rigapp.workbench .ncTree .mixOrders :is(.mixLink,.mixReset){white-space:normal;text-align:left}
+@container (max-width:216px){
+  .rigapp.workbench .ncTree .mixOrders button.mixRow{padding:8px 6px;margin-bottom:6px;gap:3px}
+  .mixOrders .mixRow :is(b,em,span:first-child code){font-size:12px}
+  .mixOrders .mixRow :is(code,small){font-size:11px}
+  .mixOrders .mixRow :is(span,b){column-gap:4px}
+}
+
+@container (max-width:180px){
+  .rigapp.workbench .ncTree .mixOrders button.mixRow{padding-inline:4px}
+  .rigapp:not(.en) .mixOrders .mixRow b{letter-spacing:-.25px;word-spacing:-.2em;column-gap:2px}
+  .mixOrders .mixRow em{word-spacing:normal}
+  .mixOrders .mixRow :is(b,em){font-size:11px}
+  .mixOrders .mixRow span:first-child code{font-size:11px}
+  .mixOrders .mixRow :is(code,small){font-size:10px}
+  .mixOrders .mixSource{gap:4px;font-size:11px}
+}

@@ -1,0 +1,84 @@
+/* A single anchored panel. The active document opens beneath its own task. */
+.rdOverviewBody:has(.rdInspectOpen){overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7ea6b5aa transparent}
+.rdInspectOpen{background:linear-gradient(110deg,#18434580,#12344569);border:1px solid #75dacf63;border-left:2px solid var(--mint);border-radius:4px;margin:4px 0 6px}
+.rdTaskList .rdTasks .rdInspectOpen .rdTaskButton{padding-inline:12px;border:0;background:transparent}
+.rdTaskList .rdInspectOpen .rdTaskButton strong,.rdTaskList .rdInspectOpen .rdTaskButton b,.rdTaskList .rdInspectOpen .rdTaskButton>svg{color:var(--mint)}
+.rdInspectOpen .rdTaskButton>svg{transform:rotate(180deg)}
+.rdInspect{padding:0 12px 13px;display:grid;gap:9px;color:#d0e4ea;font-size:12px}
+.rdInspectMeta,.rdInspectOptions,.rdMachined>div,.rdInspect .rdIssue{display:flex;align-items:center;gap:7px}
+.rdInspectMeta,.rdMachined>div{justify-content:space-between}
+.rdInspectMeta{margin-top:-3px;color:#cedee6;line-height:1.55;font-variant-numeric:tabular-nums}
+.rdInspectMeta small{color:#a0bec7;font-size:11px;flex:none}
+.rdInspectOptions{gap:0;border-bottom:1px solid #91bdcc3b;background:#0614203d}
+.rdInspectOptions button{flex:1;color:#c1d5de;font-size:13px;min-height:34px}
+.rdInspectOptions button[aria-pressed=true]{color:var(--mint);box-shadow:inset 0 -2px var(--mint);background:#87f4d514}
+.rdDrawing{width:100%;max-height:205px;background:#0a202b;display:block;border:1px solid #5881945c;border-radius:2px;font-family:var(--ui);font-variant-numeric:tabular-nums}
+.rdCheckNote{font-size:12px;color:#cde2e8;line-height:1.55;font-variant-numeric:tabular-nums}
+.rdDeltas{display:flex;flex-wrap:wrap;gap:3px 18px;color:#ffd197}
+.rdInspect .rdIssue{padding:8px 10px;justify-content:center;text-align:center;min-height:36px;background:#91e7d0;font-size:13px;color:#082623;font-weight:600}
+.rdInspect .rdIssue:enabled:hover{color:#031d1b;background:#b4f9e2}
+.rdInspect .rdIssue:disabled{background:#67838b42;color:#9eb5bc;cursor:default}
+.rdOffer{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;line-height:1.42;font-variant-numeric:tabular-nums}
+.rdOffer td,.rdOffer th,.rdMachined>div{padding:8px 4px;border-bottom:1px solid #a4ced624;vertical-align:middle;overflow-wrap:anywhere}
+.rdOffer th{font-weight:400;color:#c1d5de;width:30%}
+.rdOffer th:last-child{width:38%}
+.rdOffer td{color:#f5fafb;font-size:13px}
+.rdOffer td:last-child{position:relative;padding-right:23px}
+.rdOffer td:last-child svg.tabler-icon{position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--mint)}
+.rdOffer tr.mismatch{background:#fbab5320}
+.rdOffer tr.mismatch td:last-child,.rdOffer tr.mismatch svg.tabler-icon,.rdCheckNote.conflict{color:#ffd39b}
+.rdMachined>div strong{font-size:13px;color:#f1fcff}
+@media (max-height:850px),(max-width:760px){
+  .rdInspect{gap:6px;padding:2px 10px 9px}
+  .rdOffer td,.rdOffer th,.rdMachined>div{padding-block:5px}
+  .rdInspect .rdIssue,.rdInspectOptions button{min-height:31px;padding-block:5px}
+  .rdDrawing{max-height:169px}
+}
+@media (max-width:760px){
+  .engRoom.detail:has(.rdInspectOpen) .engPanel.projectPanel{top:40%}
+}
+
+/* Camera-projected dimension callout, anchored in the same viewport as the part. */
+.rdMeasure{--mark:#7ff1d6;position:absolute;inset:0;pointer-events:none;visibility:hidden;color:var(--mark)}
+.rdMeasure.conflict{--mark:#ffbc67}
+.rdMeasure>svg{display:block;width:100%;height:100%;position:absolute;inset:0;filter:drop-shadow(0 1px 2px #001015)}
+.rdMeasure path{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linejoin:round}
+.rdMeasure circle{fill:currentColor;stroke:#101d24;stroke-width:1.5}
+.rdMeasureCard{position:absolute;top:0;left:0;width:max-content;min-width:clamp(190px,14.2vw,240px);
+  padding:10px 14px 11px;border:1px solid #b8e4f232;border-left:2px solid currentColor;border-radius:3px;
+  background:linear-gradient(110deg,#0e2430f5,#0c1b25ed);box-shadow:0 5px 24px #02080e40;
+  font-size:clamp(13px, .88vw,17px);font-variant-numeric:tabular-nums;line-height:1.65}
+.rdMeasureCard>div{display:flex;align-items:baseline;justify-content:space-between;gap:18px}
+.rdMeasureCard>div:first-child{border-bottom:1px solid #b2cde52b;padding-bottom:5px;margin-bottom:5px}
+.rdMeasureCard span{color:#b8cdd8;font-size:.94em}
+.rdMeasureCard b{font-weight:500;color:#f4fafc}
+.rdMeasureCard strong{font-size:.9em;font-weight:600}
+.rdMeasureCard>div:last-child b{color:currentColor;font-weight:600}
+@media(max-width:1050px),(max-height:630px){
+  .rdMeasureCard{font-size:12px;line-height:1.5;min-width:152px;padding:6px 9px}
+  .rdMeasureCard>div{gap:10px}
+  .rdMeasureCard>div:first-child{padding-bottom:3px;margin-bottom:3px}
+}
+@media(max-width:760px){
+  .rdMeasureCard{font-size:11px;min-width:132px;padding:5px 7px}
+  .rdMeasureCard>div{gap:6px}
+}
+
+/* Projected engineering dimensions live entirely inside the open viewport. */
+.rdPlateMarks{position:absolute;top:0;left:0;pointer-events:none;visibility:hidden;
+  overflow:hidden;color:#9af5df;font-family:var(--ui);font-size:14px;
+  font-weight:500;font-variant-numeric:tabular-nums}
+.rdPlateMarks path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;
+  stroke-linecap:round;filter:drop-shadow(0 1px 1.4px #031721)}
+.rdPlateMarks .rdWitness{stroke-dasharray:4 3;opacity:.9;stroke-width:1.2}
+.rdPlateMarks .rdTips{fill:currentColor;stroke-width:.6}
+.rdPlateMarks circle{fill:currentColor;stroke:#10252e;stroke-width:1.4}
+.rdPlateMarks rect{stroke:currentColor;stroke-opacity:.67;fill:#0b1e28;fill-opacity:.95;stroke-width:1}
+.rdPlateMarks text{fill:#f3fcff}
+.rdPlateMarks tspan{fill:currentColor;font-size:13px}
+.rdStockLeader,.rdBoreLeader{color:#ffd08a}
+.rdPlateMarks .rdBoreText rect:nth-of-type(2){fill:currentColor;stroke:none}
+.rdBoreText text:first-of-type{fill:#1f2529;font-size:13px;font-weight:650}
+.rdBoreText text:nth-of-type(2){fill:currentColor;font-size:15px}
+.rdPlateOrigin text{paint-order:stroke;stroke:#09202c;stroke-width:3px;fill:currentColor;font-size:12px}
+.rdPlateMarks .rdCross{stroke-width:1.1;stroke-dasharray:5 3}

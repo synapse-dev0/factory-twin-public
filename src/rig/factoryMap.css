@@ -1,0 +1,142 @@
+/* Single location control, with one read-only marker per link in the order. */
+.rigapp header .wayfinder{display:flex;align-items:center;min-width:0;gap:6px;margin:0 auto 0 clamp(16px,3vw,62px)}
+.rigapp .mapOpen,.rigapp .returnVisit{height:34px;color:#c2d5d7;border:1px solid #94d1c537;background:linear-gradient(105deg,#7fe8d216,#7fe8d205);padding:0 11px;gap:9px;font-size:13px}
+.rigapp .returnVisit{width:33px;padding:0}
+.rigapp .mapOpen:hover,.rigapp .returnVisit:hover{border-color:#92f0d9ab;background:#74dbcb1e}
+.rigapp .mapOpen strong{font-weight:500;color:#b5f6e6}
+.rigapp .mapOpen svg{color:var(--mint);width:16px}
+.rigapp .mapOpen code{color:#acc0c3;font-size:11px}
+.mapMeter{position:relative;display:flex;align-items:center;gap:7px;margin:0 3px}
+.mapMeter:before{content:"";height:1px;position:absolute;background:#859b9c66;left:0;right:0}
+.mapMeter i{position:relative;width:5px;height:5px;background:#688182;transform:rotate(45deg)}
+.mapMeter .here{background:#98f5d6;box-shadow:0 0 6px #69efc794;outline:1px solid #9af8df88;outline-offset:2px}
+.rigapp .factoryAtlas{border:1px solid #9dc9cb5e;color:#f4f9f9;position:fixed;margin:auto;padding:0;width:min(895px,95vw);max-height:93dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(118deg,#172226fa,#0a1116fc 71%);box-shadow:0 22px 96px #0009;scrollbar-width:thin}
+.factoryAtlas::backdrop{background:#02060a8c}
+.factoryAtlas>section{border-top:2px solid var(--mint);padding:0 clamp(15px,2.2vw,32px)}
+.atlasHeader,.atlasFoot,.batchBand,.phaseLinks,.phaseIntro h3{display:flex;align-items:center;gap:12px}
+.atlasHeader{padding:21px 0 17px}
+.atlasHeader>div,.atlasFoot>span{margin-right:auto}
+.atlasHeader h2{margin:4px 0 0;font:500 clamp(18px,1.5vw,24px)/1.4 var(--ui);letter-spacing:.04em}
+.atlasHeader small,.atlasFoot span,.phaseIntro small,.batchBand span{font-size:12px;color:#a8babc}
+.atlasHeader small{color:#90dbc8;letter-spacing:.06em}
+.atlasHeader button{padding:7px;font-size:13px}
+.atlasHeader .mapHome{padding:8px 12px;border:1px solid #c3dddd35}
+.batchBand{min-height:45px;background:#92c7ca0e;border-block:1px solid var(--line);padding:9px 15px}
+.batchBand b,.batchBand strong{font:500 15px var(--serial);color:var(--mint)}
+.batchBand strong{font-size:17px}
+.goalBar{height:5px;flex:1;background:repeating-linear-gradient(90deg,#faca82aa 0 6px,transparent 6px 8px);margin:0 10px}
+.goalBar i{height:100%;display:block;background:#85d8c3}
+.phaseRow{display:grid;grid-template-columns:52px 230px minmax(0,1fr);align-items:center;gap:8px;min-height:clamp(69px,9.4vh,93px);position:relative;border-bottom:1px solid #9ec4ce23;padding:10px 0}
+.phaseRow:before{content:"";position:absolute;top:0;bottom:0;left:25px;width:1px;background:linear-gradient(#568980,#49685f)}
+.phaseRow:first-child:before{top:50%}
+.phaseRow:last-child:before{bottom:50%}
+.phaseRow.isHere{background:linear-gradient(95deg,#54efc611,transparent)}
+.phaseSymbol{width:35px;height:35px;display:grid;place-items:center;border:1px solid #638585a3;background:#152226;z-index:1;margin:auto;color:#b3d5cf;transform:rotate(45deg);border-radius:4px}
+.phaseSymbol svg.tabler-icon{transform:rotate(-45deg);height:21px;width:21px}
+.isHere .phaseSymbol{color:#0f2924;background:#89ebd1;border-color:#b6ffe9;box-shadow:0 0 24px #7bdbc643}
+.phaseIntro{padding-left:9px}
+.phaseIntro h3{font-size:15px;letter-spacing:.06em;font-weight:500;margin:0 0 4px}
+.phaseIntro h3 em{font-size:11px;font-weight:500;font-style:normal;color:var(--mint)}
+.phaseIntro small{display:block;line-height:1.55}
+.phaseIntro small.attention{color:var(--risk)}
+.phaseLinks{align-content:center;flex-wrap:wrap;gap:2px 6px}
+.rigapp .phaseLinks button{justify-content:flex-start;padding:7px 10px;background:transparent;color:#d5e4e7;gap:4px;font-size:13px}
+.phaseLinks button svg.tabler-icon{width:14px;height:14px;color:#647c82}
+.rigapp .phaseLinks button:is(:hover,:focus-visible,[aria-current]),.rigapp .phaseLinks button:hover svg{color:#a8ffe7;background:#81f6d810}
+.atlasFoot{padding:15px 0}
+.atlasFoot button{background:var(--mint);color:#0a211d;padding:10px 14px;font-weight:500}
+.atlasFoot button:hover{background:#b9f6e7;color:#000}
+@media(max-width:1060px){
+ .mapOpen .mapMeter,.mapOpen code{display:none}
+ .rigapp header .wayfinder{margin-left:18px}
+}
+@media(max-width:920px){
+ .rigapp header .brand b,.rigapp.overview header .brand b{display:none}
+ .phaseRow{grid-template-columns:44px 195px minmax(0,1fr)}
+ .phaseRow:before{left:21px}
+}
+@media(max-width:685px){
+ .rigapp .mapOpen{padding:0 6px;gap:4px;font-size:12px;height:31px}
+ .mapOpen .whereNow,.mapOpen svg.tabler-icon:last-child,.rigapp .tools b,.rigapp .tools span{display:none}
+ .rigapp .factoryAtlas{max-height:94dvh;width:96vw}
+ .phaseRow{grid-template-columns:32px minmax(0,1fr);gap:4px 12px;padding:11px 0}
+ .phaseRow:before{left:15px}
+ .phaseSymbol{grid-row:1 / 3;width:27px;height:27px}
+ .phaseSymbol svg.tabler-icon{height:17px;width:17px}
+ .phaseIntro{padding:0}
+ .phaseIntro h3{font-size:14px;margin:0}
+ .phaseIntro small{font-size:11px}
+ .phaseLinks{grid-column:2;gap:2px 7px}
+ .rigapp .phaseLinks button{padding:6px 4px 6px 0;font-size:12px}
+ .phaseLinks button svg.tabler-icon{width:12px}
+ .batchBand{padding:7px 0;gap:8px;flex-wrap:wrap}
+ .atlasHeader{padding:11px 0;gap:6px}
+ .atlasHeader h2{font-size:16px}
+ .atlasHeader .mapHome{font-size:12px;padding:5px}
+ .atlasHeader .mapHome svg,.atlasFoot span,.batchBand .goalBar{display:none}
+ .batchBand span:first-of-type{margin-right:auto}
+ .atlasFoot{justify-content:flex-end}
+}
+@media(max-width:465px){
+ .rigapp header{padding-inline:10px}
+ .rigapp header .wayfinder{margin-left:14px;gap:3px}
+ .rigapp header .tools{gap:7px}
+ .rigapp .mapOpen svg.tabler-icon{width:15px}
+ .rigapp .returnVisit{height:30px;width:24px}
+}
+@media(max-width:365px){
+ .rigapp .mapOpen svg.tabler-icon{display:none}
+ .rigapp header .tools button svg{width:16px}
+ .rigapp .mapOpen{font-size:11px}
+}
+.rigapp .whereNow{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:clamp(112px,17vw,285px)}
+.rigapp header .mapOpen{min-width:0}
+.rigapp header .wayfinder{margin-right:auto}
+.rigapp header .brand,.rigapp header .tools{flex-shrink:0}
+.rigapp .stockPanel .choices button{white-space:normal}
+@media(max-width:1020px){
+ .rigapp header .brand b,.rigapp.overview header .brand b{display:none!important}
+}
+@media(max-width:685px){
+ .rigapp header .mapOpen .mapMeter{display:none}
+ .rigapp header .tools span,.rigapp header .tools b{display:none!important}
+}
+.factoryAtlas .goalBar{position:relative}
+.factoryAtlas .goalBar i{position:absolute;left:0;top:0;background:#86a9bd}
+.factoryAtlas .goalBar i:nth-child(2){background:#efc582}
+.factoryAtlas .goalBar i:last-child{background:var(--mint)}
+.factoryAtlas .batchBand strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Plant coordinates and work-order nodes share a single map dialog. */
+.rigapp .factoryAtlas{width:min(1070px,96vw)}
+.atlasLayout{display:grid;grid-template-columns:252px minmax(0,1fr);align-items:center;gap:18px}
+.atlasLayout .phaseRow{grid-template-columns:45px minmax(150px,27%) minmax(0,1fr);gap:4px}
+.atlasLayout .phaseLinks button{padding:6px}
+.atlasLayout .phaseRow:before{left:22px}
+.locator{color:#b4cacd;font-size:12px;min-width:0}
+.siteDiagram{position:relative;aspect-ratio:320/260;width:100%;background:radial-gradient(#87bcb920 .65px,transparent .85px) center/9px 9px}
+.siteDiagram svg{width:100%;height:100%}
+.rigapp .siteDiagram button{position:absolute;transform:translate(-50%,-50%);background:#15242b;color:#c6d8da;border:1px solid #6381878f;padding:6px 4px;line-height:1.1;font-size:11px;min-width:39px}
+.rigapp .siteDiagram .inRoute{color:var(--mint);border-color:#62d4bb80}
+.rigapp .siteDiagram button:is(:hover,:focus-visible,[aria-current]){background:#8ee6d2;color:#0e2c27;border-color:var(--mint)}
+.locatorPath,.locationData,.locatorNext{display:flex;align-items:center;gap:5px}
+.locatorPath{flex-wrap:wrap;margin:12px 0}
+.rigapp .locatorPath button,.rigapp .locatorNext{color:var(--mint);font-size:12px}
+.locatorPath svg.tabler-icon,.locatorNext svg.tabler-icon{width:13px;height:13px}
+.locatorPath b{font-weight:500;color:#ecf3f3}
+.locationData{justify-content:space-between;gap:0;border-block:1px solid var(--line)}
+.rigapp .locationData button{flex:1;display:grid;gap:5px;justify-content:start;padding:9px 3px;font-size:11px}
+.locationData button:hover{background:#63c79512}
+.locationData strong{font:500 13px var(--serial)}
+.withinOrder small{display:block;font-size:11px;color:#a1b4bb;margin:10px 0;line-height:1.5}
+@media(max-width:954px){
+ .atlasLayout{display:block}
+ .locator{display:grid;grid-template-columns:220px minmax(0,1fr);gap:15px;align-items:center}
+}
+@media(max-width:685px){
+ .atlasLayout .phaseRow{grid-template-columns:32px minmax(0,1fr);gap:5px 11px}
+ .atlasLayout .phaseRow:before{left:15px}
+ .locator{display:block}
+ .siteDiagram{max-width:276px;margin:5px auto}
+ .locator .withinOrder{padding-bottom:8px}
+}

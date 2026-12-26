@@ -1,0 +1,62 @@
+.trackingOrder>header,.trackingOrder>footer,.trackingOrder>.world>:not(.viewport,.edgeFade){display:none!important}
+.trackingOrder>.world{inset:0!important;visibility:visible!important}
+.fl,.flowRibbon{--mint:#74ead1;--border:1px solid #91bec334;--glass:linear-gradient(140deg,#142d37f5,#0c1824f0);color:#e7f4f6;font-size:clamp(13px,.85vw,17px);line-height:1.5}
+.fl{position:fixed;inset:0;display:grid;grid-template-columns:clamp(208px,17.6vw,345px) minmax(0,1fr) clamp(315px,22.3vw,475px);grid-template-rows:3.9em minmax(0,1fr) 5.55em;z-index:107;pointer-events:none;background:linear-gradient(#08121ca9,transparent 24%,transparent 75%,#08121ca9)}
+.fl button,.flowRibbon button,.pmTask .flOpen{font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.42em;padding:.42em .7em;border:var(--border);background:#24435199;border-radius:6px;color:#dfedef;pointer-events:auto;transition:background .16s,color .16s}
+.fl svg,.flowRibbon svg{width:1.22em;height:1.22em;flex-shrink:0}
+.fl button:disabled{cursor:default}
+.fl button:not(:disabled):hover,.flowRibbon button:hover,.fl .picked,.fl button.picked{background:#214e54e0;color:var(--mint);border-color:#6bdbc695}
+.flTop,.flFoot,.flowRibbon{grid-column:1/-1;display:flex;align-items:center;gap:1em;background:#08161eef;padding:0 1.4em;border-bottom:var(--border);pointer-events:auto;z-index:2}
+.flTop div{flex:1}.flTop>.twinMark{width:2.7em;height:auto}
+.flTop span,.fl p,.fl small{color:#9fb6c2}.fl p{font-size:.9em;margin:.53em 0;line-height:1.58}
+.fl h3{font-size:1.02em;margin:.95em 0 .72em;display:flex;align-items:center;gap:.48em}
+.fl h3:before{content:'';width:.78em;height:2px;background:var(--mint)}
+.flSide{pointer-events:auto;align-self:start;max-height:calc(100% - 2em);overflow:auto;scrollbar-width:thin;scrollbar-color:#42626b transparent;margin:1em;padding:0 1em 1em;background:var(--glass);border:var(--border);box-shadow:0 14px 32px #05111f38;backdrop-filter:blur(19px);border-radius:9px;z-index:2;overflow-wrap:anywhere}
+.flList{margin-right:0}.flInfo{margin-left:0}
+.fl .flItem{display:grid;justify-content:stretch;width:100%;gap:.25em;background:#162d38ac;text-align:left;padding:.74em .83em;margin-bottom:.5em}
+.fl small{font-size:.85em}.fl .picked small,.fl em,.fl h3 svg,.fl .passed small{color:var(--mint);font-style:normal}
+.fl .warn{color:#ffca89!important}
+.fl .flAction{width:100%;padding:.63em .4em;margin-top:.56em;background:#77e5cb;color:#09282b;font-weight:650}
+.fl .flAction.quiet{background:#173342;color:#d8e8eb;font-weight:500}
+.fl .flAction:disabled{opacity:.42}
+.flDoc{font-size:1.4em;line-height:1.4;font-weight:600}
+.flDoc em,.flItem em{font-size:.79em;float:right}
+.flBox{background:#5dc9bd0d;padding:.7em .87em;border-left:2px solid #6cddcdb5;margin:.76em 0}
+.flBox p:last-child{margin-bottom:0}
+.flTabs{display:flex;position:sticky;top:0;padding:.9em 0;background:#122831;gap:.36em;z-index:1}
+.flTabs button{flex:1}.flPiece{display:flex;align-items:center;justify-content:space-between;padding:.53em 0;border-bottom:var(--border);font-size:.86em}
+.flPiece small{display:block}.flPiece button{flex:none;color:var(--mint)}
+.flHeat>div{display:grid;grid-template-columns:4.7em repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:.78em;margin:2px 0}
+.flHeat span,.flHeat b{padding:.32em 0}.flHeat b{text-align:left;color:#accaD2;font-weight:500}
+.flMain{position:relative;min-width:0;min-height:0}
+.fl .flCaption,.flBar,.flState{position:absolute;top:1.36em;left:50%;transform:translateX(-50%);background:#081a23dd;white-space:nowrap;border:var(--border);padding:.64em 1em;border-radius:6px;box-shadow:0 6px 25px #0002;pointer-events:auto}
+.fl .flCaption{color:var(--mint)}
+.flState{top:50%;transform:translate(-50%,-50%);max-width:92%;white-space:normal;width:25em;text-align:center;padding:2em}
+.flState strong{font-size:1.4em}.flState button{margin:1em auto 0;color:var(--mint)}
+.flCell,.flCanvas{position:absolute;inset:0;pointer-events:auto}
+.flCell{inset:0 calc(-1 * clamp(315px,22.3vw,475px)) 0 calc(-1 * clamp(208px,17.6vw,345px));background:radial-gradient(ellipse at 48% 53%,#203c4d,#081420 74%)}
+.flCanvas{left:clamp(208px,17.6vw,345px);right:clamp(315px,22.3vw,475px)}
+.flCanvas canvas{width:100%;height:100%;touch-action:none;display:block}
+.flBar{top:auto;bottom:1.6em;display:flex;align-items:center;gap:1em;width:min(48%,620px)}
+.flBar input{min-width:0;flex:1;accent-color:var(--mint)}
+.flFoot{gap:4px;border-top:var(--border);overflow:auto}
+.flFoot button{flex:1;align-items:start;flex-direction:column;gap:.23em;position:relative;min-width:max-content;border-radius:3px;white-space:nowrap;background:#102431;color:#b8cbd4;font-size:.94em}
+.flFoot button.passed{border-top-color:#6bd9c7}
+.fl .flAnchors{position:absolute;inset:0;pointer-events:none}
+.fl .flAnchors .anchor{border:none;background:none;padding:0}
+.fl .flAnchors .anchor:disabled{opacity:.25;pointer-events:none}
+.fl .flAnchors .targeted .anchorTag{color:#82f6d2;border-color:#7fe7d2}
+.flowRibbon{position:absolute;left:50%;top:5.5em;transform:translateX(-50%);border:var(--border);border-radius:7px;z-index:45;white-space:nowrap;padding:.6em 1em}
+.flowRibbon strong,.flowEntry svg{color:var(--mint,#74ead1)}
+.rigapp .flowEntry{width:100%;display:flex;gap:.65em;padding:.8em;align-items:center;text-align:left;color:#d9edf2;background:#17474766;border:1px solid #80cfbc44;border-radius:6px;margin:.52em 0;cursor:pointer}
+.flowEntry span{flex:1}.flowEntry small{display:block;font-size:.86em;color:#98b9c0}
+@media(max-width:1040px){.fl{grid-template-columns:183px minmax(0,1fr) 281px;font-size:12px}.flSide{padding:0 .62em .85em}.flTop{gap:.5em}.flBar{width:35%}}
+@media(max-width:750px){.fl{grid-template-columns:1fr 1fr;grid-template-rows:3.8em 1fr 40% 5em}.flMain{grid-column:1/-1;grid-row:2}.flTop b,.flTop>span,.flTop>.twinMark{display:none}.flCell,.flCanvas{inset:0}.flBar{width:82%;bottom:.4em}.fl .flCaption{top:.4em}.flSide{margin:.42em;max-height:calc(100% - .84em)}}
+.flChecks{display:flex;gap:.25em;flex:none}.pmEvidence .flChecks button{padding:.35em .42em;white-space:nowrap;color:#7bdfd4;background:#13313b}
+.fl button:focus-visible,.flowRibbon button:focus-visible{outline:2px solid #8cead8;outline-offset:2px}
+.fl .flItem:disabled{opacity:1}.fl .flTop small{color:#8ab1be}
+.fl .flSide .flItem b{font-weight:600}
+.fl .flSide .flAction.quiet:hover{border-color:#6adbc988}
+.fl .flItem small,.fl .flPiece span{overflow-wrap:anywhere}
+.fl .flAnchors .anchorTag{white-space:nowrap}
+@media(max-width:750px){.flTop small{display:none}.flTop{font-size:.92em;padding:0 .8em}.flowRibbon{font-size:11px;max-width:95%;overflow:auto}}

@@ -1,0 +1,212 @@
+/* The plan, material and dispatch consoles remain in the same room. */
+.rigapp .officeTargets .pin[aria-pressed=true]{border-color:var(--mint);background:#123a40f5}
+.rigapp .officeTargets .pin.tablePin{
+  --signal:#ffd097;transform:translate(-50%,calc(-100% - 15px));
+  background:linear-gradient(110deg,#30281cf7,#151e22f5);border:1px solid #ffbd7277;
+  border-bottom:2px solid var(--signal);box-shadow:0 4px 16px #07101675
+}
+.rigapp .officeTargets .pin.tablePin.clear{--signal:var(--mint);background:#112a30eb;border-color:#89dbc198}
+.rigapp .tablePin span,.rigapp .tablePin span svg{color:var(--signal)}
+.rigapp .officeTargets .pin.tablePin:before{top:100%;height:15px;background:var(--signal)}
+.rigapp .officeTargets .pin.tablePin:after{top:calc(100% + 12px);background:var(--signal);box-shadow:0 0 0 4px #ffd6ab3d;border-color:#ffead2}
+.rigapp .tablePin small{color:#e2d9c6;font-size:11px;line-height:1.25}
+.rigapp .coordBack{position:absolute;top:clamp(81px,12vh,123px);left:var(--pad);height:34px;pointer-events:auto;padding:5px 12px;font-size:13px;color:var(--mint)}
+.rigapp .coordBack svg{width:15px}
+/* Use the same frosted graphite and task hierarchy as the R&D departments.
+   Keep the existing scene's panel width and mobile cutaway. */
+.rigapp .desk.coordDesk{
+  --muted:#afc3cd;--thin:#badbe326;--risk:#ffc181;
+  background:linear-gradient(132deg,#283239d6,#121a22ed);
+  box-shadow:var(--instrument-shadow);border:1px solid #b8d5e24d;border-radius:6px;
+  backdrop-filter:blur(20px) saturate(.87) brightness(.77);overflow:hidden
+}
+.rigapp .coordDesk .deskTitle{padding:0 17px;font-size:16px;gap:10px;height:49px}
+.rigapp .coordDesk .deskTitle b{line-height:1.28}
+.rigapp .coordDesk .deskTitle code{font:12px var(--serial);color:#b1c5cd}
+.rigapp .coordDesk .deskFoot{padding:11px 16px;flex:none;background:#09182070}
+.rigapp .coordDesk .scroll{padding:0 clamp(13px,1.25vw,19px) 15px;scrollbar-color:#7694a1a6 transparent}
+.rigapp .coordDesk .deskFoot .choices{margin:0}
+.rigapp .coordDesk .deskFoot .choices button:enabled:last-child,.rigapp .coordDesk .deskFoot .cta{
+  background:var(--mint);color:#09232a;font-weight:600;border-radius:4px;min-height:37px;white-space:normal
+}
+.rigapp .coordDesk .deskFoot :is(.choices button:last-child,.cta):enabled:hover{background:#b4f3f7}
+.coordNav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;padding:3px 16px 3px 11px;border-bottom:1px solid var(--thin);background:#71d6b808}
+.coordNav button{color:var(--mint);gap:4px;min-height:32px;font-size:13px;padding:0 4px;white-space:normal;text-align:left}
+.coordNav button:hover{color:white;background:#71d6b80d}
+.coordNav svg.tabler-icon{width:16px;height:16px}
+.coordNav span{font-size:12px;color:var(--muted);text-align:right}
+.coordNav .trial{color:var(--risk)}
+.coordStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0;align-items:stretch}
+.coordStats span{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;text-align:center}
+.coordStats span+span{border-left:1px solid var(--thin)}
+.coordStats small{font-size:12px;color:var(--muted)}
+.coordStats strong{font-size:21px;font-weight:500;line-height:1.2;color:#ecf5f7}
+.coordStats .atRisk strong{color:var(--risk)}
+.coordDesk .coordBody .prTools .rdModelView{display:flex;border-radius:4px;text-align:left;white-space:normal;min-height:62px;padding:12px;gap:11px;border-color:#76d9e456;background:linear-gradient(112deg,#5fd9e51e,#396c7412)}
+.coordDesk .rdModelView small{line-height:1.4;font-size:12px;color:#bccecf}
+.coordDesk .prTools .rdModelView:enabled:hover{border-color:var(--mint);background:#70e1ec1c}
+.coordDesk .prTools .rdModelView svg.tabler-icon:first-child{width:25px;height:25px}
+.coordBody h3.coordSection{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;letter-spacing:.025em;line-height:1.5;margin:19px 0 8px;color:#e6f5f6}
+.coordSection:before{content:'';width:10px;height:2px;background:var(--mint);flex:none}
+.coordSection small{margin-left:auto;font-size:12px;letter-spacing:0;color:var(--muted);font-weight:400;text-align:right}
+.coordDesk .coordRelated{padding-top:16px}
+.coordDesk .coordRelated h3.coordSection{margin-top:0}
+.coordDesk .coordRelated .coordEntry{border:0;border-top:1px solid var(--thin);border-radius:0;margin:0;padding:10px 3px;background:none;color:#e2eff3}
+.coordDesk .coordRelated .coordEntry b{font-size:13px}
+.coordDesk .coordRelated .coordEntry small{font-size:12px;line-height:1.4}
+.coordDesk .coordRelated .coordEntry>svg:last-child{color:var(--muted)}
+.coordDesk .coordRelated .coordEntry:hover{background:#72e4f00d;color:var(--mint)}
+.coordDesk .coordHandoff .mixOffice{border:0;margin:0;padding:12px 0 0;background:none}
+@media(min-width:791px){
+  .rigapp .desk.coordDesk{bottom:auto;max-height:calc(100% - 32px)}
+  .rigapp .coordDesk .scroll{flex:0 1 auto}
+}
+@media(prefers-reduced-transparency:reduce){.rigapp .desk.coordDesk{background:#151d24;backdrop-filter:none}}
+.coordBody{font-size:13px;line-height:1.55;--ice:#90c3e9;--stroke:#aacadc2d}
+.coordBody button,.rigapp .coordMenu button,.rigapp .coordEntry{white-space:normal;text-align:left;min-width:0}
+.coordBody button:enabled:hover,.rigapp .coordMenu button:hover,.rigapp .coordEntry:hover{background:#8adfd411;color:var(--mint)}
+.coordBody :is(b,h3,strong),.coordEntry b{font-weight:500}
+.coordBody h3{font-size:16px;line-height:1.45;margin:14px 0 6px}
+.coordBody code{font-size:12px}
+.coordBody svg.tabler-icon,.coordMenu svg.tabler-icon,.coordEntry svg.tabler-icon{height:16px;width:16px}
+.coordEntry,.coordMenu button,.coordCases button{display:flex;align-items:center;width:100%;gap:12px;padding:12px 10px;border-top:1px solid var(--line);font-size:14px}
+.coordEntry>span,.coordMenu button>span,.coordCases button>span{display:grid;gap:3px;min-width:0;flex:1}
+.rigapp .coordEntry small,.coordMenu small,.coordCases small{color:#a7bbc4;font-size:12px;line-height:1.48}
+.coordMenu button>svg:first-child,.coordCases button>svg:first-child,.coordEntry>svg:first-child{height:20px;width:20px;color:var(--mint)}
+.rigapp .coordEntry{margin:12px 0;border:1px solid #74b7b552;background:linear-gradient(105deg,#35787038,#39698614);color:#c6f9ef}
+.rigapp .coordEntry.active{border-color:#f0ba7063;background:#ffbd6811;color:#ffcf89}
+.coordEntry.active>svg:first-child{color:#ffcf89}
+.coordMenu{border-bottom:1px solid var(--line);margin-bottom:12px}
+.coordCaption,.coordLink,.coordPicker,.coordKicker{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.coordKicker small{font-size:12px;padding:3px 7px;background:#65c7a712;color:var(--mint);flex:none}
+.coordWarning,.coordBody .late code,.coordBody .fall{color:var(--risk,#ffc27a)}
+.coordCaption{border-bottom:1px solid var(--line);margin:16px 0 5px;padding-bottom:7px;font-weight:500}
+.coordCaption span{font-size:12px;color:#a7bdc7;text-align:right;font-weight:400}
+.coordLink{width:100%;padding:10px 2px;border-bottom:1px solid var(--stroke)}
+.coordLink code{margin-left:auto;color:var(--mint)}
+.coordLink svg{color:#94b7bc}
+.coordNote,.coordWarning,.coordVerdict p{font-size:12px;margin:7px 0 10px;line-height:1.65}
+.coordNote,.coordVerdict p{color:#b0c3cb}
+.coordPicker{margin:12px 0;justify-content:flex-start}
+.coordPicker button,.coordOwners button,.coordToggle,.coordDates button{border:1px solid var(--stroke);min-height:31px;padding:4px 8px}
+.coordPicker button:last-child{margin-left:auto;font-size:12px;color:var(--mint)}
+.coordPicker select{background:#0c1b2280;border-color:var(--stroke);border-radius:3px;font:13px var(--serial);color:#ecf6fa;width:auto;flex:1;padding:6px 9px;min-width:0;min-height:33px}
+.coordPicker select option{background:#13242f}
+.coordPicker button{border-radius:3px;min-height:33px}
+.coordColumns{display:grid;grid-template-columns:1fr 52px 81px;padding:6px 25px 6px 16px;background:#94cef00b;font-size:11px;color:#a2bdc9}
+.coordColumns span:not(:first-child){text-align:right}
+.coordBody .coordLots button{grid-template-columns:6px minmax(0,1fr) 42px 74px 13px;padding:6px 4px;min-height:33px;border-bottom:1px solid var(--thin)}
+.coordBody .coordLots button.late{background:#f3a9570c}
+.coordBody .coordLots button span{font-size:13px}
+.coordBody .coordLots button:enabled:hover,.coordBody .coordLoad button:enabled:hover{background:#7fdde713}
+.coordLots button,.coordLoad button,.coordWeek button{width:100%;display:grid;min-height:29px;align-items:center;gap:7px;padding:4px 1px;font-size:12px}
+.coordLots code,.coordWeek code:last-child,.coordLoad code{text-align:right}
+.coordLots i{width:5px;height:5px;background:var(--mint);border-radius:50%}
+.coordBody .coordLots .late i,.coordBody .coordLoad .late i b{background:var(--risk)}
+.coordLots svg,.coordLoad svg{opacity:.52}
+.coordToggle{width:100%;margin:4px 0;justify-content:flex-start}
+.coordToggle svg{border:1px solid var(--line);color:transparent}
+.coordBody [aria-pressed=true]{background:#58bba415;color:var(--mint);border-color:#7ce8d17a}
+.coordToggle[aria-pressed=true] svg{color:var(--mint)}
+.coordCaption .coordLegend{display:flex;align-items:center;gap:5px}
+.coordLegend i{width:12px;height:4px;background:#75a5c7}
+.coordLegend i+i{margin-left:6px;background:var(--mint)}
+.coordWeek button{grid-template-columns:50px 1fr 63px;min-height:31px;padding-inline:6px}
+.coordWeek button[aria-pressed=true]{box-shadow:inset 2px 0 var(--mint);background:#82dae20e}
+.coordWeek span{display:grid;gap:3px}
+.coordWeek :is(i,b){display:block;height:4px;background:#75a5c7}
+.coordWeek b:only-child{height:6px}
+.coordWeek b,.coordLoad i b{background:var(--mint)}
+.coordWeek code:last-child{font-size:13px}
+.coordSplit{display:grid;grid-template-columns:repeat(3,1fr);padding:7px 0;text-align:center;color:#adbec4;font-size:12px}
+.coordSplit span+span{border-left:1px solid var(--line)}
+.coordSplit b{display:block;color:#e1efed;font-size:18px}
+.coordPair,.coordOwners{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.coordBody .field{font-size:13px;margin:11px 0}
+.coordBody .field span{gap:4px;font-size:13px}
+.coordBody .field b{flex:none}
+.coordDates{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:10px 0}
+.coordDates button{padding:2px 0;font-size:11px}
+.coordLoad button{grid-template-columns:minmax(78px,34%) 1fr 37px 14px;min-height:32px}
+.coordLoad i{display:block;height:6px;background:#35515ba6}
+.coordLoad i b{height:100%;display:block}
+.coordBody .coordLoad .late i{background:#583e2d}
+.coordKicker{margin-top:14px;color:#e1f3f4;font-size:15px;font-weight:500;justify-content:flex-start}
+.coordKicker small{margin-left:auto}
+.coordKicker>svg{color:#ffc17c}
+.coordSteps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:13px;gap:4px}
+.coordSteps span{display:flex;align-items:center;gap:3px;justify-content:center;font-size:11px;border-top:2px solid #39505b;color:#99adb5;padding:7px 0 4px;text-align:center}
+.coordSteps .now{color:var(--mint);border-color:var(--mint);background:linear-gradient(#7dfddd16,transparent)}
+.coordSteps .past{border-color:#3a9386;color:#abcfc7}
+.coordSteps svg.tabler-icon{width:12px}
+.coordCases{margin:11px 0;border-bottom:1px solid var(--stroke)}
+.coordCases button{padding:14px 5px;background:#5883830a}
+.coordCases button>svg:last-child{color:var(--muted)}
+.coordOptions button,.coordOwners button,.coordToggle,.coordDates button,.coordOrders button{border-radius:3px}
+.coordBody .coordOptions button{min-height:43px}
+.coordBenefit{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c7dce2;margin:10px 0;font-size:12px}
+.coordBenefit b{font-size:16px;color:var(--mint)}
+.coordSteps span{font-size:12px}
+.coordDesk .coordText{text-decoration:none}
+.coordDesk .coordText:hover{text-decoration:underline}
+.coordMatrix>div:first-child span:nth-child(2){color:#90c3e9}
+.coordMatrix>div:first-child span:nth-child(3){color:var(--mint)}
+.coordDesk .coordMatrix{margin:6px 0 12px}
+.coordDesk .coordMatrix code:nth-child(3){color:var(--mint)}
+.coordDesk .coordLoad button{min-height:34px;border-bottom:1px solid var(--thin);font-size:13px}
+.coordDesk .coordKicker small{max-width:46%;text-align:right}
+@media(max-height:820px),(max-width:790px){
+  .coordStats{padding:10px 0}
+  .coordStats strong{font-size:18px}
+  .coordBody h3.coordSection{margin:13px 0 6px;font-size:13px}
+  .coordSection small,.coordNav span{font-size:11px}
+  .coordDesk .coordBody .prTools .rdModelView{padding:8px 9px;min-height:54px}
+  .coordDesk .coordBody .coordLots button,.coordDesk .coordLoad button{min-height:29px;padding-block:4px}
+  .coordWeek button{min-height:27px}
+  .coordNav{padding-block:0}
+  .rigapp .coordDesk .deskTitle{height:40px;font-size:15px}
+  .coordPicker{margin:8px 0}
+  .coordPicker button{padding:4px 6px}
+  .coordSteps span{font-size:11px}
+}
+@media(max-width:790px){
+  .rigapp .coordDesk .deskFoot{display:block}
+  .rigapp .coordDesk .deskFoot .cta{width:100%}
+  .rigapp .coordDesk .scroll{padding-inline:12px}
+}
+.coordCases button>svg:first-child{color:#ffbe78}
+.coordMatrix{background:linear-gradient(115deg,#25525435,#20313f28);border-top:1px solid #7ccbc058;border-bottom:1px solid var(--stroke);padding:5px 9px;margin:12px 0}
+.coordMatrix>div{display:grid;grid-template-columns:1.45fr 1fr 1fr .78fr;align-items:center;min-height:30px;gap:3px}
+.coordMatrix>div:first-child{font-size:11px;color:#adc2cb}
+.coordMatrix>div+div{border-top:1px solid #a8cadd14}
+.coordMatrix>div>:not(:first-child){text-align:right}
+.coordMatrix code{font-size:14px}
+.coordMatrix code:nth-child(2){color:var(--ice)}
+.coordMatrix .gain,.coordText{color:var(--mint)}
+.coordOrders{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0;max-height:101px;overflow:auto}
+.coordOrders button{color:#f8c28b;border:1px solid #f8c28b40;background:#ffbd7f0c;font:12px var(--serial);padding:4px 6px}
+.coordOptions{display:grid;gap:5px;margin-top:10px}
+.coordOptions button{display:grid;grid-template-columns:11px 1fr max-content;text-align:left;border:1px solid var(--line);padding:9px 8px;font-size:13px;gap:9px}
+.coordOptions i{width:10px;height:10px;border-radius:50%;border:1px solid #a5b8bf}
+.coordOptions [aria-pressed=true] i{background:var(--mint);box-shadow:inset 0 0 0 2px #0f292c}
+.coordOptions small{font-size:10px;color:#9fe8d9;margin-left:6px}
+.coordOptions code{font-size:13px}
+.coordText{padding:8px 6px;font-size:12px;text-decoration:underline;text-underline-offset:4px}
+.coordVerdict{display:flex;gap:10px;align-items:flex-start;color:#ffc383;background:#edaa5910;border-left:2px solid;padding:10px;margin-top:14px}
+.coordVerdict.met{color:var(--mint);background:#8aedcf0d}
+.coordVerdict p{margin:3px 0 0}
+.coordVerdict svg{margin-top:2px}
+@media(max-width:790px){
+  .rigapp .coordBack{top:62px;padding:3px 6px;font-size:11px;height:25px}
+  .rigapp .coordDesk .deskFoot{padding:5px 14px}
+  .coordBody .coordSteps{margin-top:6px}
+  .rigapp .officeTargets .pin.tablePin{transform:translate(-50%,calc(-100% - 8px))}
+  .rigapp .officeTargets .pin.tablePin small{display:none}
+  .rigapp .officeTargets .pin:not(.tablePin) span{padding:4px 5px;font-size:11px}
+  .rigapp .officeTargets .pin:not(.tablePin) svg{display:none}
+}
+@media(max-width:540px){
+  .rigapp .officeTargets .pin:not(.tablePin){max-width:25vw}
+  .rigapp .officeTargets .pin:not(.tablePin) span{font-size:10px;white-space:normal;line-height:1.35}
+  .coordMatrix code,.coordOptions code{font-size:12px}
+}

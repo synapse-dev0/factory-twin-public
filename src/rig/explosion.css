@@ -1,0 +1,180 @@
+.xTrack{display:flex;flex-direction:column;flex:1;min-width:0;gap:4px;padding-top:5px}
+.xTrack>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px}
+.xTrack b{overflow:hidden;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+.xTrack code{font-size:11px;white-space:nowrap;color:#99bdba}
+.xRuler{position:relative;isolation:isolate;height:16px}
+.xRuler:before{content:"";position:absolute;inset:6px 0 auto;height:3px;background:linear-gradient(to right,var(--mint) 0 var(--stroke),#415556 var(--stroke) 100%)}
+.xRuler i{position:absolute;top:4px;width:1px;height:7px;background:#93b9b3;pointer-events:none}
+.rigapp .xRuler input[type=range]{appearance:none;position:absolute;inset:-4px 0 auto;width:100%;height:24px;margin:0;padding:0;cursor:ew-resize;background:none;touch-action:none}
+.xRuler input::-webkit-slider-runnable-track{background:none}
+.xRuler input::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:1px;rotate:45deg;background:#c6ffef;border:2px solid #5adaac;box-shadow:0 0 10px #5dffde80}
+.xRuler input::-moz-range-thumb{height:10px;width:10px;background:var(--mint);border:none}
+.rigapp .partSummary .goPiece{margin-top:10px;display:flex;width:100%;justify-content:space-between;font-size:12px;color:var(--mint);padding:7px 0 0;border-top:1px solid var(--line)}
+.rigapp .partSummary .goPiece svg{width:16px;height:16px}
+/* The list, inspector and camera rectangle stay put at every stage. */
+.rigapp:is(.design,.processBench).unified{--panel:clamp(294px,23.6vw,378px);--x-edge:var(--panel);--tree:clamp(182px,15.5vw,244px);--xbg:#071421e8;--xline:#668bab42;--xpop:#75dfff;--mint:#78e3ee;--lit:#bbedff;--safe:16px;--xbar:81px}
+.rigapp.design.unified.folded{--x-edge:0px}
+.rigapp.unified .productZone{inset:42px var(--x-edge) var(--xbar) var(--tree)}
+.rigapp.unified .rigTree,.rigapp.unified .desk,.rigapp.unified .revealBar,.rigapp.unified .sceneAccess.resetView,
+.rigapp.operationsBench :is(.waPane,.waTime,.pmChart){background:linear-gradient(142deg,#0d1d2eea,#07101eee);border:1px solid var(--xline);border-radius:8px;box-shadow:0 12px 26px #0003;color:#d8e7f4}
+.rigapp.unified .desk{inset:var(--safe) var(--safe) var(--safe) auto;width:calc(var(--panel) - var(--safe));padding:0;z-index:2}
+.rigapp.unified .scroll{padding:0 15px 17px}
+.rigapp.unified .deskTitle{padding:13px 15px;min-height:47px;font-size:14px}
+.rigapp.unified .deskFoot{padding:11px 14px}
+.rigapp.unified .deskFoot .cta{height:39px;background:#82e1ee;color:#052330;border:0}
+.rigapp.unified .partSummary{background:linear-gradient(115deg,#133044ce,#0c1b29);border-left-color:var(--xpop);margin:10px 0;padding:11px;gap:6px}
+.rigapp.unified .desk .bookHead{margin:10px 0}
+.rigapp.unified .desk .bookHead select{width:33%;flex:1}
+.rigapp.unified .productBack{position:absolute;left:var(--safe);top:var(--safe);z-index:3;width:calc(var(--tree) - var(--safe));height:44px;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 12px;border:1px solid #a0f4ff;border-radius:7px;background:linear-gradient(110deg,#8feaf6,#77d9f0);color:#082037;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px #06112244}
+.rigapp.unified .productBack svg{width:19px;height:19px;flex:none;stroke-width:2.2}
+.rigapp.unified .productBack kbd{margin-left:auto;border:1px solid #163c5460;background:#efffff42;padding:2px 5px;border-radius:4px;font:500 11px/1.2 system-ui}
+.rigapp.unified .productBack:hover{background:#b7f3ff}
+.rigapp.unified .productBack:focus-visible{outline:2px solid white;outline-offset:3px}
+.rigapp.unified .rigTree{position:absolute;inset:calc(var(--safe) + 54px) auto var(--safe) var(--safe);width:calc(var(--tree) - var(--safe));display:flex;flex-direction:column;padding:14px 8px 9px;max-height:775px}
+.rigTree>div:first-child,.rigTree .rigList button{display:flex;justify-content:space-between;align-items:center}
+.rigTree>div:first-child{padding:0 6px}
+.rigTree>div:first-child strong{font-weight:500;letter-spacing:.04em;font-size:14px}
+.rigTree>div:first-child code{font-size:12px;color:var(--xpop)}
+.rigTree>span{display:block;flex:none;height:2px;background:#2d4355;margin:11px 5px 10px}
+.rigTree>span i{display:block;height:100%;background:var(--xpop)}
+.rigTree .rigList{display:grid;grid-template-rows:repeat(var(--assembly-count,10),minmax(38px,1fr));flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.rigTree .rigList button{gap:7px;text-align:left;min-width:0;padding:0 7px;border-radius:5px;border:1px solid transparent;transition:background .18s}
+.rigList button code,.rigList button em{color:#899fb6;font:10px var(--serial)}
+.rigList button i{height:5px;width:5px;flex:none;border-radius:50%;background:var(--tone);box-shadow:0 0 7px color-mix(in srgb,var(--tone),transparent 42%)}
+.rigTree .rigList button span{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.rigTree .rigList button small{display:block;margin-top:2px;color:#8099b1;font:10px/1.22 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.rigTree .rigList button:hover,.rigTree .rigList button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 13%,transparent);border-color:color-mix(in srgb,var(--tone) 60%,transparent);color:var(--tone)}
+.rigList button[aria-pressed=true] :is(code,em){color:inherit}
+.rigapp .rigTrail{display:flex;gap:8px;align-items:center;position:absolute;left:calc(var(--tree) + 10px);right:calc(var(--x-edge) + 12px);top:15px;justify-content:center;font-size:12px;line-height:24px;color:#a5bdd4;pointer-events:none}
+.rigTrail :is(.focusHint,.pickHint){font-size:11px;color:#9fd9f4;padding-left:10px;border-left:1px solid var(--xline);white-space:nowrap;line-height:14px}
+@media(max-width:920px){.rigTrail .pickHint{display:none}}
+@media(max-width:1199px){.rdWorkbench .xLevel span{display:none}}
+@media(max-width:1030px){.rigTrail:has(.focusHint) b,.rigTrail:has(.focusHint) i:last-of-type{display:none}}
+@media(max-width:490px){.rigTrail:has(.focusHint) button:first-child,.rigTrail:has(.focusHint) i{display:none}}
+.rigTrail button{pointer-events:auto;color:#bfdeed}
+.rigTrail i{color:#638198;font-style:normal}
+.rigTrail b{color:#eaf7ff;font-weight:500;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.rigSpec{padding-top:18px}
+.rigSpec>code,.rigNext small{color:var(--xpop);font-size:11px}
+.rigSpec h2{font-weight:500;font-size:23px;color:#f4faff;margin:5px 0 14px}
+.rigSpec>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rigSpec span{padding:10px;display:grid;gap:4px;font-size:11px;color:#89a5bc;background:#17344e45;border:1px solid #95bddd19;border-radius:5px}
+.rigSpec b{font:500 19px var(--serial);color:#e0f2ff}
+.rigNext{padding:16px 0 5px;margin-top:18px;border-top:1px solid var(--xline)}
+.rigNext button{display:flex;justify-content:flex-start;width:100%;margin:7px 0;background:#ffffff07;padding:11px;border-left:2px solid var(--tone);color:var(--tone)}
+.rigNext button code{font-size:12px}
+.rigNext button svg{margin-left:auto}
+.rigNext p{font-size:12px;line-height:1.75;color:#a5bbd0}
+.rigapp.unified .assemblyTag{position:absolute;visibility:hidden;transform:translateY(-50%);display:grid;gap:1px;justify-content:start;line-height:1.15;padding:5px 7px;border-radius:3px;border:1px solid color-mix(in srgb,var(--tone) 32%,transparent);border-left:2px solid var(--tone);background:#061323df;font-size:12px;font-weight:500;text-align:left;color:#edf6ff;overflow:visible;box-shadow:0 3px 9px #0004}
+.assemblyTag span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.assemblyTag code{color:var(--tone);font-size:10px;line-height:1.2}
+.assemblyTag svg{position:absolute;left:0;top:50%;overflow:visible;pointer-events:none}
+.assemblyTag path{stroke:var(--tone);stroke-width:1;opacity:.65;fill:none}
+.assemblyTag circle{fill:var(--tone);stroke:color-mix(in srgb,var(--tone) 28%,transparent);stroke-width:4}
+.rigapp.unified .assemblyTag:is(.lit,:hover){color:var(--tone);border-color:var(--tone);background:#102338;box-shadow:0 0 10px #619bcc50}
+.rigapp.unified .assemblyTag[data-short="1"]{justify-content:center;padding:4px 3px;font-size:10px}
+.assemblyTag[data-short="1"] code{display:none}
+.assemblyTag[data-short="1"] span{max-width:39px}
+.rigapp.unified .sceneAccess.resetView{bottom:18px;right:calc(var(--x-edge) + 12px);height:47px}
+.rigapp.unified .revealBar{box-sizing:border-box;position:absolute;left:calc(var(--tree) + 12px);right:calc(var(--x-edge) + 202px);bottom:18px;min-width:0;height:47px;display:flex;align-items:center;gap:9px;padding:5px 8px;z-index:2}
+.rigapp .revealBar button{font-size:12px;height:100%;gap:4px;color:#cde3f6}
+.rigapp .revealBar .xPlay{min-width:74px;border:1px solid #75dfff80;border-radius:4px;background:#18415a;color:#baf3ff;font-weight:600}
+.rigapp .revealBar .xPlay:hover{background:#226084}
+.rigapp .revealBar .xLevel{font-size:12px;background:#193047;border:1px solid #759cbc42;padding:0 8px;border-radius:4px;height:28px}
+.rigapp .revealBar .xLevel[aria-pressed=true],.rigapp .revealBar button:not(.xPlay):hover{color:var(--xpop);border-color:var(--xpop)}
+.rigapp .xAngles{display:flex;height:80%;padding-left:5px;border-left:1px solid var(--xline)}
+.rigapp .xAngles button{width:29px}
+.rigapp .revealBar svg.tabler-icon{width:16px;height:16px}
+.rigapp.unified .pieceCaption{bottom:74px;left:calc(var(--tree) + 16px)}
+.rigapp.unified .pieceCaption .eyebrow,.rigapp.unified .pieceCaption button:last-child{display:none}
+.rigapp .xTrack{gap:2px;min-width:40px}
+@media(max-width:1280px){
+ .rigapp.unified .revealBar{gap:6px;right:calc(var(--x-edge) + 163px)}
+ .rigapp.unified .sceneAccess>button:first-child{min-width:96px;font-size:12px;padding:0 4px}
+ .rigapp .revealBar .xPlay{min-width:68px}
+ .rigapp .revealBar .xLevel{padding-inline:5px}
+ .xRejoin span,.rigList button em{display:none}
+ .rigapp .xAngles button{width:22px}
+}
+@media(max-width:1279px){
+ .rigapp.unified .productBack kbd{display:none}
+ .rigapp.unified .productBack{justify-content:center;padding:0 7px;gap:6px;font-size:13px}
+}
+@media(max-width:1100px){
+ .rigapp:is(.design,.processBench).unified{--tree:146px;--safe:8px;--panel:276px}
+ .rigTree .rigList button span{font-size:12px}
+ .rigTree .rigList button{gap:4px;padding:0 4px}
+ .rigapp .xAngles button:not(:first-child),.xTrack code{display:none}
+ .rigapp.unified .sceneAccess>button:first-child span{display:none}
+ .rigapp.unified .sceneAccess>button:first-child{min-width:38px}
+ .rigapp.unified .revealBar{right:calc(var(--x-edge) + 108px)}
+}
+@media(max-width:920px){
+ .rigapp.unified .productBack{font-size:12px;gap:4px;padding:0 3px}
+ .rigapp.unified .productBack svg{width:15px;height:15px}
+}
+@media(min-width:790px) and (max-width:920px){
+ .rigapp:is(.design,.processBench).unified{--tree:122px;--panel:249px}
+ .rigTree .rigList button :is(small,i){display:none}
+ .rigTree .rigList button code{font-size:9px}
+ .rigTree>div:first-child code{display:none}
+ .rigTree>div:first-child strong{font-size:12px}
+ .rigTree .rigList button span{font-size:11px}
+ .rigapp.unified .desk .bookHead{font-size:11px}
+ .rigapp .xTrack>div:first-child{display:none}
+}
+@media(max-width:789px){
+ .rigapp:is(.design,.processBench).unified{--tree:0px;--x-edge:0px;--x-bottom:51%;--safe:6px}
+ .rigapp.design.unified.folded{--x-bottom:7px}
+ .rigapp.unified .productZone{inset:52px 0 calc(var(--x-bottom) + 48px)}
+ .rigapp.unified .productBack{top:3px;width:120px;height:43px}
+ .rigapp.unified .rigTree{inset:3px 7px auto 132px;width:auto;height:43px;padding:0 3px;background:#0a1727b5}
+ .rigapp.unified .rigTree>div:first-child,.rigTree>span,.rigTree .rigList button small{display:none}
+ .rigTree .rigList{display:flex;flex:none;overflow-x:auto;scrollbar-width:none}
+ .rigTree .rigList button{flex:none;padding:0 9px;height:40px}
+ .rigapp.unified .rigTrail{top:47px;gap:4px;font-size:10px}
+ .rigapp.unified .desk{inset:50% 5px 4px;width:auto}
+ .rigapp.unified .sceneAccess.resetView{bottom:var(--x-bottom);right:5px;height:37px}
+ .rigapp.unified .revealBar{left:5px;right:96px;bottom:var(--x-bottom);height:37px;padding:3px 4px;gap:4px}
+ .rigapp.unified .sceneAccess .viewList{right:0;left:auto}
+ .rigapp.unified .xTrack>div:first-child,.rigapp.unified .pieceCaption{display:none}
+ .rigapp.unified .xTrack{padding:0}
+ .rigapp.unified .revealBar .xPlay{min-width:62px;font-size:11px}
+ .rigapp.unified .revealBar .xLevel{font-size:11px;padding:0 3px}
+ .rigapp.unified .hudOpen{top:68px}
+}
+.rigapp .xAngles button[aria-pressed=true]{color:var(--xpop);background:#32718752;border-radius:4px}
+.rigapp.unified .rigTree[hidden],.rigapp.unified .desk[hidden],.rigapp.unified .leader[hidden]{display:none}
+@media(max-width:359px){.rigapp.unified .xPlay svg{display:none}.rigapp.unified .revealBar .xPlay{min-width:46px}.rigapp.unified .xTrack{min-width:28px}}
+.rigNext .rigProgress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;margin-bottom:15px}
+.rigNext .rigTally{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rigProgress code,.rigTally code{font-size:12px;color:#d3f5ff}
+.rigProgress span{grid-column:1/-1;background:#263e55;overflow:hidden;border-radius:2px}
+.rigProgress i{display:block;height:3px;background:var(--mint)}
+.rigProgress:first-child i{background:#8cb9ff}
+.rigapp.unified .pieceDesk .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.rigapp.unified .pieceDesk .choices button{padding-inline:2px;min-width:0;font-size:12px}
+.rigapp.unified .pieceDesk .deskFoot .choices{grid-template-columns:1fr 1fr}
+
+.rigapp.unified .assemblyTag[data-module]:not([data-module=""]){justify-content:center;padding:0;height:22px;border-radius:4px;line-height:1;color:var(--tone);font:500 11px/1 "IBM Plex Mono",monospace}
+.assemblyTag[data-module]:not([data-module=""]) :is(span,code){display:none}
+.assemblyTag[data-module]:not([data-module=""])::before{content:attr(data-module);align-self:center}
+
+.xRuler .stageMark{height:13px;top:1px;width:2px;background:#e1f6ff}
+.rigapp.unified .revealBar{height:65px;padding:6px 9px 25px;bottom:10px}
+.rigapp.unified .revealBar .xTrack{padding:0 3px;min-width:0}
+.rigapp.unified .revealBar .xRuler{position:absolute;inset:auto 14px 4px}
+.rigapp.unified .revealBar .xTrack b{color:#d9efff}
+@media(max-width:920px){
+  .rigapp.unified .revealBar{gap:5px;padding-inline:6px}
+  .rigapp.unified .revealBar .xRuler{inset-inline:9px}
+}
+@media(max-width:789px){
+  .rigapp.unified .revealBar{height:57px;padding:4px 6px 23px;bottom:var(--x-bottom)}
+  .rigapp.unified .productZone{inset:62px 0 calc(var(--x-bottom) + 60px)}
+}
+
+@media(max-width:420px){
+  .rigapp.unified .revealBar .xTrack{min-width:0}
+  .rigapp.unified .revealBar{gap:3px;padding-inline:3px}
+}

@@ -1,0 +1,73 @@
+.arrival{--ocean:#8daec5;--ship:#f1bb70}
+.milestones,.stageLedger{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0;gap:6px}
+.milestones>div{border-top:2px solid var(--ocean);padding:9px 5px;background:linear-gradient(180deg,#89bad612,transparent);font-size:12px}
+.milestones>div:nth-child(2){border-color:var(--ship)}
+.milestones>div:last-child{border-color:var(--mint)}
+.milestones span{display:block;margin-bottom:6px}
+.milestones strong{font-size:24px;font-weight:550;color:var(--lit);font-variant-numeric:tabular-nums}
+.milestones>div:last-child strong{color:var(--mint)}
+.stageLedger span{font-size:12px}.stageLedger b{color:var(--lit)}
+.receiptPlan{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.receiptPlan button{display:grid;justify-items:center;gap:4px;padding:6px 1px;font:12px 'IBM Plex Mono',monospace}
+.receiptPlan button[aria-pressed=true]{background:var(--ghost);color:var(--mint)}
+.receiptPlan i{height:63px;position:relative;width:15px;background:#637c8b25}
+.receiptPlan b{position:absolute;bottom:0;left:0;width:100%;background:var(--ocean)}
+.receiptPlan b:nth-child(2){background:var(--ship)}.receiptPlan b:last-child{background:var(--mint)}
+.arrival select{width:100%;margin:10px 0 4px;padding:9px 7px;font:inherit;font-size:13px;background:#142733;color:#dbebf2;border:1px solid #58778966}
+.arrival .traceBack{margin-top:4px}
+
+/* The order stays in the panel. Playback remains reachable with the HUD closed. */
+.arrival .orderGrid{margin:12px 0 16px;border:1px solid #8faeb52e;background:linear-gradient(113deg,#7ac4bc0d,#0b1c2299);padding:11px}
+.orderHead,.orderDates,.orderKey{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.orderHead select{min-width:0;flex:1;margin:0}
+.orderHead button{padding:8px 5px;color:var(--mint);font-size:12px}
+.orderHead svg{width:14px}
+.orderDates{margin:13px 1px;gap:24px}
+.orderDates>div{flex:1;position:relative}
+.orderDates>div+div:before{content:'';position:absolute;top:68%;left:-25px;background:#76adad73;width:16px;height:1px}
+.orderDates small{font-size:12px;display:block;color:#aac0c8;margin-bottom:4px}
+.orderDates code{font:500 16px var(--serial);font-variant-numeric:tabular-nums}
+.orderKey{font-size:11px;flex-wrap:wrap}
+.orderGrid .shop{color:#e1aa91}.orderGrid .yard{color:#bcd6e9}.orderGrid .road{color:#f5c273}.orderGrid .received{color:#78e5c4}
+.arrival .orderGrid details{margin:0;padding:0;border:none}
+.orderTiles{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+.orderTiles button{font:500 12px var(--serial);background:#8fb0bc0d;height:26px;border-bottom:2px solid currentColor}
+.orderTiles button:is(:hover,[aria-pressed=true]){outline:1px solid currentColor;background:#92c7ca2b}
+.dispatchReadout{position:absolute;bottom:24px;left:var(--pad);display:flex;gap:14px;align-items:center;padding:10px 14px;background:linear-gradient(108deg,#182831ed,#0c161ef2);box-shadow:0 12px 28px #01060947;border:1px solid #85ccbd57;border-left:2px solid var(--mint);z-index:6;font-size:13px}
+.dispatchReadout b{font-weight:500;letter-spacing:.04em}
+.dispatchReadout input{display:block;width:clamp(155px,18vw,304px);height:14px;margin:4px 0 0;accent-color:var(--mint)}
+.dispatchReadout button{height:32px;width:30px;color:var(--mint)}
+.rigapp .workOptions .followNext{color:var(--mint);background:#133530ed;border-color:#75eec678}
+.rigapp.closeup .workOptions{max-width:min(68vw,770px);overflow:auto;scrollbar-width:thin}
+.rigapp.closeup .workOptions button{flex:none}
+@media(max-width:789px){
+ .plan:not(.folded) .dispatchReadout{bottom:calc(49% + 14px)}
+ .dispatchReadout{padding:5px 9px;gap:6px;font-size:12px}
+ .rigapp.closeup .workOptions{max-width:calc(100% - var(--pad) * 2)}
+}
+@media(max-width:470px){.orderTiles{grid-template-columns:repeat(6,1fr)}}
+
+.riskGroups{margin:15px 0}
+.riskGroups>div{display:flex;height:4px;gap:2px}
+.riskGroups .shop{color:#f7a786}.riskGroups .yard{color:#a8cde7}.riskGroups .road{color:#edc575}
+.riskGroups i{background:currentColor}
+.riskGroups section{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.rigapp .riskGroups button{display:grid;justify-content:start;gap:6px;text-align:left;padding:10px 5px;background:#aecad00a;font-size:12px;white-space:normal}
+.rigapp .riskGroups button:hover:not(:disabled){background:#9deed817}
+.riskGroups b{font:500 16px var(--serial);padding-left:2px}
+.riskGroups code{display:flex;color:#b9cccf;align-items:center;gap:5px;font:11px var(--serial)}
+.riskGroups code svg.tabler-icon{width:13px;height:13px}
+.reviewBody .factoryCurve{padding:6px 0 14px;font-size:12px;color:#b6cacc}
+.reviewBody summary{cursor:pointer}
+.rigapp .outcome{padding:12px;background:linear-gradient(108deg,#294f492b,#23313b20);border:1px solid #83d8c632;margin:10px 0}
+.outcome .milestones strong{font:500 20px var(--serial)}
+.outcome .milestones small{font-size:13px;color:#b6c6ca}
+.outcome .lineText{font-size:12px;flex-wrap:wrap}
+.rigapp .deskFoot .commitTrial{width:100%;margin:0;padding:0}
+.commitTrial .lineText{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:#c4dcdd}
+.commitTrial .lineText code{color:var(--mint);font-size:13px}
+.rigapp .commitTrial .traceLaunch{margin:0;display:flex;justify-content:space-between;gap:7px;background:var(--mint);color:#0b2821;padding:11px;font-size:13px}
+.commitTrial code{font:500 14px var(--serial)}
+.commitTrial .traceLaunch:disabled{background:#61827d;color:#d6e6e4}
+.rigapp .arrival .moreConditions{margin:9px 0}
+.arrival .verification summary{font-size:13px;cursor:pointer}

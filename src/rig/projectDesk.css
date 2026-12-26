@@ -1,0 +1,83 @@
+/* Department HUD. Keep the identity and the action in view while details scroll. */
+.engRoom .projectPanel{--muted:#a3b7c2;--thin:#badbe320;line-height:1.5}
+.prScene{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 62px);display:grid;gap:3px;pointer-events:none;border-left:2px solid var(--mint);padding:3px 12px;text-shadow:0 2px 6px #000}
+.prScene b{font-size:15px;font-weight:500;color:var(--mint)}
+.prScene span{font-size:12px;color:#c1d5dd}
+.prScroll{flex:1;min-height:0;overflow:auto;padding:15px 17px 12px;scrollbar-width:thin;scrollbar-color:#38545e transparent}
+.prScroll h3{font-size:13px;letter-spacing:.04em;font-weight:500;color:#e2f1f5;margin:15px 0 8px;display:flex;align-items:center;gap:8px}
+.prScroll h3:before{width:9px;height:2px;background:var(--mint);content:''}
+.prScroll p{font-size:12px;color:var(--muted);margin:9px 0;line-height:1.6}
+.prScroll button,.prFooter button,.prBack{white-space:normal;text-align:left;line-height:1.4}
+.prScroll svg.tabler-icon,.prFooter svg.tabler-icon,.prBack svg.tabler-icon{flex:none;width:15px;height:15px}
+.prScroll button:enabled:hover,.prFooter button:enabled:hover,.prBack:hover{color:var(--mint);background-color:#88f2cf12}
+.prBack{display:flex;align-items:center;gap:6px;width:100%;justify-content:flex-start;color:#b4ccd3;font-size:12px;padding:0 0 12px}
+.prBack span{color:#57717a}
+.prBack b{color:var(--mint);font-weight:500}
+.engPanel .prCase{padding:7px 15px;border-bottom:1px solid var(--line)}
+.prChoices{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+.prChoices button{font-size:12px;min-height:32px;flex:1 0 auto;padding:5px 7px;border:1px solid #acdae333;color:#cee2e6}
+.prChoices button[aria-pressed=true]{background:#79ebcc15;color:var(--mint);border-color:#7bebc99c}
+.prScroll>.prChoices button{padding-inline:4px;flex:1 1 29%;text-align:center}
+.prStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0 16px}
+.prStats div{display:flex;flex-direction:column;text-align:center;gap:4px;align-items:center}
+.prStats div+div{border-left:1px solid var(--thin)}
+.prStats strong{font-size:clamp(16px,1.13vw,19px);line-height:1.35;font-weight:500;font-variant-numeric:tabular-nums}
+.prStats span,.prTools small,.prTask small,.prTask strong span{color:var(--muted);font-weight:400;font-size:12px}
+.prTask{background:linear-gradient(110deg,#69dfc418,#82c7bd04);border-left:2px solid var(--mint);padding:10px 12px;margin-bottom:12px}
+.prTask>div,.prRow,.prAgenda button,.prSteps>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.prTask b{font-size:12px;color:var(--mint);font-weight:500}
+.prTask strong{display:block;margin:6px 0 1px;font-weight:500;font-size:16px}
+.prTask p{margin:2px 0}
+.prTools{border-top:1px solid var(--thin)}
+.prTools button{gap:11px;width:100%;padding:clamp(12px,1.85vh,21px) 3px;border-bottom:1px solid var(--thin)}
+.prTools button svg:first-child{width:21px;height:21px;stroke-width:1.5;color:var(--mint)}
+.prTools button svg:last-child{color:#aac1c9}
+.prTools button span{display:grid;gap:5px;flex:1}
+.prTools button b{font-size:15px;font-weight:500}
+.prScroll .prNote{color:#849ca8;font-size:11px;letter-spacing:.05em;margin:14px 0 0}
+.prFooter{padding:11px 14px;border-top:1px solid var(--thin);display:flex;gap:11px;flex:none}
+.prFooter button{font-size:12px;color:#bcd1db;gap:5px;min-height:38px;max-width:44%}
+.prFooter button.prMain,.prReceipt button{flex:1;max-width:none;font-weight:600;font-size:13px;color:#0c2724;background:#8ee6cc;gap:8px;padding:8px 11px;text-align:center}
+.prFooter button.prMain:enabled:hover,.prReceipt button:enabled:hover{background:#c0ffea;color:#072e26}
+.prRow{padding:7px 0;border-bottom:1px solid var(--thin);color:var(--muted);font-size:12px}
+.prRow b{color:#f0f7f8;font-weight:500;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.prRow.accent b,.prScroll .prAlert,.prBar.peak{color:var(--risk)}
+.prScroll .prAlert{background:#ffb45410;padding:7px 9px;border-left:2px solid var(--risk)}
+.prJump,.prBook button,.prSteps button,.prAgenda button{display:flex;width:100%;min-height:35px;border-bottom:1px solid var(--thin);font-size:12px;gap:6px}
+.prJump{justify-content:space-between;color:var(--mint);padding:8px 0;min-height:38px}
+.prBook button span,.prSteps button span,.prAgenda button span{flex:1}
+.prBook code{min-width:53px;color:var(--muted)}
+.prSteps i,.prRoute i{font:11px var(--mono,monospace);color:#96afba}
+.prAgenda small,.prSteps small{color:var(--muted);font-size:11px}
+.prSteps .signed i,.prSteps .signed small,.prAgenda [aria-pressed=true]{color:var(--mint)}
+.prSteps button.prReturn{max-width:52px;color:var(--risk)}
+.prRoute{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.prRoute span{display:flex;align-items:center;gap:6px;padding:5px 7px;background:#bfd7ea0f;font-size:12px}
+.prRoute i{color:var(--mint)}
+.prPlay,.prBar{display:grid;align-items:center;gap:8px;grid-template-columns:28px 1fr 40px;margin:14px 0}
+.prPlay input{width:100%;min-width:0;accent-color:var(--mint);cursor:pointer}
+.prPlay button{height:27px;color:var(--mint);border:1px solid var(--thin)}
+.prPlay code,.prBar b{text-align:right;font-size:12px;font-weight:500}
+.prBar{grid-template-columns:35% 1fr 30px;font-size:12px}
+.prBar i{height:5px;background:#79d6c3}
+.prBar.peak i{background:var(--risk)}
+.prReceipt{display:grid;gap:6px;border:1px solid #abd4db2d;padding:10px;margin:9px 0;background:#88e0bc08;color:#e8f4f3}
+.prReceipt small{white-space:normal;color:#afc5cd;font-size:12px;line-height:1.5}
+.prScroll .engCapacity{margin-top:0}
+@media(max-height:720px),(max-width:760px){
+  .prScroll{padding:10px 12px}
+  .prTools button{padding-block:10px}
+  .prStats{padding:4px 0 10px}
+  .prFooter{padding:7px 10px}
+  .prFooter button{min-height:33px}
+  .prScene{display:none}
+}
+@media(max-width:760px){
+  .prScroll>.prChoices button{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .prScroll{animation:deskIn .22s ease-out both}
+}
+.prSwitch summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;color:var(--mint);padding-top:5px}
+.prSwitch[open] summary svg{transform:rotate(90deg)}
+.prSwitch .prAgenda h3{display:none}

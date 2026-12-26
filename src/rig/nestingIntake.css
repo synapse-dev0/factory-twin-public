@@ -1,0 +1,36 @@
+/* Department glass, workbench card, task rows and typography are shared. */
+.niHome .rdDepartment h3{flex-wrap:wrap}
+.niHome h3 code,.niOrder code{font:12px var(--serial);color:#b4ced9}
+.niHome h3 small{font-size:12px;letter-spacing:0;color:var(--muted)}
+.niHome .niOffice,.niTotal button{color:var(--mint);font-size:12px;padding:3px 0;gap:2px;margin-left:auto}
+.niHome .rdTasks .niOrder i{display:grid;place-items:center;border:1px solid #92afb9;flex:none;width:16px;height:16px;border-radius:3px}
+.niHome .rdTasks .niOrder i svg{width:13px;height:13px;stroke-width:3}
+.niHome .rdTasks .niOrder[aria-checked=true] i{background:var(--mint);border-color:var(--mint);color:#102a30}
+.niHome .rdTasks .niOrder[aria-checked=true]:enabled{background:#74f1c707}
+.niHome .rdTasks .niOrder:disabled{cursor:default;opacity:1}
+.niHome .rdTasks .niOrder b{font-variant-numeric:tabular-nums;color:#c3d8df}
+.niHome .niOrder code{margin-right:10px}
+.niTotal{display:flex;align-items:center;gap:6px;font-size:13px;color:#c0d8df;margin-top:10px}
+.niTotal b{color:var(--mint);font-weight:500}
+.niTotal>span+span{margin-left:auto}
+.niHome .rdTaskList.niOrders,.niHome .rdTaskList:first-child{border:none;margin-top:0}
+.niHome .prBack{color:var(--mint);margin-top:6px;padding-bottom:6px}
+.niHome .rdTasks .niOrder:focus-visible{outline:1px solid var(--mint);outline-offset:-1px}
+.niSources{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid #92bbc636}
+.rigapp .niSources button{display:grid;text-align:left;align-content:start;gap:5px;padding:10px 6px 11px;color:#c4d9e1;border-bottom:2px solid transparent}
+.niSources strong{font:500 15px var(--ui)}
+.niSources small{font:12px var(--ui);color:#a4bec9}
+.rigapp .niSources button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:linear-gradient(0deg,#74f1c70e,transparent)}
+.rigapp .niSources button:hover,.rigapp .niStock button:hover{color:var(--mint);background:#74f1c70c}
+.niHome .rdTaskList.niTrials{border:0;margin-top:0}
+.niHome .niTrials .rdHandoff{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rigapp .prChoices.niStock{margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:5px}
+.rigapp .niStock button{font:500 12px var(--ui);padding:6px 2px;line-height:1.5;border-radius:3px}
+.niStock small{display:block;font-size:11px;opacity:.85}
+
+.niSources button{min-width:0;white-space:normal}
+.niSources button[aria-pressed=true] small{color:#bbdedb}
+.niSources small{line-height:1.45}
+.niPilotLine{display:flex;align-items:center;gap:12px;padding:10px 6px;color:#e2f4f9;font-size:14px;border-bottom:1px solid #95c5d51b}
+.niPilotLine small{color:#b4ced9;margin-left:auto}
+.niHome .niOrders h3:not(:first-child){margin-top:18px}

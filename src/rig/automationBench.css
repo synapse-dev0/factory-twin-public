@@ -1,0 +1,114 @@
+.wa,.waOffice{--wa:#68e4ce;--dim:#97acbb;--hair:rgba(154,201,215,.17);--gold:#f0be76}
+.wa{position:fixed;inset:0;z-index:110;display:grid;grid-template-rows:clamp(52px,6.3vh,75px) minmax(0,1fr) clamp(214px,24vh,313px);font-size:clamp(13px,.8vw,17px);background:#0a141d;color:#e6f0f5;pointer-events:auto;isolation:isolate;line-height:1.5;text-align:left}
+.wa button,.waOffice button.waPrimary,.waOffice button.waPlain{display:inline-flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;min-width:0;margin:0;border:1px solid transparent;border-radius:5px;padding:.44em .72em;font:inherit;font-weight:500;line-height:1.45;color:inherit;white-space:normal;background:none}
+.wa button:hover:not(:disabled),.waOffice button.waPlain:hover{background:#80e4d419;color:var(--wa);border-color:#91edd332}
+.wa button[aria-pressed=true]{color:var(--wa);background:#52dcca1a;border-color:#52dcca45}
+.wa button:disabled,.wa fieldset:disabled button{cursor:default;opacity:.48}
+.wa fieldset:disabled button[aria-pressed=true]{opacity:1}
+.wa button:focus-visible,.waChart:focus-within{outline:2px solid var(--wa);outline-offset:-2px}
+.wa svg:not(.twinMark),.waOffice button svg{width:1.22em;height:1.22em;flex-shrink:0;stroke-width:1.7}
+.wa code,.waFacts b{font-family:'Plex Mono',monospace;font-variant-numeric:tabular-nums;font-weight:500}
+.waTop,.waTitle,.waBar,.waNote,.waId,.waLegend,.waHint,.waStatus,.waCam,.waFoot p{display:flex;align-items:center;gap:.65em}
+.waTop{background:linear-gradient(#172836,#101e29);border-bottom:1px solid var(--hair);padding:0 1.35vw;gap:.62em;white-space:nowrap}
+.waTop .twinMark{width:2.7em;height:auto}
+.waTop b{font-size:1.18em;margin-right:1vw}
+.waTop span{color:var(--dim)}
+.waTop span:after{content:' /';margin-left:.6em;color:#567388}
+.waTop strong{font-size:1.1em;margin-right:auto;color:var(--wa)}
+.waTop button{color:#c7dae3;border:1px solid var(--hair);white-space:nowrap;padding:.42em .62em}
+.waTop button:first-of-type{border-color:#7adecd75;color:var(--wa)}
+.waMid{min-height:0;display:grid;grid-template-columns:clamp(211px,16vw,362px) minmax(0,1fr) clamp(312px,21.3vw,470px);position:relative}
+.waWorld{position:relative;overflow:hidden;min-width:0;isolation:isolate}
+.waCanvas,.waCanvas canvas,.waLoad,.waWorld:after{position:absolute;inset:0}
+.waCanvas canvas{cursor:grab;touch-action:none}
+.waCanvas canvas:active{cursor:grabbing}
+.waWorld:after{content:'';pointer-events:none;background:linear-gradient(#08141fa6,transparent 16%,transparent 82%,#07111bc7),radial-gradient(ellipse,transparent 48%,#0815227a 100%);z-index:1}
+.waLoad{display:grid;place-items:center;color:var(--wa)}
+.waStatus,.waCam,.waHint{position:absolute;z-index:2;text-shadow:0 2px 5px #08131d}
+.waStatus{left:1.25em;top:1.2em;pointer-events:none}
+.waStatus code,.waTitle code{color:var(--dim);font-size:.9em}
+.waStatus i,.waDevices i,.waSignals i,.waLegend i{width:.52em;height:.52em;border-radius:50%;background:var(--wa);display:inline-block}
+.waCam{top:.7em;right:.82em;gap:.25em}
+.waCam button{background:#0e1e29bf;border-color:var(--hair);font-size:.92em}
+.waHint{bottom:.94em;left:50%;transform:translateX(-50%);white-space:nowrap;color:#c0d0da;font-size:.88em;pointer-events:none}
+.waPane,.waTime{background:linear-gradient(122deg,rgba(23,42,55,.96),rgba(12,25,35,.96));border-color:var(--hair);border-style:solid;border-width:0;min-height:0;min-width:0}
+.waPane{display:flex;flex-direction:column}
+.waRight{border-left-width:1px}
+.waLeft{border-right-width:1px}
+.waTitle{font-size:1.11em;font-weight:600;padding:.9em 1em;border-bottom:1px solid var(--hair);flex:none}
+.waTitle svg,.waId code,.waSignals [data-on=true] code,.waFoot .ok,.waBar code{color:var(--wa)}
+.waTitle code{margin-left:auto}
+.waScroll{min-height:0;overflow:auto;padding:1em 1.14em;scrollbar-width:thin;scrollbar-color:#45616d transparent;flex:1}
+.waId,.waDevices button,.waSignals>div{justify-content:space-between}
+.waId span{font-size:.86em;color:var(--wa);background:#6ae3ce13;border-radius:4px;padding:.22em .6em}
+.wa h4{font-size:1em;font-weight:600;margin:1.24em 0 .5em}
+.wa p,.waOffice p,.waOffice>small{font-size:.925em;line-height:1.65;color:var(--dim);margin:.42em 0 .68em}
+.waCompare,.waFacts{display:flex;justify-content:space-between;gap:.5em}
+.waCompare{padding:.68em 0;border-block:1px solid var(--hair);margin-top:.8em}
+.waCompare label,.waFacts span{color:var(--dim);font-size:.9em}
+.waCompare b,.waFacts b{display:block;color:#e6f1f7;font-size:1.38em;margin-top:.17em}
+.waCompare label:last-child b,.waFacts span:last-child b{color:var(--wa)}
+.waFacts{background:#07121c69;border:1px solid var(--hair);padding:.8em;border-radius:.47em}
+.waFacts b{font-size:1.44em}
+.waFacts span:nth-child(2) b{color:var(--gold)}
+.waDevices button,.waSignals>div,.wa button.waGo,.waPaths button{width:100%;display:flex;align-items:center;gap:.65em;border-bottom:1px solid var(--hair);padding:.68em .3em;border-radius:3px}
+.waDevices button span,.waSignals>div code,.waPaths span,.waGo svg{margin-right:auto;text-align:left}
+.waDevices button small,.waGo code,.waNames small{color:var(--dim);font-size:.88em}
+.waSignals>div code,.waGo svg{margin-left:auto;margin-right:0}
+.waDevices i[data-kind=idle],.waSignals [data-on=false] i{background:#617786}
+.waDevices i[data-kind=wait],.waLegend i:last-of-type{background:var(--gold)}
+.wa button.waGo{justify-content:flex-start;gap:.86em;font-size:.94em;padding:.56em .25em}
+.wa fieldset{margin:0;padding:0;min-width:0;border:none}
+.waOption{margin:1.1em 0}
+.waOption label{color:#bbced8;display:block;margin-bottom:.52em}
+.waOption>div{display:flex;gap:.32em}
+.waOption button,.wa button.waPlain,.waOffice button.waPlain{flex:1;background:#0b1923aa;border:1px solid var(--hair);padding:.55em .22em}
+.waNote{color:#bad6e3;font-size:.93em;margin:.85em 0}
+.wa button.waPlain,.wa button.waPrimary,.wa button.waSuggest,.waOffice button.waPrimary,.waOffice button.waPlain{font-size:.97em;width:100%;margin:.3em 0;padding:.66em .45em}
+.wa button.waPrimary,.waOffice button.waPrimary{color:#092729;background:var(--wa);font-weight:650}
+.wa button.waPrimary:hover:not(:disabled),.waOffice button.waPrimary:hover{background:#95f2df;color:#0a2428}
+.wa button.waSuggest{border-color:#68e4ce70;color:var(--wa);background:#53dcc110}
+.waFoot{padding:.66em 1.14em .8em;border-top:1px solid var(--hair);background:#0d1e29}
+.waFoot p{margin:0 0 .4em}
+.waFoot .warn,.wa button.waWait{color:var(--gold)}
+.waOffice .waFacts{margin:.7em 0}
+.waOffice>small{display:block}
+.waTime{border-top-width:1px;display:flex;flex-direction:column;padding:.55em 1.3vw 1em;background:#101e29}
+.waBar{gap:.45em;margin-bottom:.24em;min-height:2.22em}
+.wa button.waPlay{background:#60ddc819;color:var(--wa);border:1px solid #69ddcd61;padding:.38em}
+.waBar em{font-style:normal;color:var(--dim)}
+.waBar strong{margin-right:auto;margin-left:1em;font-weight:550}
+.waBar .waRate{border-color:var(--hair);padding:.27em .6em;margin-left:.5em;color:#bee3ed}
+.waLegend{font-size:.91em;color:#acc0ce;gap:.45em}
+.waLegend i{border-radius:2px;width:.82em;margin-left:.6em}
+.waLegend i:nth-of-type(2){background:#7db1e1}
+.waTracks{display:grid;grid-template-columns:clamp(159px,11.6vw,248px) 1fr;flex:1;min-height:0;gap:1.05em;padding-right:1.4em}
+.waNames,.waChart{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));position:relative;min-height:0}
+.waNames>span,.waScale{color:#899fac;font-size:.84em}
+.waNames button{justify-content:space-between;padding:0 .34em;font-size:.92em}
+.waChart{touch-action:none;cursor:ew-resize;background:linear-gradient(90deg,#789cb32b 1px,transparent 1px) 0 0/10% 100%;user-select:none;border-right:1px solid var(--hair)}
+.waScale code{position:absolute;transform:translateX(-50%);background:#101e29;line-height:1.44}
+.waLane{position:relative;margin:2px 0;background:#1a2e3c;border-radius:3px}
+.waLane[data-on=true]{outline:1px solid #a2dbce6b}
+.waEvent{position:absolute;top:0;bottom:0;border-right:1px solid #08151d80;color:#d6eaff;border-radius:3px;display:grid;place-items:center;overflow:hidden;font-size:clamp(10px,.65vw,14px);white-space:nowrap;background:#436e94}
+.waEvent.weld{background:#236d67;color:#c6fff2}
+.waEvent.wait{background:repeating-linear-gradient(125deg,#956437 0 5px,#7a5735 5px 10px);color:#fff2ce}
+.waEvent.fixed,.waEvent.hold{background:#2c485e;color:#b2cbdc}
+.waEvent[data-live=true]{filter:brightness(1.35);box-shadow:inset 0 0 0 1px #c1f5ff80}
+.waPlayhead{position:absolute;left:var(--progress);height:100%;width:2px;pointer-events:none;background:#f4fafb;box-shadow:0 0 6px #51afcc}
+.waPlayhead:before{content:'';position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:8px solid #f4fafb}
+.waChart input[type=range]{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;height:100%}
+@media(max-width:1250px){.waTop b,.waLegend{display:none}.waMid{grid-template-columns:190px minmax(0,1fr) 295px}.waScroll{padding:.85em}.waStatus code{display:none}}
+@media(max-height:840px){.wa{grid-template-rows:49px minmax(0,1fr) 197px;font-size:13px}.waTime{padding:.4em 1.2vw .6em}.waTitle{padding:.63em 1em}.wa h4{margin:.8em 0 .3em}.waOption{margin:.63em 0}.waFacts{padding:.58em}.waFoot{padding:.42em .9em}.waDevices button,.waSignals>div,.waPaths button{padding:.51em .3em}}
+@media(max-width:970px){.waTop span,.waBar strong,.waLeft{display:none}.waMid{grid-template-columns:minmax(0,1fr) 280px}.waCam{top:auto;bottom:2.8em}.waHint{font-size:11px}.waWait{margin-left:auto}}
+@media(max-width:650px){.waMid{grid-template-columns:1fr;grid-template-rows:48% 52%}.waRight .waTitle,.waTop .twinMark,.waBar .waWait,.waHint,.waNames small{display:none}.waTracks{grid-template-columns:86px 1fr}.waCam{top:.6em;bottom:auto}.waTop{font-size:11px}.waScale code:nth-child(even){display:none}.waFoot{display:flex;align-items:center;gap:1em}.waFoot button{flex:1}}
+.rigapp:not(.operationsBench):has(>.wa)>:is(.world,header,footer){visibility:hidden;pointer-events:none}
+@media(min-height:841px) and (max-height:1040px){
+  .waScroll{padding:.76em 1em}
+  .wa h4{margin:.91em 0 .38em}
+  .waOption{margin:.76em 0}
+  .waFacts{padding:.6em .8em}
+  .waDevices button,.waSignals>div,.waPaths button{padding:.52em .3em}
+  .wa button.waGo{padding:.42em .25em}
+  .waScroll .waPlain,.waScroll .waSuggest{padding:.48em}
+}

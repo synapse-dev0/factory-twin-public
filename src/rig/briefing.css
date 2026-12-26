@@ -1,0 +1,97 @@
+/* Evidence stays beside its location. The header and camera remain accessible. */
+.rigapp.presenting .edgeFade{background:linear-gradient(90deg,#04090c91,transparent 55%),linear-gradient(0deg,#0004,transparent 24%)}
+.rigapp.presenting.design .productZone{inset:2% 1% 4% 36%;width:auto}
+.reviewHud{
+  position:absolute;left:var(--pad);top:50%;transform:translateY(-50%);width:clamp(314px,31vw,436px);max-height:calc(100% - 36px);
+  color:#edf6f6;background:linear-gradient(115deg,#0d171df5,#121a20df);border:1px solid #a1c9c343;
+  backdrop-filter:blur(18px);box-shadow:0 18px 38px #03060940;overflow:auto;scrollbar-width:thin;
+  scrollbar-color:#b0e5df44 transparent;font-size:clamp(13px,1vw,15px);font-variant-numeric:tabular-nums
+}
+.reviewHead{position:sticky;inset:0 0 auto;background:#10191eea;z-index:1;display:flex;gap:10px;align-items:center;
+  border-bottom:1px solid #c7dfe129;padding:9px 13px}
+.reviewHead:after{content:"";position:absolute;left:0;top:0;width:28%;height:1px;background:linear-gradient(90deg,var(--mint),transparent)}
+.act1 .reviewHead:after{background:linear-gradient(90deg,var(--risk),transparent)}
+.reviewHead h2{font-weight:500;font-size:16px;letter-spacing:.035em;margin:0 auto 0 2px}
+.reviewHead button{width:30px;height:30px}
+.reviewHead button:hover{background:#9fbdbb19}
+.reviewHead code,.reviewRow code{font-size:13px;color:#c8dada}
+.reviewBody{padding:clamp(15px,1.5vw,24px)}
+.reviewBody h3{margin:2px 0 20px;font-size:clamp(18px,1.6vw,24px);font-weight:500}
+.reviewBody p{color:#c1cdcd;line-height:1.75;margin:18px 0 0}
+.reviewRow,.impact,.forecastPlot>div,.kitScan>div,.stepCounts{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reviewRow{color:#c9d7d8;line-height:1.55}
+.reviewRow+.reviewRow{margin-top:8px}
+.reviewRow strong,.reviewRow code{color:white;font-weight:500}
+.impact{color:#c9d4d5}
+.impact strong{font-weight:500;font-size:30px;color:white}
+.impact b,.reviewHud .missing,.forecastPlot.risk{color:var(--risk)}
+.reviewHud .met{color:var(--mint)}
+.reviewHud b{font-weight:500}
+.forecastPlot{margin:17px 0 18px;padding:14px 0 11px;border-block:1px solid var(--line)}
+.forecastPlot>div{font-size:12px}
+.forecastPlot>div>span:first-child{margin-right:auto;color:#bfcfd0}
+.forecastPlot>div>span:nth-child(2){color:#edf0f1}
+.forecastPlot svg{width:100%;max-height:134px;display:block;margin-top:6px}
+.kitScan{padding:15px 0;border-block:1px solid var(--line)}
+.kitMeter{margin:12px 0 16px}
+.kitMeter i{height:6px;flex:1;background:var(--mint)}
+.kitMeter i.missing{background:repeating-linear-gradient(125deg,#ebac5b 0px 2px,#754d21 2px 5px)}
+.stepCounts{padding:15px 0;border-block:1px solid var(--line)}
+.stepCounts>div{display:grid;gap:5px;color:#c5d5d4;flex:1}
+.stepCounts>div+div{border-left:1px solid var(--line);padding-left:15px}
+.stepCounts strong{color:#f6f8fa;font-size:24px;font-weight:500}
+.stepCounts>div:last-child strong{color:var(--risk)}
+.rigapp .resourceOption{display:flex;width:100%;justify-content:space-between;align-items:center;
+  padding:14px 12px;margin-top:14px;border:1px solid #b4d7ca47;background:#87b2b011;text-align:left}
+.resourceOption>span{display:grid;gap:6px;margin-right:auto;white-space:normal}
+.resourceOption small{color:#bfd0d2;font-size:12px}
+.resourceOption strong{font-size:16px;font-weight:500}
+.rigapp .resourceOption:hover{border-color:var(--mint);background:var(--ghost)}
+.rigapp button.riskAction{display:flex;width:100%;justify-content:space-between;padding:0 14px;margin-top:20px;
+  min-height:43px;font-weight:500;background:#87eacf;color:#081917}
+.rigapp button.riskAction:hover{background:#b6f5df}
+.reviewLink{width:100%;color:#d3dfdf;padding-top:12px;font-size:13px}
+.reviewNote{display:block;text-align:center;font-size:11px;margin:16px auto 0;color:#a8bbbd}
+.storyClip{position:absolute;left:67%;bottom:5%;transform:translateX(-50%);max-width:54%;width:419px;
+  display:flex;align-items:center;gap:10px;padding:7px 13px 7px 8px;border:1px solid #bfd9d747;
+  background:#081014cd;backdrop-filter:blur(12px);font-size:13px}
+.storyClip button{width:32px;height:32px;color:var(--mint)}
+.storyClip span{white-space:nowrap}
+.storyClip input[type=range]{flex:1;min-width:48px;width:100%}
+@media(max-width:1020px){
+  .reviewHud{width:clamp(300px,33vw,335px);left:14px}
+  .reviewHead{gap:6px;padding-inline:9px}
+  .reviewHead h2{font-size:14px}
+  .reviewHead code{font-size:12px}
+  .reviewBody{padding:14px}
+  .en .forecastPlot>div>span:first-child{display:none}
+  .rigapp.presenting.design .productZone{left:40%}
+}
+@media(max-height:720px),(max-width:759px){
+  .reviewHead{padding-block:5px}
+  .reviewBody{padding:12px 15px}
+  .reviewBody .forecastPlot{padding:7px 0;margin:9px 0}
+  .forecastPlot svg{max-height:82px}
+  .reviewRow+.reviewRow{margin-top:4px}
+  .rigapp button.riskAction{margin-top:12px;min-height:36px}
+  .reviewLink,.reviewNote{font-size:12px}
+  .reviewNote{margin-top:9px;font-size:10px}
+  .reviewBody h3{margin:0 0 9px}
+  .reviewBody p{margin-top:10px;line-height:1.6}
+  .stepCounts,.kitScan{padding:9px 0}
+  .rigapp .resourceOption{margin-top:9px;padding:9px}
+}
+@media(max-width:759px) and (max-aspect-ratio:6/5){
+  .rigapp.presenting .edgeFade{background:linear-gradient(0deg,#05090ec7,transparent 70%)}
+  .rigapp.presenting.design .productZone{inset:0 2% 56%}
+  .reviewHud{top:46%;bottom:7px;left:50%;width:min(100% - 16px,460px);transform:translateX(-50%)}
+  .storyClip{left:50%;max-width:88%;bottom:55%;padding-block:2px;font-size:12px}
+  .impact strong{font-size:22px}
+  .reviewLink{padding-top:8px}
+  .forecastPlot svg{max-height:clamp(50px,9vh,82px)}
+}
+@media(max-height:540px){
+  .reviewHud{max-height:calc(100% - 16px)}
+  .reviewHead{padding-block:3px}
+  .storyClip{bottom:2%;max-width:46%;left:73%;padding-block:1px}
+}

@@ -1,0 +1,22 @@
+.budgetReview{margin:14px 0}.budgetReview .field{margin:11px 0}
+.budgetGrid>div,.budgetGrid>button{display:grid;grid-template-columns:minmax(0,1fr) 77px 48px;gap:5px;align-items:center;padding:9px 8px;text-align:right;width:100%;font-size:12px;border-bottom:1px solid #a2cad620}
+.budgetGrid>div{color:#a0b7bf;padding-block:5px}
+.budgetGrid span:first-child{text-align:left;white-space:normal}
+.budgetGrid small{grid-column:2/4}
+.budgetGrid b,.budgetGrid em,.expressNote{color:var(--mint)}
+.budgetGrid em{margin-left:5px;font-style:normal}
+.budgetGrid [aria-pressed=true],.bookDays [aria-pressed=true]{background:#6fe9c514;box-shadow:inset 2px 0 #68efcc}
+.budgetGrid b{font:500 16px var(--serial)}
+.reservation{background:#88ebcf08;margin:12px 0;padding:6px 11px;border-left:1px solid #7ee4c878}
+.reservation .lineText{flex-wrap:wrap;gap:3px}
+.bookDays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.bookDays button{display:grid;font:13px var(--serial);padding:6px 0;gap:3px;background:#799fbe13}
+.bookDays b{color:var(--mint)}
+.bookDays small{color:#a2b7bf}
+.serialBlock{font:500 13px var(--serial);color:var(--mint);margin-top:10px;white-space:normal;text-align:left}
+.arrival .studySwitch{margin:12px 0}
+.decisionLens{position:absolute;z-index:4;left:var(--pad);bottom:20px;display:flex;align-items:center;gap:16px;color:#aec4cc;padding:9px 14px;background:#0a161fee;border:1px solid #8fcfc640;border-left:2px solid var(--mint);font-size:12px}
+.decisionLens .swapPlan{color:var(--mint)}
+.decisionLens b{font:500 14px var(--serial);color:#e0efed}
+@media(max-width:940px){.decisionLens{flex-wrap:wrap;gap:7px 14px;max-width:42vw}}
+@media(max-width:789px){.decisionLens{max-width:90vw;bottom:51%;padding:6px 9px}.folded .decisionLens{bottom:17px}}

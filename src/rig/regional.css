@@ -1,0 +1,55 @@
+.rigapp header .regionSwitch{pointer-events:auto;gap:8px;flex:none;text-align:left;white-space:nowrap;margin-left:clamp(14px,2.1vw,34px);color:var(--mint);height:40px}
+.regionSwitch>svg:first-child{width:58px;height:35px}
+.regionSwitch b{font-size:14px;font-weight:500;letter-spacing:.04em}
+.regionSwitch svg.tabler-icon{width:15px}
+.regionSwitch:hover b{color:#fff}
+.regionSwitch:hover>svg:first-child{filter:brightness(1.33)}
+.rigapp header .regionSwitch:has(+.tools){margin-right:auto}
+.rigapp header .regionSwitch+.engBack{margin-left:22px;margin-right:auto}
+.rigapp header:has(.regionSwitch) .wayfinder{margin-left:clamp(12px,1.5vw,27px)}
+.rigapp header:has(.regionSwitch) .mapMeter{display:none}
+@media(max-width:1220px){.rigapp header:has(.regionSwitch) .whereNow,.rigapp header:has(.regionSwitch) .mapOpen code{display:none}
+.rigapp header:has(.regionSwitch) .brand b{font-size:12px;letter-spacing:0}
+}
+@media(max-width:1030px){.rigapp header:has(.regionSwitch) .brand b,.rigapp header:has(.regionSwitch) .ask b{display:none}
+}
+@media(max-width:760px){.rigapp header .regionSwitch{gap:4px;margin-left:11px}
+.regionSwitch>svg:first-child{width:37px}
+.regionSwitch b{font-size:12px}
+.regionSwitch svg.tabler-icon,.rigapp header:has(.regionSwitch) .mapOpen .tabler-icon:last-child{display:none}
+.rigapp header:has(.regionSwitch) .wayfinder,.rigapp header .regionSwitch+.engBack{margin-left:10px}
+.rigapp header .regionSwitch+.engBack{font-size:11px;padding:6px;gap:2px}
+}
+@media(max-width:530px){.rigapp header:has(.regionSwitch){padding-inline:10px}
+.rigapp header:has(.regionSwitch) .tools{gap:8px}
+.rigapp header:has(.regionSwitch) .tools .ask,.rigapp header .regionSwitch+.engBack svg{display:none}
+.rigapp.en header .regionSwitch+.engBack{padding:4px}
+}
+@media(max-width:415px){.rigapp header .regionSwitch>svg:first-child{width:30px;height:20px}
+.rigapp header:has(.regionSwitch) .mapOpen svg{display:none}
+.rigapp header .regionSwitch{padding:0 2px}
+.rigapp.en header .regionSwitch b{font-size:10px;letter-spacing:0}
+.rigapp header .regionSwitch{margin-left:8px}
+.rigapp header:has(.regionSwitch) .tools{gap:5px}
+.rigapp header:has(.regionSwitch) .tools .language{padding-left:4px}
+.rigapp header:has(.regionSwitch) .tools button{min-width:20px}
+}
+/* During flight only the two live WebGL views remain on the ground. */
+.rigapp.inFlight header,.inFlight footer,.inFlight .world>:not(.viewport,.engRoom),.inFlight .engRoom>:not(.engCanvas){opacity:0!important;pointer-events:none!important;transition:opacity .29s}
+.rigapp.inFlight{background:#0b1219}
+.rigapp.inFlight header{background:transparent}
+@media(max-width:410px){
+ .rigapp header:has(.regionSwitch) .brand{display:none}
+ .rigapp header .regionSwitch{margin-left:0}
+}
+.cloudTrip{position:fixed;inset:0;z-index:125;outline:none;overflow:hidden;touch-action:none;user-select:none;color:#eef6fa}
+.cloudVolume,.cloudVolume canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cloudVolume{opacity:0}
+.cloudArrival{position:absolute;left:clamp(21px,4vw,80px);bottom:10%;display:grid;justify-items:start;gap:6px;opacity:0;pointer-events:none;text-shadow:0 2px 8px #040b11,0 2px 24px #020610}
+.cloudArrival small{display:flex;align-items:center;gap:10px;font-weight:500;font-size:clamp(13px,1.15vw,18px);letter-spacing:.14em}
+.cloudArrival small:before{content:"";width:26px;height:2px;background:var(--mint)}
+.cloudArrival strong{font-size:clamp(21px,2.25vw,40px);font-weight:500;letter-spacing:.04em}
+.cloudSkip{position:absolute;top:clamp(15px,4vh,54px);right:3vw;height:35px;gap:8px;padding:0 13px;background:#0c1b26aa;border:1px solid #c6ebf54a;backdrop-filter:blur(8px)}
+.cloudSkip svg.tabler-icon{width:16px;color:var(--mint)}
+.cloudSkip:hover{background:#203c41;color:var(--mint)}
+.rigapp.inFlight.nestingStudio .viewport canvas{opacity:1}

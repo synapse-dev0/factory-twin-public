@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible problem in the prototype.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Factory Twin. Use synthetic examples only. Do not include real customer, plant, order or personal data, tokens or confidential screenshots.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the navigation path, inputs and any values you changed.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, operating system, GPU, window size, canvas size and Node.js version.
+      placeholder: "Chrome 158 / Windows 11 / Node.js 24 / 1600 x 900"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or error messages
+      description: Remove any personal or confidential information before pasting.
+      render: shell
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recordings
+      description: Optional. Use public or synthetic content only.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and pull requests before opening this report.
+          required: true
+        - label: This report contains no real customer, plant, order or personal data.
+          required: true

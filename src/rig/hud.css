@@ -1,0 +1,185 @@
+/* Shared type scale, instrument graphics and interaction states across all views. */
+:root{
+  --ui:Inter,"Noto SC Twin","PingFang SC","Microsoft YaHei",sans-serif;
+  --serial:"Plex Mono","Noto SC Twin",monospace;
+  --mint:#8bf3d7;--amber:var(--mint);--pale:#b5c3c8;--muted:#b0bdc1;
+  --line:#cadfdf30;--glass:#0b1014ce;--lit:#b6f9e9;--ghost:#9deada12;
+  font-family:var(--ui);font-synthesis:none;font-variant-numeric:tabular-nums;
+  background:#101215;color:#edf3f3;-webkit-font-smoothing:antialiased
+}
+.rigapp{letter-spacing:.015em}
+.rigapp button,.rigapp select{letter-spacing:inherit}
+.rigapp :is(.metric small,.metric span,.field small,.footnote,.legend,.context,.engineer input,svg text){font-family:var(--ui)}
+.rigapp :is(.report strong,.metric strong,.field b,.weekLink b,.dayKeys span,.dayKeys small,.dateNote b){font-family:var(--ui);font-weight:500;letter-spacing:-.02em}
+.rigapp :is(code,.language,.report b,.mapLegend span){font-family:var(--serial);font-weight:500}
+.rigapp :is(.sub,.deskTitle b,.tools b,.flowNav b,.launch,.cta,th){font-weight:500}
+.rigapp :is(.metric small,.field small,.footnote,.context){line-height:1.75}
+.rigapp .footnote{font-size:12px}
+
+.rigapp header,.rigapp footer{background:linear-gradient(100deg,#0b0f12,#171b1e 54%,#0c1012);border-color:var(--line);box-shadow:none}
+.rigapp .brand b{display:none}
+.rigapp .tools{color:#c5cfd0}
+.rigapp .tools .ask{background:none;border:none;color:#f2f6f6;padding:0}
+.rigapp .tools button:hover{color:var(--mint)}
+.rigapp .tools .language{font-size:14px}
+.rigapp .tools em{box-shadow:0 0 7px #6cf9c958}
+.rigapp .sceneTop,.rigapp .modelTitle,.designCaption{filter:drop-shadow(0 1px 6px #04090c66)}
+.rigapp .eyebrow{color:#bfccce;letter-spacing:.09em}
+.eyebrow i{width:14px;height:1px}
+.sceneTop h1,.modelTitle>button{font-weight:500;letter-spacing:.025em}
+.rigapp .edgeFade{background:radial-gradient(ellipse at 50% 42%,transparent 36%,#03060844 81%,#06080ab5),linear-gradient(180deg,#0205077a,transparent 20%,transparent 76%,#03060980),radial-gradient(ellipse 32% 51% at left top,#050708d3,transparent)}
+.rigapp.aerial .edgeFade{background:radial-gradient(ellipse at 52% 46%,transparent 34%,#0507083b 63%,#040609b3),linear-gradient(90deg,#06090bb8,transparent 24%),linear-gradient(#0406086e,transparent 24%,transparent 68%,#0406089c)}
+.rigapp .pin:not(.bright):not(:hover){font-weight:500}
+.rigapp .pin:not(.aerial .pin),.rigapp .parcelTag,.rigapp .mapLegend{background:#0c1318be;border-color:#b9dfdb4d;box-shadow:none;border-radius:1px}
+.rigapp .pin:hover,.rigapp .pin.bright{color:var(--mint);border-color:var(--mint);background:#091513d9}
+.pin code,.leader button,.field b,.dimLabel,.desk .wide,.report strong{color:var(--mint)}
+.leader button,.rigapp .leader button:hover{background:linear-gradient(to left,#0a1013b3,transparent);border:none;border-bottom:1px solid var(--mint);border-radius:0;transform:translateY(-100%);text-shadow:0 1px 5px #000}
+.leader:before,.leader:after{background:var(--mint)}
+.leader:after{border-color:#cafff7;box-shadow:0 0 0 4px #8beed532,0 0 12px #53ffda99}
+.weldLink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--mint);stroke-width:1.1;filter:drop-shadow(0 1px 3px #14483f)}
+.weldLink circle{fill:#41675f88;stroke-width:1.6}
+.weldHud{position:absolute;left:var(--pad);top:clamp(174px,22vh,220px);display:grid;gap:22px;justify-items:start}
+.weldHud .glass{color:var(--lit)}
+.weldLive{padding:3px 19px 4px 12px;display:grid;gap:6px;text-shadow:0 1px 4px #000;background:linear-gradient(90deg,#070a0dba,#090c1080 67%,transparent);border-left:1px solid #ffffff5e}
+.weldLive span{font-size:13px;color:#d7e1e2}
+.weldLive span i{display:inline-block;width:6px;height:6px;margin:0 7px 2px 0;border-radius:50%;background:var(--mint)}
+.weldLive i.hot{background:#ffc17a;box-shadow:0 0 9px #ff9e39}
+.weldLive strong{font-weight:500;font-size:24px}
+.weldLive small{font-size:14px;color:#c3d0d2}
+.weldLive div{background:#ffffff40;height:2px;margin:3px 0}
+.weldLive div i{display:block;background:#ffc17a;height:2px}
+/* The dark edge tint and short corner strokes belong to the instruments.
+   Leave the centre of the scene uncovered. */
+.rigapp :is(.desk,.engineer,.popover,article,.tourMenu){
+  border:1px solid #c5e7e32e;border-radius:1px;
+  background:
+    linear-gradient(var(--mint),var(--mint)) top left/42px 2px no-repeat,
+    linear-gradient(var(--mint),var(--mint)) top left/2px 10px no-repeat,
+    linear-gradient(#bae7dd8c,#bae7dd8c) bottom right/22px 1px no-repeat,
+    linear-gradient(#bae7dd8c,#bae7dd8c) bottom right/1px 10px no-repeat,
+    linear-gradient(112deg,#0a1015c9,#10181cde 46%,#0a1013eb);
+  backdrop-filter:blur(13px) saturate(.65);box-shadow:0 8px 32px #0004
+}
+.rigapp .deskTitle{height:53px;font-size:16px;letter-spacing:.035em}
+.deskTitle .bar{display:none}
+.deskTitle code{font-size:12px;color:var(--mint)}
+.rigapp .deskTitle button{color:#bbcccd}
+.rigapp .deskTitle button:hover{color:var(--mint)}
+.hudOpen{position:absolute;top:20px;right:var(--pad);color:var(--mint)}
+.rigapp .deskFoot{background:#080e123d}
+.rigapp :is(.modelTools,.glass,.designCaption button,.dateNote,.tourStop,.stepRail,.playback,.weldArea){
+  background:linear-gradient(115deg,#0a1014d9,#111a1daa);border-radius:1px;
+  border:1px solid #c6e9e535;backdrop-filter:blur(8px);box-shadow:none
+}
+.rigapp :is(.modelTools,.partlist,.choices,.lots,.officeList,.caseRows,.prompts) button,
+.rigapp :is(.wide,select,.chart,.cta,.metrics,.drawing,.sheet,.launch,.tours button){border-radius:1px}
+.rigapp :is(.officeList,.caseRows,.lots) button{border:none;border-bottom:1px solid var(--line);background:none}
+.rigapp :is(.officeList,.caseRows,.lots) button:hover{background:var(--ghost)}
+.rigapp :is(.modelTools,.partlist,.choices,.caseRows,.lots) button.on,
+.rigapp :is(.stepRail,.flowNav) button.active{color:var(--mint);background:linear-gradient(0deg,#76eec21c,transparent);border-color:#7be5c96b;box-shadow:inset 0 -2px var(--mint)}
+.rigapp :is(.chart,.metrics,.sheet,.drawing,.reply){background:#03080c59}
+.rigapp :is(.sheet,.drawing){border-color:#cccfd61c}
+.rigapp :is(.legend i:first-child,.routeList button.on i){background:var(--mint);box-shadow:none}
+.rigapp :is(.cta,.launch,.tours>button,.amber){background:#96eed8;color:#0b201d;font-weight:500}
+.rigapp :is(.cta,.launch,.tours>button,.amber):hover{background:#c5feef;color:#0b201d}
+.rigapp input[type=range]::-webkit-slider-runnable-track{height:3px}
+.rigapp input[type=range]::-webkit-slider-thumb{background:#102b28;border:2px solid var(--mint);width:12px;height:12px}
+.rigapp .stepRail button.active code{color:var(--mint)}
+.rigapp .tourStop{z-index:4}
+.rigapp .popover{max-height:calc(100% - 185px);overflow:auto}
+.rigapp .weldArea{border:0;background:none;text-shadow:0 1px 5px #000;backdrop-filter:none;color:#e5eced}
+.rigapp .engineer{z-index:6}
+.rigapp .loading{background:#0d1114}
+.rigapp .dimmer{background:#05080a88;z-index:9}
+@media(min-width:790px){
+  :root{--panel:clamp(326px,33vw,432px)}
+  .rigapp header{height:clamp(50px,5.7vh,62px)}
+  .rigapp header .tools button{font-size:14px}
+  .rigapp .desk{inset:16px 16px 16px auto;width:calc(var(--panel) - 16px)}
+  .folded.design .productZone{right:0}
+  .folded.design .resetView{right:var(--pad)}
+  .rigapp .modelTitle>button,.rigapp h1{font-size:clamp(24px,2vw,35px)}
+  .rigapp.shop footer{height:58px}
+  .rigapp .flowNav b{font-size:clamp(13px,1vw,17px)}
+  .rigapp.en .flowNav b{font-size:13px}
+  .rigapp .stepRail{bottom:60px;height:36px;border:0;border-bottom:1px solid var(--line);max-width:100%}
+  .rigapp .stepRail button{padding:0 clamp(8px,.8vw,14px)}
+  .rigapp .playback{inset:auto 0 0;height:54px;background:linear-gradient(#0c1115bb,#090d10eb);border-width:1px 0 0;padding:0 var(--pad)}
+  .rigapp .playback .amber{background:none;color:var(--mint)}
+  .closeup .resetView,.closeup .modelTools{bottom:112px}
+  .rigapp.closeup .productZone{bottom:19%}
+  .rigapp .sceneTop .crumb{font-size:14px}
+  .rigapp .workOptions{top:clamp(125px,15vh,165px)}
+  .rigapp .popover{top:clamp(173px,22vh,220px);max-height:calc(100% - 230px)}
+}
+@media(min-width:790px) and (max-width:1140px){
+  .rigapp .desk{right:8px;width:calc(var(--panel) - 8px)}
+  .rigapp .deskTitle{padding:0 10px;font-size:14px}
+  .rigapp .deskTitle code{display:none}
+  .rigapp .partlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rigapp .choices button{white-space:normal}
+  .weldLive{display:none}
+}
+@media(max-width:789px){
+  .rigapp .desk{inset:47% 6px 5px;width:auto}
+  .rigapp .deskTitle{height:39px;font-size:14px}
+  .design.folded .productZone{inset:1% 0 6%}
+  .folded .resetView,.folded .planTag{bottom:16px}
+  .hudOpen{font-size:11px;top:10px;right:10px}
+  .weldHud{top:136px}
+  .rigapp .weldArea,.weldLink,.weldLive{display:none}
+  .rigapp .playback{left:5px;right:5px}
+  .rigapp .workOptions{top:91px}
+  .rigapp .popover{top:130px;max-height:calc(100% - 142px)}
+  .rigapp .tourStop{bottom:auto;top:6px;left:50%;transform:translateX(-50%)}
+}
+@media(max-height:700px){.weldLive{display:none}}
+@media(max-height:540px){.rigapp .deskFoot{padding:5px}.rigapp .deskTitle{height:33px}}
+@media(prefers-reduced-transparency:reduce){.rigapp :is(.desk,.engineer,.popover,.tourMenu,article){background:#0e1519;backdrop-filter:none}}
+.rigapp .moment{display:flex;gap:9px;font-size:14px;justify-content:start;font-weight:400}
+.rigapp .moment code{width:auto;color:var(--mint);font-size:14px}
+.rigapp .moment svg{width:14px;height:14px}
+.rigapp .toggleRail{font-size:13px;color:#d7e8e6}
+.rigapp .toggleRail:hover{color:var(--mint)}
+.compactHud .stepRail,.compactHud footer,.compactHud .weldArea,.compactHud .autoAdvance{display:none}
+.compactHud .modelTools,.compactHud .resetView{bottom:73px}
+.rigapp.compactHud .productZone{bottom:15%}
+.compactHud .moment svg{transform:rotate(180deg)}
+.compactHud .playback>code{display:none}
+@media(max-width:900px){
+  .rigapp .toggleRail span,.rigapp .playback .moment,.rigapp .weldArea{display:none}
+  .rigapp .playback{gap:8px}
+}
+@media(max-width:600px){
+  .rigapp .playback .autoAdvance{display:none}
+  .rigapp.compactHud .productZone{bottom:23%}
+  .compactHud .modelTools,.compactHud .resetView{bottom:78px}
+  .rigapp .crumb{flex-wrap:wrap;max-width:89vw}
+  .rigapp .workOptions{top:100px}
+  .rigapp .weldHud{top:141px}
+  .rigapp .popover{top:139px;max-height:calc(100% - 144px)}
+  .plan.folded .crumb{margin-top:10px}
+  .rigapp .deskFoot .choices button{white-space:normal}
+}
+/* Assembly groups use the same reading order on the drawing and the order. */
+.assemblyGroups{display:grid;gap:9px;margin-bottom:12px}
+.assemblyGroups section>div:first-child{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.03em;color:#bbc9cb;margin:2px 0 5px}
+.assemblyGroups section>div:first-child:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#b6d3d533,transparent)}
+.assemblyGroups code,.rigapp .backRig{color:var(--mint);font-size:12px}
+.assemblyGroups .partlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+.assemblyGroups button{min-height:32px;line-height:1.35;white-space:normal}
+.rigapp .assemblyGroups button:only-child{grid-column:1/-1}
+.assemblyGroups .partlist button{padding:5px 3px}
+.rigapp .backRig svg{width:14px;height:14px}
+.rigapp.welding .weldHud:has(~.popover){display:none}
+@media(max-width:789px){
+  .assemblyGroups{gap:6px}
+  .assemblyGroups button{min-height:29px}
+  .aerial .pin[data-stage="4"]:not(.bright){display:none}
+}
+@media(max-width:600px){
+  .rigapp.welding .crumb{font-size:10px}
+  .aerial .pin[data-stage="0"]{transform:translate(-55%,24px)}
+  .aerial .pin[data-stage="0"]:before{top:-21px;left:50%;height:20px;transform:none}
+  .aerial .pin[data-stage="0"]:after{top:-24px;left:50%}
+}

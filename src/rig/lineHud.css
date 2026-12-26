@@ -1,0 +1,41 @@
+.lineHud .blankChoice{margin:13px 0}
+.lineHud .lineText{margin:10px 0 6px;font-size:12px}
+.lineHud .lineText code{font-size:12px}
+.timeLane{height:24px;position:relative;background:repeating-linear-gradient(90deg,#98d5ea10 0% 1%,transparent 1% 10%),#0c1820}
+.timeLane button,.timeLane i{position:absolute;top:0;bottom:0}
+.timeLane button{background:#708796;border:1px solid #0c1820;font:11px var(--serial);color:#07131a}
+.timeLane button.auto{background:#67c7b1}
+.timeLane button:is([aria-pressed=true],:hover){background:#ffcd84;outline:1px solid #fff2cb;z-index:1}
+.timeLane i{background:repeating-linear-gradient(120deg,#ebba6c57 0 2px,transparent 2px 5px)}
+.lineLegend{margin:10px 0 15px;color:#9ab1be;font-size:11px;line-height:1.6}
+.lineHud .field{margin-top:16px}
+.cutTrial{padding:8px 12px;border-left:2px solid #70e5ca;background:#70e5ca0a;margin-bottom:12px}
+.cutTrial .lineText,.linkedLoads .lineText{font-size:12px;gap:8px;flex-wrap:wrap;margin:4px 0}
+.cutTrial .footnote{margin:6px 0;line-height:1.45}
+.linkedLoads .scheduledRow{display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid var(--line);padding:9px 0}
+.scheduledRow button:first-child{display:grid;text-align:left;gap:5px;font-size:13px}
+.scheduledRow button code{font-size:12px;color:var(--mint)}
+.scheduledRow button:last-child{padding:5px}
+.branchPlayer{padding:4px 14px 13px;background:#101d24ac;border:1px solid #b3d8ea30;margin:12px 0}
+.branchPlayer input{width:100%;accent-color:var(--mint);margin:4px 0 9px;cursor:pointer}
+.branchPlayer small{display:block;color:#a9bec6;line-height:1.65;margin-top:9px}
+.branchPlayer .choices button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.lineHud .multiStart{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 11px;border:1px solid #69e6c74f;color:#95f4dd;background:#39776621}
+.lineHud .multiStart[aria-pressed=true]{background:#62baa72b}
+.lineHud .timeLane .cursor{z-index:3;pointer-events:none;position:absolute;top:-3px;bottom:-3px;width:1px;background:#ffecd0;box-shadow:0 0 4px #ffae64}
+.lineHud .liveOps button{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;padding:7px 3px;border-bottom:1px solid #9fc1cb24;font-size:12px}
+.lineHud .liveOps button span{color:#9cb5c0}
+.lineHud .liveOps .active span{color:#79efcf}
+.lineHud .liveOps :is(.waiting,.offline) span{color:#ffc577}
+
+.world .branchPin{position:absolute;z-index:4;transform:translate(-50%,-50%);padding:7px 10px;background:#0c171eec;color:var(--mint);border:1px solid #7da39f6e;box-shadow:0 7px 21px #0004;gap:10px;text-align:left}
+.world.moving .branchPin{visibility:hidden!important}
+.world .branchPin:after{position:absolute;content:'';left:0;bottom:0;height:2px;width:var(--pct);background:currentColor}
+.world .branchPin span{font-size:11px;color:#cadadd;line-height:1.5}
+.world .branchPin b{display:block;color:#f4ffff;font-size:12px;font-weight:500}
+.world .branchPin:is(.offline,.waiting){color:#ffbf74}
+.world .branchPin.blocked{color:#98aab2}
+.world .branchPin svg{width:14px}
+.world .branchPin:hover{border-color:currentColor}
+@media(max-width:1040px),(max-height:600px){.world .branchPin span{font-size:0}.world .branchPin{gap:5px;padding:6px}}
+@media(max-width:580px){.world .branchPin{max-width:38vw;overflow:hidden}.world .branchPin b{overflow:hidden;text-overflow:ellipsis}.world .branchPin span{min-width:0}}

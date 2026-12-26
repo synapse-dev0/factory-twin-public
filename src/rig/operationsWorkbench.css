@@ -1,0 +1,94 @@
+/* The cell and project renderers own their canvases. Keep the R&D header,
+   panel sizing and navigation, with a common rail below all three columns. */
+.rigapp.operationsBench>:is(.world,footer){display:none}
+.rigapp.operationsBench>.wa{
+  --wa:var(--xpop);--hair:var(--xline);--dim:#a1b7cc;
+  --rail:clamp(198px,24vh,313px);--rail-gap:12px;
+  position:relative;inset:auto;z-index:1;flex:1 1 0;min-height:0;
+  grid-template-rows:minmax(0,1fr) calc(var(--rail) + var(--rail-gap) + var(--safe));
+  background:radial-gradient(ellipse at 48% 44%,#162b42,#091320 72%);
+  font-size:clamp(13px,.78vw,16px);color:#d8e7f4;
+}
+.rigapp.operationsBench>.wa.pm{--rail:clamp(226px,30vh,390px)}
+.rigapp.operationsBench>.wa.pm[data-wide=true]{--rail:47vh}
+.operationsBench .wa .waMid{grid-template-columns:var(--tree) minmax(0,1fr) var(--panel);grid-template-rows:minmax(0,1fr)}
+.operationsBench .wa .waMid[data-folded=true]{grid-template-columns:var(--tree) minmax(0,1fr) 0}
+.operationsBench .waPane{overflow:hidden}
+.operationsBench .waLeft{display:flex;margin:calc(var(--safe) + 54px) 0 0 var(--safe)}
+.operationsBench .waRight{margin:var(--safe) var(--safe) 0 0}
+.operationsBench .waRight[hidden]{display:none}
+.operationsBench :is(.waTime,.pmChart){margin:var(--rail-gap) var(--safe) var(--safe);min-width:0}
+.operationsBench .wa .deskTitle button{margin-left:auto;padding:0}
+.operationsBench .wa .deskTitle svg{width:19px;height:19px}
+.rigapp.operationsBench .wa .hudOpen{z-index:4;top:var(--safe);right:var(--safe);color:var(--xpop);border-color:var(--xline);background:#0a1b2cee;min-height:36px}
+.operationsBench .waMid[data-folded=true] .waCam{right:calc(126px + var(--safe))}
+.operationsBench .waTitle{font-size:14px;padding:12px 14px;gap:8px;min-height:46px}
+.operationsBench .waScroll{scrollbar-color:#395973 transparent;padding:12px 14px}
+.operationsBench .waLeft .waScroll{padding:12px 10px}
+.operationsBench .waFoot{flex:none;max-height:34%;overflow:auto;padding:8px 14px;background:#0915258f;scrollbar-width:thin}
+.operationsBench .waFoot>button:only-child{margin:0}
+.operationsBench .wa .opsModes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.operationsBench .wa .opsModes button{white-space:nowrap;line-height:1.3;border-width:0 0 2px;border-radius:3px 3px 0 0;padding:4px 0;font-size:13px;font-weight:500;color:#b3c9dc}
+.operationsBench .wa .opsModes button:is(:hover,[aria-pressed=true]){color:#89e6ff;border-color:var(--xpop);background:linear-gradient(transparent,#4bcbff1f)}
+.operationsBench .pmCards{--pm-a:var(--xpop);--pm-d:var(--dim);--pm-line:var(--hair)}
+.operationsBench .wa :is(.waDevices,.pmCards,.waOption,.pmSeg,.waPaths,.waCam,.waNames) button:is(:hover:not(:disabled),[aria-pressed=true]),
+.operationsBench .wa button.pmChoice[aria-pressed=true],
+.operationsBench .wa button:is(.waSuggest,.waPlay){
+  color:var(--xpop);background:#4bcbff14;border-color:#75dfff52
+}
+.operationsBench .wa :is(.pmCards,.waDevices) button[aria-pressed=true]{box-shadow:inset 2px 0 var(--xpop);background:linear-gradient(105deg,#15354c,#0e2235)}
+.operationsBench .wa button.waPrimary{min-height:37px;background:#82e1ee;color:#052330;border:0}
+.operationsBench .wa button.waPrimary:hover:not(:disabled){background:#b7f3ff;color:#052330}
+.operationsBench .wa .waFacts{background:linear-gradient(115deg,#133044ce,#0c1b29);border-left:2px solid var(--xpop)}
+.operationsBench .wa :is(.waId span,.pmChoice em){background:#75dfff12}
+.operationsBench .wa .waCanvas{
+  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 10%,#000 91%,transparent);
+  mask-composite:intersect
+}
+.operationsBench .waWorld:after{background:linear-gradient(#091320b5,transparent 22%,transparent 82%,#091320ca)}
+.operationsBench .waCam{top:var(--safe);right:var(--safe);gap:5px}
+.operationsBench .waCam button{min-height:32px;background:#0d1d2ed9;border-color:var(--xline)}
+.operationsBench .waStatus{top:calc(var(--safe) + 6px)}
+.operationsBench .waHint{bottom:8px}
+.operationsBench .wa .pmLine[data-active=true]{color:#c2eeff;background:#75dfff12}
+.operationsBench .wa .pmBand:not([data-critical=true]),.operationsBench .pmLegend i+i{background:#69c4e6;color:#04243a}
+.operationsBench .wa .waEvent.weld{background:#1a657e;color:#d8f8ff}
+.operationsBench .wa .waLane[data-on=true]{outline-color:#75dfff88}
+.operationsBench .waScale code{background:#0a1929}
+@media(max-height:840px),(max-width:1100px){
+  .rigapp.operationsBench>.wa{--rail-gap:8px;font-size:13px}
+  .operationsBench .waScroll,.operationsBench .waLeft .waScroll{padding:9px 10px}
+  .operationsBench .waTitle,.rigapp.operationsBench .deskTitle{min-height:40px;height:auto;padding:7px 10px}
+  .operationsBench .wa .waFoot{padding:6px 10px}
+  .operationsBench .wa .waFoot button{padding:.48em .28em}
+}
+@media(max-width:1100px){
+  .operationsBench .waStatus{display:none}
+  .operationsBench .wa .pmCards button{display:block;font-size:12px;padding:7px 6px;position:relative}
+  .operationsBench .wa .pmCards button small{padding-right:39px}
+  .operationsBench .wa .pmCards button b{position:absolute;right:6px;bottom:7px}
+  .operationsBench .wa .waCam{top:var(--safe);bottom:auto}
+  .operationsBench .waTitle{font-size:13px}
+  .operationsBench .wa .waCam button{font-size:12px;padding:4px 7px}
+  .operationsBench .wa .opsModes{gap:1px;padding-inline:4px}
+  .operationsBench .wa .opsModes button{font-size:12px}
+  .operationsBench .waMid[data-folded=true] .waCam{right:calc(118px + var(--safe))}
+}
+@media(max-width:789px){
+  .rigapp.operationsBench>.wa{overflow:auto;font-size:12px;grid-template-rows:minmax(392px,1fr) var(--rail)}
+  .operationsBench .wa .waMid,.operationsBench .wa .waMid[data-folded=true]{grid-template-columns:minmax(0,1fr) min(42vw,270px);grid-template-rows:minmax(185px,1fr) minmax(180px,1fr)}
+  .operationsBench .wa .waWorld{grid-column:1;grid-row:1;margin-top:44px}
+  .operationsBench .wa .waLeft{display:flex;grid-column:1;grid-row:2;margin:6px 0 0 6px}
+  .operationsBench .wa .waRight{grid-column:2;grid-row:1/3;margin:6px}
+  .operationsBench .wa .waMid[data-folded=true] :is(.waLeft,.waWorld){grid-column:1/-1}
+  .operationsBench .wa .waCam{top:2px;right:5px}
+  .operationsBench .wa .waCam button{font-size:11px;min-height:25px}
+  .operationsBench .wa .opsModes{grid-template-columns:repeat(2,1fr)}
+  .operationsBench .wa .pmChart,.operationsBench .wa .waTime{overflow:auto}
+  .operationsBench .wa .pmGrid,.operationsBench .wa .pmBar{min-width:600px}
+  .operationsBench .wa .waTracks,.operationsBench .wa .waBar{min-width:440px}
+  .operationsBench .waTitle{font-size:12px;min-height:32px;padding:5px}
+  .operationsBench .wa .waFoot{display:block}
+  .operationsBench .wa .waFacts{padding:4px;flex-wrap:wrap}
+  .operationsBench .wa .waFacts b{font-size:1.1em}
+}

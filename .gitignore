@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Historical offline single-file HTML snapshots & local previews (keep index.html)
+/*.html
+!/index.html
+/工程装备制造数字孪生_*.png
+/工程装备制造数字孪生_*.mp4
+*.mp4
+
+# Local archives
+/archive/
+
+# Sandbox / temp / OS / editor artifacts
+/.aws/
+.DS_Store
+*.log
+npm-debug.log*

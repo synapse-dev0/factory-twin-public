@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose a capability, visual improvement or workflow change.
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Please keep proposals compatible with the illustrative, customer-neutral nature of the prototype.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What is difficult, misleading or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the behaviour, scene, interface or workflow you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Data and simulation assumptions
+      description: What sample inputs, outputs or limits would the change rely on? Keep them clearly illustrative.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Describe other approaches and their trade-offs.
+  - type: checkboxes
+    id: contributions
+    attributes:
+      label: Contributions
+      options:
+        - label: I would be willing to help implement or test this change.
+          required: false
+        - label: The proposal uses no real customer, plant, order or personal data.
+          required: true
