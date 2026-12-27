@@ -1,3 +1,4 @@
+import {clearComparison,syncComparison} from './designOverlay.js'
 import {teethOf} from './partParameters.js'
 import {withFittings} from './rigHardware.js'
 import {finishGeometry,finishFor,partMaterial,assemblyPalette} from './productFinish.js'
@@ -115,7 +116,7 @@ export function partView(scene,palette=assemblyPalette()){
   outline.visible=false;outline.name='Original part location';scene.add(outline)
   let key,viewKey,size=1,seat=null,lastSource
   function clear(){
-    for(const o of root.children){o.geometry.dispose();o.material.dispose();o.dispose()}
+    for(const o of root.children){clearComparison(o);o.geometry.dispose();o.material.dispose();o.dispose()}
     root.clear()
   }
   function build(s){
@@ -282,6 +283,7 @@ export function partView(scene,palette=assemblyPalette()){
       }
       o.material.emissive.set(s.lit?0x282828:0x000000)
       o.material.emissiveIntensity=s.scope===2?0:.18
+      syncComparison(o,s.designBook,palette,shapeOf,row.axis)
       o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true
       o.computeBoundingBox();o.computeBoundingSphere()
       bounds.union(o.boundingBox)

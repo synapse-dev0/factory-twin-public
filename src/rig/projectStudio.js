@@ -1,3 +1,4 @@
+import {studyJoints} from './weldStudy.js'
 import {contacts} from './shopDetails'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -6,6 +7,7 @@ import {excavatorView} from './excavatorView'
 import {assemblyPalette,studioEnvironment} from './productFinish'
 import {ids} from './simulation'
 import {box,group,shaft,vec,batch,P,lamp,decal} from '../workshop'
+import {bindContextGuard} from './webglGuard.js'
 
 const smooth=(v,a,b)=>T.MathUtils.smoothstep(v,a,b)
 const center=o=>new T.Box3().setFromObject(o).getCenter(vec())
@@ -42,6 +44,11 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
   const gl=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
   const canvas=gl.domElement
   host.appendChild(canvas);gl.setPixelRatio(Math.min(devicePixelRatio,1.55))
+  let lost=false
+  const unbindContext=bindContextGuard(canvas,{
+    onLost:()=>{lost=true},
+    onRestored:()=>{lost=false;gl.shadowMap.needsUpdate=true;dirty=true;schedule()}
+  })
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.13
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap
   scene.background=new T.Color(0x0c1925)
@@ -137,19 +144,46 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
     stroke.matrixAutoUpdate=false;stroke.renderOrder=12;scene.add(stroke)
     return stroke
   })
+  // Put inspection marks in the part's drawing frame. The seam coordinates
+  // come from the same profile and hole clearances as the automation study.
+  const guides=[]
+  if(plate&&!shop){
+    const {L,W,holes,outline}=info.file
+    const mark=(row,points,color)=>{
+      const geometry=new T.BufferGeometry().setFromPoints(points.map(([x,y])=>vec(x-L/2,y-W/2,info.base/2+2)))
+      const path=new T.Line(geometry,new T.LineBasicMaterial({color,toneMapped:false,transparent:true,depthTest:false}))
+      path.renderOrder=16;path.matrixAutoUpdate=false;path.visible=false
+      scene.add(path);guides.push({row,path})
+    }
+    for(const [x,y,radius] of holes){
+      mark(1,[[x-radius-65,y],[x+radius+65,y]],0x8ae7ff)
+      mark(1,[[x,y-radius-65],[x,y+radius+65]],0x8ae7ff)
+    }
+    mark(2,[...outline,outline[0]],0x82fce4)
+    const {joints,span}=studyJoints(info.file),k=Math.min(1.6/L,.79/W)
+    for(const j of joints)if(j){
+      // Fixture Z points down the drawing while the mesh uses Y up.
+      const x=L/2+j.x/k,y=W/2-j.z/k
+      for(const off of [-3,0,3])mark(3,[[x-span/(2*k),y+off],[x+span/(2*k),y+off]],0xffbd61)
+    }
+  }
   const orbit=new OrbitControls(cam,canvas)
   orbit.enableDamping=true;orbit.enablePan=false;orbit.minDistance=1.2;orbit.maxDistance=70*scale;orbit.maxPolarAngle=1.54
-  let nowState,aim,eye,frame,dirty=true,disposed=false,offset=0,mouse
+  let nowState,aim,eye,frame=0,dirty=true,disposed=false,offset=0,mouse,dragging=false,updating=false
+  function schedule(){if(!disposed&&!frame)frame=requestAnimationFrame(draw)}
+  const onVisibility=()=>{if(!document.hidden&&(dirty||eye))schedule()}
+  document.addEventListener?.('visibilitychange',onVisibility)
   function compose(mode,instant=false){
     const focus=mode==='focus',pair=mode==='compare'&&compare
     const views=[[.48,.315,1],[-.65,.22,1],[.04,.05,1],[.83,.62,.83]]
-    const dir=vec(...(rig?[.87,.315,1]:focus?views[nowState?.row]||views[0]:views[0])).normalize()
+    const dir=vec(...(focus?views[nowState?.row]||views[0]:rig?[.87,.315,1]:views[0])).normalize()
     const height=focus?(rig?4.8:info.model===2?2.55:3.36):Math.max(size.y*(shop?1.42:1.46),size.x*1.31/cam.aspect)
     aim=pair?compare.position.clone():focus?anchor.clone().add(vec(0,0,rig?0:1.09)):mid.clone()
     if(!focus&&!pair)aim.y-=size.y*(rig?.01:.055)
     eye=aim.clone().addScaledVector(pair?vec(.035,.2,1).normalize():dir,(pair?Math.max(2.12,4.42/cam.aspect):height)/.573)
     if(instant||reduced){cam.position.copy(eye);orbit.target.copy(aim);eye=null}
     dirty=true
+    schedule()
   }
   function resize(){
     const w=host.clientWidth,h=host.clientHeight
@@ -158,8 +192,9 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
     compose(nowState?.mode||'whole',true)
   }
   const observer=new ResizeObserver(resize);observer.observe(host);resize()
-  orbit.addEventListener('change',()=>dirty=true)
-  orbit.addEventListener('start',()=>{eye=null})
+  orbit.addEventListener('change',()=>{dirty=true;if(!updating)schedule()})
+  orbit.addEventListener('start',()=>{eye=null;dragging=true;schedule()})
+  orbit.addEventListener('end',()=>{dragging=false;schedule()})
   canvas.onpointerdown=e=>{mouse=[e.clientX,e.clientY]}
   canvas.onpointerup=e=>{
     if(!mouse||shop||Math.hypot(mouse[0]-e.clientX,mouse[1]-e.clientY)>4)return
@@ -168,7 +203,8 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
     const hit=ray.intersectObject(root,true)[0]?.object
     pick(hit&&root.visible?'focus':'whole')
   }
-  const spot=vec(),scratch=new T.Matrix4()
+  const spot=vec(),scratch=new T.Matrix4(),pos=vec(),loc=vec(),scaleZ=vec(1,1,info.thick/info.base)
+  let lastPose=null,lastMode=null
   // Assembly moves from a lifted position to the journal, then the two
   // doublers travel to opposite seats. The inspection marker follows the part.
   function updatePose(s){
@@ -177,11 +213,12 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
     unit.position.copy(unitStart)
     unit.position.y+=raise*(rig?1:1.06)
     unit.position.z+=raise*.48
-    if(plate){
+    const moved=shop||lastPose!==offset||lastMode!==s.mode
+    if(plate&&moved){
       for(const [j,pose] of plate.entries()){
         scratch.copy(pose.transform)
-        scratch.scale(vec(1,1,info.thick/info.base))
-        const pos=pose.centre.clone()
+        scratch.scale(scaleZ)
+        pos.copy(pose.centre)
         pos.z+=Math.sign(pos.z)*(offset+(info.thick-info.base)/2000)
         part.setMatrixAt(j,scratch.setPosition(pos))
         const stroke=outline[j]
@@ -189,41 +226,56 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
         stroke.material.color.copy(tint)
         stroke.matrix.copy(scratch.setPosition(pos.add(unit.position)))
         stroke.matrixWorldNeedsUpdate=true
+        if(j===plate.length-1)for(const {path} of guides){
+          path.matrix.copy(stroke.matrix);path.matrixWorldNeedsUpdate=true
+        }
       }
       part.instanceMatrix.needsUpdate=true;part.computeBoundingSphere()
-    }else if(!rig)part.position.z=offset
+    }else if(!rig&&!plate)part.position.z=offset
+    if(moved)gl.shadowMap.needsUpdate=true
+    lastPose=offset;lastMode=s.mode
     spot.copy(anchor).add(unit.position).sub(unitStart);spot.z+=offset
     halo.position.copy(spot);halo.quaternion.copy(cam.quaternion)
-    const loc=spot.clone().project(cam)
+    loc.copy(spot).project(cam)
     tag.hidden=!!compare?.visible||loc.z>1||Math.abs(loc.x)>.99||Math.abs(loc.y)>.98
     tag.style.left=(loc.x+1)*50+'%';tag.style.top=(1-loc.y)*50+'%'
-    tag.dataset.flip=loc.x>0?'yes':'no'
+    tag.dataset.flip=loc.x>.09?'yes':loc.x<-.09?'no':tag.dataset.flip??'no'
     tag.dataset.low=loc.y>.38?'yes':'no'
+    tag.dataset.focus=s.mode==='focus'?'yes':'no'
   }
   function update(s){
     const frameChanged=!nowState||s.mode!==nowState.mode||s.mode==='focus'&&nowState.row!==s.row
+    const restyle=!nowState||s.mode!==nowState.mode||s.risk!==nowState.risk
     nowState=s
+    for(const {row,path} of guides)path.visible=s.mode==='focus'&&row===s.row
     if(frameChanged)compose(s.mode)
+    dirty=true
+    schedule()
+    if(!restyle)return
+    gl.shadowMap.autoUpdate=false
+    gl.shadowMap.needsUpdate=true
     if(compare){compare.visible=s.mode==='compare';root.visible=!compare.visible}
     footprint.visible=root.visible&&s.mode!=='focus'
     halo.visible=root.visible
     tint.set(s.risk?0xff913e:0x54ebd4);line.color.copy(tint)
+    const glow=tint.clone().multiplyScalar(.17)
+    for(const stroke of outline||[])stroke.material.color.copy(tint)
     for(const {m,o,belongs,alpha,write,transparent,light} of materials){
       const highlighted=o===part||rig&&belongs
       const faded=s.mode==='focus'&&!highlighted
       o.castShadow=!faded&&!transparent
       o.receiveShadow=!transparent
-      if(light){m.emissive.copy(light);if(highlighted)m.emissive.add(tint.clone().multiplyScalar(.17))}
+      if(light){m.emissive.copy(light);if(highlighted)m.emissive.add(glow)}
       m.opacity=faded?(belongs?.22:.065):alpha
       m.depthWrite=faded?false:write
       if(m.transparent!==(faded||transparent)){m.transparent=faded||transparent;m.needsUpdate=true}
     }
     dirty=true
+    schedule()
   }
   function draw(){
-    if(disposed)return
-    frame=requestAnimationFrame(draw)
-    if(!nowState||document.hidden)return
+    frame=0
+    if(disposed||lost||!nowState||document.hidden)return
     const target=shop?(1-smooth(nowState.progress,.35,.76))*.92:nowState.mode==='focus'?1.09:0
     if(Math.abs(offset-target)>.001){offset=reduced||shop?target:offset+.15*(target-offset);dirty=true}
     else if(offset!==target){offset=target;dirty=true}
@@ -232,13 +284,17 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
       if(eye.distanceTo(cam.position)<.003){cam.position.copy(eye);orbit.target.copy(aim);eye=null}
       dirty=true
     }
-    orbit.update()
-    if(!dirty)return
-    updatePose(nowState);gl.render(scene,cam);dirty=false
+    updating=true
+    const moved=orbit.update()
+    updating=false
+    if(dirty){
+      updatePose(nowState);gl.render(scene,cam);dirty=false
+    }
+    if(eye||offset!==target||dragging||moved||dirty)schedule()
   }
-  draw()
+  schedule()
   return {update,reset:()=>compose(nowState.mode),dispose(){
-    disposed=true;cancelAnimationFrame(frame);observer.disconnect();orbit.dispose()
+    disposed=true;cancelAnimationFrame(frame);frame=0;document.removeEventListener?.('visibilitychange',onVisibility);unbindContext();observer.disconnect();orbit.dispose()
     const used=new Set([env,key.shadow])
     scene.traverse(o=>{
       if(o.geometry&&!asset?.borrowed.has(o.geometry))used.add(o.geometry)
@@ -246,6 +302,6 @@ export function mountProject(host,tag,info,shop,snapshot,pick,reduced){
       if(o.material){used.add(o.material);if(!rig&&o.material.map)used.add(o.material.map)}
     })
     for(const item of used)item.dispose()
-    gl.dispose();canvas.remove()
+    gl.dispose();gl.forceContextLoss?.();canvas.remove()
   }}
 }

@@ -4,10 +4,18 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {studioEnvironment} from './productFinish'
 import {ncAt} from './ncPlan'
+import {bindContextGuard,disposeSceneResources} from './webglGuard.js'
+
+const sprayTarget=new T.Color(0xffb319)
 
 export function mountLinkedCell(host,o,step){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.04,90)
   const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})
+  let lost=false
+  const unbindContext=bindContextGuard(renderer.domElement,{
+    onLost:()=>{lost=true},
+    onRestored:()=>{lost=false;draw()}
+  })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.65))
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.08
@@ -19,7 +27,8 @@ export function mountLinkedCell(host,o,step){
   orbit.maxPolarAngle=1.46;orbit.enablePan=false;orbit.minDistance=2;orbit.maxDistance=21
   const code=step.code,cut=code==='CUT',sheet=cut||code==='STOCK'
   const board=o.layout?.boards[o.pieces[0]?.sheet||0],entry=board?.items.find(a=>a.row.id===o.doc)||board?.items[0]
-  const row=entry?.row||o.part
+  const milled=o.route.findIndex(a=>a.code==='MILL'||a.code==='OUT')
+  const row=milled>=0&&o.route.indexOf(step)>milled&&o.part?.outline?o.part:entry?.row||o.part
   const [w,d,h]=sheet?[o.layout.w,o.layout.h,o.thick]:row?.dims||[500,360,50]
   const scale=5/Math.max(w,d),W=w*scale,D=d*scale,H=Math.max(.035,Math.min(.75,(h||60)*scale))
   const xyz=([x,z],y=0)=>new T.Vector3(x*scale-W/2,y,D/2-z*scale)
@@ -71,6 +80,10 @@ export function mountLinkedCell(host,o,step){
   const outline=row?.outline||[[0,0],[w,0],[w,d],[0,d]]
   const loops=sheet?[[0,0],[w,0],[w,d],[0,d]]:outline
   const part=chamfer(loops,sheet?[]:row?.holes,steel)
+  if(code==='PAINT'&&o.file.coating&&row?.holes)for(const [x,y,r] of row.holes){
+    const plug=shaft(0,0,0,r*scale,.025,rubber)
+    plug.position.copy(xyz([x,y],H+.005))
+  }
   const marks=[]
   if(cut){
     for(const block of board.blocks){
@@ -79,9 +92,10 @@ export function mountLinkedCell(host,o,step){
       marks.push([line,block])
     }
   }
-  if(!sheet&&['WELD','PREP','MILL'].includes(code)){
+  if(!sheet&&['WELD','PREP','MILL','ROUGH','SEMI'].includes(code)){
     for(const i of [-1,1])for(const j of [-1,1]){
-      const x=W*.32*i,z=(D/2+.134)*j
+      const pad=(i>0?2:0)+(j>0?1:0)
+      const x=(W*.32+(step.offsets?.[pad]||0)*scale)*i,z=(D/2+.134)*j
       box(x,.09,z,.23,.18,.216,blue)
       shaft(x,H/2+.072,z,.055,H+.14,rail)
       box(x,H+.07,z-.17*j,.164,.08,.5,gold)
@@ -90,7 +104,7 @@ export function mountLinkedCell(host,o,step){
     }
   }
   const mobile=new T.Group();group.add(mobile)
-  const lifter=['STOCK','SORT','PICK','BUF'].includes(code),weld=code==='WELD',paint=code==='PAINT',qc=code==='QC'
+  const lifter=['STOCK','SORT','PICK','BUF'].includes(code),weld=code==='WELD',paint=code==='PAINT',qc=['QC','FIRST','IPQC','OUT'].includes(code)
   if(lifter){
     box(0,.52,0,W*.79,.15,.28,gold,mobile)
     for(const side of [-1,1]){
@@ -104,7 +118,7 @@ export function mountLinkedCell(host,o,step){
     }
     shaft(0,.76,0,.124,.36,rail,mobile)
   }else{
-    const mill=code==='MILL'
+    const mill=['MILL','ROUGH','SEMI'].includes(code)
     for(const [y,r,l,m] of [[.12,.036,.175,copper],[.24,.08,.14,rail],[.34,.098,.09,rubber],[.51,.134,.25,mill?rail:gold],[.676,.149,.074,edge],[.82,.109,.24,rail]]){
       shaft(0,y,0,r*(mill?1.32:1),l,m,mobile)
     }
@@ -130,7 +144,7 @@ export function mountLinkedCell(host,o,step){
   scene.add(key,new T.HemisphereLight(0xecf6ff,0x616975,1.1))
   const shadow=mesh(new T.PlaneGeometry(22,22),new T.ShadowMaterial({opacity:.38}),0,-.624,0)
   shadow.rotation.x=-Math.PI/2;shadow.castShadow=false
-  function draw(){renderer.render(scene,camera)}
+  function draw(){if(!lost)renderer.render(scene,camera)}
   function reset(){
     camera.position.set(3.8,6.6,8.4).normalize().multiplyScalar(Math.max(10.1,12.1/camera.aspect))
     orbit.target.set(0,.15,0);orbit.update();draw()
@@ -151,7 +165,7 @@ export function mountLinkedCell(host,o,step){
     }else if(lifter){
       const lift=(code==='STOCK'||code==='PICK'?1-u:Math.sin(u*Math.PI))*.66
       part.position.y=.006+lift;mobile.position.set(0,lift,0)
-    }else if(code==='MILL'&&row?.holes?.length){
+    }else if(['MILL','SEMI'].includes(code)&&row?.holes?.length){
       const holes=row.holes,f=u*holes.length,j=Math.min(holes.length-1,Math.floor(f)),hole=holes[j]
       const angle=f*2*Math.PI
       mobile.position.copy(xyz([hole[0]+hole[2]*.92*Math.cos(angle),hole[1]+hole[2]*.92*Math.sin(angle)]))
@@ -159,7 +173,7 @@ export function mountLinkedCell(host,o,step){
     }else if(qc||paint){
       mobile.position.set(W*(u-.5),0,paint?D*.42*Math.sin(12*Math.PI*u):0)
       if(scanner)scanner.position.x=mobile.position.x
-      if(spray){steel.color.setHex(0x87959f).lerp(new T.Color(0xffb319),u);steel.metalness=.79-.45*u}
+      if(spray){steel.color.setHex(0x87959f).lerp(sprayTarget,u);steel.metalness=.79-.45*u}
     }else mobile.position.lerpVectors(a,b,n-i)
     if(bead)bead.geometry.setDrawRange(0,Math.round(bead.geometry.index.count*u/6)*6)
     mobile.position.y=H+(lifter?mobile.position.y:((qc||paint) ? .36 : 0))
@@ -174,8 +188,8 @@ export function mountLinkedCell(host,o,step){
     draw()
   }
   return {reset,update,dispose(){
-    obs.disconnect();orbit.dispose();key.shadow.dispose()
-    scene.traverse(a=>{a.geometry?.dispose();a.material?.dispose()})
-    scene.environment.dispose();renderer.dispose();renderer.domElement.remove()
+    obs.disconnect();unbindContext();orbit.dispose();key.shadow.dispose()
+    disposeSceneResources(scene,{skip:new Set([scene.environment])})
+    scene.environment?.dispose();renderer.dispose();renderer.forceContextLoss?.();renderer.domElement.remove()
   }}
 }

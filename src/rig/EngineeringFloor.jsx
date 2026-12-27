@@ -1,10 +1,10 @@
 import {compareNests} from './nestSearch'
-import {studyGroups,addRecord} from './nestStudy'
+import {trialCoupon,studyGroups,addRecord} from './nestStudy'
 import {startNesting,layoutKey,partCount,sheetSize,processSummary,toolOrder,inHole,serial} from './plateNesting'
 import {KitWorkbench,orderBrief,Sheet,cutterPose} from './OrderGraphics'
 import {locked,nextOperation,receiveRemnant,orders,jobsFor,sheetId,complete,orderSheets,programFor} from './batchOrders'
 import {ProjectFollow} from './FactoryLink'
-import {schedule} from './projectPlan'
+import {schedule,portfolioPM} from './projectPlan'
 import {canCheck} from './projectBridge'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {IconArrowRight,IconArrowUpRight,IconChevronLeft,IconChevronRight,IconFocus2,IconPlayerPlayFilled,IconPlayerPauseFilled,IconBuildingFactory2,IconCheck,IconX,IconRoute,IconFileDescription} from '@tabler/icons-react'
@@ -12,7 +12,7 @@ import {codes,models,colours,solve,trial,stamp,slots,boardNo,labelFor} from './e
 import {weeklyStudy} from './engineeringExchange'
 import {floorTransfers,packetCode,stops} from './floorTransfers'
 
-import {departments as names,sequenceOf,layoutOf,changePlan,revision,rowsFor,releasedRows,inspectLayout,handoff,publishPlan,requestRevision,applyQueue} from './engineeringFlow'
+import {departments as names,sequenceOf,layoutOf,changePlan,signed,revision,rowsFor,releasedRows,inspectLayout,handoff,publishPlan,requestRevision,applyQueue} from './engineeringFlow'
 import {DepartmentDesk,DelayNote} from './DepartmentDesk'
 // The same role appears on the floor pin and in the fixed panel heading.
 import {ProjectDesk,ProjectReceipts,modeOf,toolTitle} from './ProjectDesk'
@@ -21,9 +21,11 @@ import './projectDesk.css'
 import {teamStudy,teamQueue,teamJob,portfolio,processInbox,processPreview} from './departmentTasks'
 import {processCatalog,referenceStudy} from './processCatalog'
 import {trialStudy} from './trialRequests'
+import {rankProduction} from './cutDecision'
 import {mixedLayout,selectCutOrders} from './mixedCut'
 import {FloorLink} from './DepartmentControls'
 import {ncLayout,ncAt,blockTime} from './ncPlan'
+import {saveStudy} from './manufacturing'
 import {processPlan} from './processPlan'
 import {positionRoute} from './processPlayback'
 import {TeamMarker} from './TeamMarker'
@@ -31,14 +33,15 @@ import {projectGuide} from './projectGuidance'
 import {PlateAnnotations} from './PlateAnnotations'
 import {supplyMeasure} from './supplyMeasure'
 import {DepartmentPin,TaskStatus} from './EngineeringGuide'
-import {links,waitForIdle,playPhases,overviewSteps} from './floorOrientation'
-import {BusinessRoute,officeRole,overviewTitle,departmentInfo} from './EngineeringOverview'
+import {RdExplorer} from './RdExplorer'
+import {links,playPhases,overviewSteps} from './floorOrientation'
+import {BusinessRoute} from './EngineeringOverview'
 
 const tasks=[
   '整机设计与部件拆解|Design & breakdown',
   '工艺路线与工装设计|Routing & tooling',
   '板件排样与切割程序校验|Plate layouts and toolpath checks',
-  '机器人仿真与产线节拍分析|Robot simulation and line cycle analysis',
+  '机器人仿真与生产耗时分析|Robot simulation and line cycle analysis',
   '项目计划与试制跟踪|Project planning & pilots'
 ]
 const code=n=>'MX-03 / R'+boardNo(n-1)
@@ -69,6 +72,7 @@ export function EngineeringFloor({ctx}){
   const panel=useRef(null)
   const [weldSide,setSide]=useState(0)
   const [section,change]=useState(s.lab.section)
+  const pmModel=useMemo(()=>s.lab.pmModel??(section===4?portfolioPM(engineering)[0].i:2),[section,s.lab.pmModel,engineering.programs])
   const tool=section<0?'':s.lab.tool||'',legacy=tool==='batch'
   const checking=section===0&&tool==='design'
   // Opening a drawing or a requirement is a preview, not a new assignment.
@@ -82,14 +86,14 @@ export function EngineeringFloor({ctx}){
   const inline=team&&!processBench&&!programming&&!!tool&&!!previewJob?.inline
   const trialTicket=section===2&&s.lab.review?.trialId?engineering.trials?.find(t=>t.id===s.lab.review.trialId):null
   const inbox=useMemo(()=>sharedDesk&&!tool?processInbox(engineering,s.p,section):null,
-    [section,tool,engineering.projects,s.p])
+    [section,tool,engineering.projects,engineering.pilots,s.p])
   const project=useMemo(()=>{
     if(trialTicket)return trialStudy(trialTicket,previewJob?.draft)
     if(inbox)return processPreview(inbox,engineering,s.lab.browse??engineering.focus,brief)??studyProject(projectOf(engineering),s.p)
     if(processBench&&previewJob?.reference)return referenceStudy(previewJob,s.p)
     if(team&&tool)return teamStudy(engineering,s.p,section,previewJob??{model:engineering.focus||0,job:projectOf(engineering).job})
     return studyProject(projectOf(engineering,team?s.lab.browse??undefined:previewJob?.model,previewJob?.job),s.p)
-  },[trialTicket,inbox,brief,engineering.assignment,engineering.projects,engineering.jobs,engineering.focus,s.p,team,tool,section,s.lab.browse,previewJob?.model,previewJob?.job,previewJob?.draft,previewJob?.reference])
+  },[trialTicket,inbox,brief,engineering.pilots,engineering.assignment,engineering.projects,engineering.jobs,engineering.focus,s.p,team,tool,section,s.lab.browse,previewJob?.model,previewJob?.job,previewJob?.draft,previewJob?.reference])
   const process=useMemo(()=>processBench?processPlan(project,previewJob,tool):null,
     [processBench,project,previewJob?.op,previewJob?.dimension,tool])
   // Only the engineer changes the selected operation. Fractional positions
@@ -136,7 +140,7 @@ export function EngineeringFloor({ctx}){
     const records=new Map(queue.rows.map(p=>[p.job,studyProject(p,s.p)]))
     const catalog=processBench?processCatalog(project.model,s.p,records):null
     return {queue,records,panel,catalog}
-  },[inbox,engineering.projects,section,team,project.model,s.p,processBench,programming])
+  },[inbox,engineering.projects,engineering.pilots,section,team,project.model,s.p,processBench,programming])
   const toolingProject=inbox&&section===1?project:null
   const tally=useMemo(()=>tool==='portfolio'?portfolio(engineering,project.model):null,
     [engineering.projects,engineering.inbox,tool,project.model])
@@ -170,7 +174,9 @@ export function EngineeringFloor({ctx}){
   // Step through complete layouts recorded by the plant solver. No fabricated
   // interpolation or timer-based yield. The released layout stays untouched.
   const comparingOrders=mixed&&!!previewJob?.search
-  const proposals=useMemo(()=>comparingOrders?compareNests(ncPlan):null,[comparingOrders,ncPlan])
+  const candidates=useMemo(()=>comparingOrders?compareNests(ncPlan):null,[comparingOrders,ncPlan])
+  const proposals=useMemo(()=>candidates?rankProduction(ncPlan,candidates,previewJob?.goal,previewJob?.horizon):null,
+    [ncPlan,candidates,previewJob?.goal,previewJob?.horizon])
   const attempt=previewJob?.attempt??0
   useEffect(()=>{
     if(!proposals?.trials?.[attempt]||previewJob.paused||s.info||s.region||typeof window==='undefined')return
@@ -186,7 +192,7 @@ export function EngineeringFloor({ctx}){
     if(pilotInbox)return orderBrief(s.en)
     if(brief!=null&&project.row)return {lines:[{part:project.part,row:project.row,order:project.part.id,qty:project.part.qty,unit:0}],units:[0],en:s.en}
     if(trialList||!demand)return {lines:[],units:[],en:s.en}
-    return {id:demand.id,lines:selectionForCut.group.lines,units:selectionForCut.selected.map(l=>l.unit),en:s.en}
+    return {id:demand.id,lines:selectionForCut.group?.lines||[],units:selectionForCut.selected.map(l=>l.unit),en:s.en}
   },[section,tool,brief,project,trialList,demand,selectionForCut,s.en,pilotInbox])
   const ncPage=ncPlan?.boards[Math.min(previewJob?.sheet||0,ncPlan.boards.length-1)]
   const ncTime=useRef({u:0}).current
@@ -232,14 +238,34 @@ export function EngineeringFloor({ctx}){
   const following=!!assignment&&!s.businessOverview&&assignment.model===project.model&&assignment.job===project.p.job
   const overview=section<0&&!following&&!activeFlow
   const [hover,setHover]=useState(-1),[tour,setTour]=useState(null)
-  const [arriving,arm]=useState(!s.lab.manual)
+  const [exploring,expandGuide]=useState(false)
+  const explorer=useRef(null)
+  function toggleGuide(value){
+    setHover(-1)
+    expandGuide(value)
+  }
+  useEffect(()=>{
+    if(!exploring)return
+    function escape(event){
+      if(event.key!=='Escape')return
+      event.preventDefault();event.stopPropagation()
+      toggleGuide(false)
+      explorer.current?.querySelector('.rxToggle')?.focus()
+    }
+    function outside(event){if(!explorer.current?.contains(event.target))toggleGuide(false)}
+    document.addEventListener('keydown',escape,true)
+    document.addEventListener('pointerdown',outside,true)
+    return ()=>{
+      document.removeEventListener('keydown',escape,true)
+      document.removeEventListener('pointerdown',outside,true)
+    }
+  },[exploring])
   const phase=useRef({index:0,elapsed:0}),progress=useRef(null),tourGate=useRef(null)
   const step=overview&&tour?overviewSteps[tour.index]:null
   const linked=s.lab.linked
   const linkedRecord=engineering.programs?.[linked]
   const linkedReady=linkedRecord?schedule(linked,linkedRecord).missing.filter(k=>k<4&&canCheck(linkedRecord,linked,k)):[]
   const lit=step?step.desks:hover>=0&&hover<5?[hover]:[]
-  const line=step?.line??(hover===5?officeRole:departmentInfo[hover]?.lead??overviewTitle)
   const trial=useMemo(()=>{
     if(!step||step.production||!step.desks.includes(2))return null
     const part=project.source===0&&project.row?project:studyProject(projectOf({},0,0),s.p)
@@ -247,14 +273,13 @@ export function EngineeringFloor({ctx}){
   },[step,project,s.p])
   const tourOrder=useMemo(()=>step?.production?selectCutOrders(demand)?.batch:null,[step?.production,demand])
   const tourPlan=useMemo(()=>tourOrder?(engineering.cutting?.layout||mixedLayout(tourOrder)):null,[tourOrder,engineering.cutting?.layout])
-  const chapter=step?.production?'生产协同示例|Production example':'工程发布示例|Release example'
   const gateText=step?.gate==='orders'?'发出下料工单|Issue plate orders':
     step?.gate==='return'?'接收切割程序|Receive cutting programs':'接收工程文件|Receive engineering release'
   const orderAlert=tourPlan&&!tourPlan.valid
-  const note=orderAlert?tourPlan.issues[0].error:step?.screen==='nest'&&(tourPlan?.cfg.separate||tourPlan?.batch.lines.length===1)?
-    '按下料工单核对板件数量、材料和排版，利用率按当前钢板计算。|Check the part count, material and utilisation on this sheet.':line
+  const narration=orderAlert?tourPlan.issues[0].error:step?.screen==='nest'&&(tourPlan?.cfg.separate||tourPlan?.batch.lines.length===1)?
+    '按下料工单核对板件数量、材料和排版，利用率按当前钢板计算。|Check the part count, material and utilisation on this sheet.':step?.line
   function stopOverview(){
-    arm(false);setTour(null)
+    setTour(null)
   }
   // During a tour the camera and the highlighted desks share one clock.
   // Passing over a shortcut must not change either, even while paused.
@@ -268,37 +293,35 @@ export function EngineeringFloor({ctx}){
     }else if(i!==section)visit(i)
   }
   function switchContext(){
+    expandGuide(false)
     stopOverview();setHover(-1)
     if(!following)updateEngineering(e=>chooseJob(e,assignment.model,assignment.job))
     set(d=>({businessOverview:following,lab:{...d.lab,taskOrigin:null}}))
   }
   function playOverview(){
-    arm(false);setHover(-1)
+    expandGuide(false)
+    setHover(-1)
     if(!tour)phase.current={index:0,elapsed:0}
     setTour(t=>t?{...t,playing:!t.playing}:{index:0,playing:true})
   }
   const clearFloor=overview&&!s.info&&!s.region
   useEffect(()=>{
-    if(!clearFloor||tour||hover>=0||!arriving||!motion||s.reducedMotion||s.autoTour===false)return
-    return waitForIdle(playOverview)
-  },[clearFloor,!!tour,hover,arriving,motion,s.reducedMotion,s.autoTour])
-  useEffect(()=>{
     if(!clearFloor||!tour?.playing)return
     return playPhases(phase.current,overviewSteps.length,index=>setTour(t=>t&&index!=null?{index,playing:true}:null))
   },[clearFloor,tour?.playing])
   useEffect(()=>{
-    if(!clearFloor||(!arriving&&!tour))return
+    if(!clearFloor||!tour)return
     const interrupt=e=>{
       // Let the button finish the click before moving its desk or hiding it.
       if(e.key==='Tab'||e.key==='Shift')return
       if(e.target?.closest?.('.rdRoute button,.deptTitle,header .language')&&(e.type==='pointerdown'||['Enter',' '].includes(e.key)))return
-      if(tour&&e.key==='Escape')e.stopPropagation()
+      if(e.key==='Escape')e.stopPropagation()
       stopOverview()
     }
     const types=['pointerdown','wheel','keydown']
     types.forEach(type=>window.addEventListener(type,interrupt,{capture:true,passive:true}))
     return ()=>types.forEach(type=>window.removeEventListener(type,interrupt,true))
-  },[clearFloor,arriving,!!tour])
+  },[clearFloor,!!tour])
   const clock=useRef({key:'',progress:0})
   const flowButton=useRef(null)
   function stepFlow(dir){
@@ -333,22 +356,35 @@ export function EngineeringFloor({ctx}){
   const [studyRun,setStudyRun]=useState(null)
   const [runningSearch,search]=useState(false)
   const live=caseTable&&studyRun?.value.fill===fill&&(studyRun.value.rules||0)===rules&&studyRun.value.width===width&&studyRun.value.dedicated===(input.dedicated||0)?studyRun:null
+  // A submitted layout is still available if review sends it back unchanged.
+  // A new stock requirement, on the other hand, needs a fresh manual run.
+  const existing=signed(engineering,2)||engineering.feedback===2
+  const preparing=caseTable&&!live&&(!existing||width!==engineering.width||
+    fill!==(engineering.fill||0)||rules!==(engineering.rules||0)||input.dedicated!==engineering.dedicated)
   const plan=useMemo(()=>{
     if(live)return live.value
+    if(preparing||section===2&&!caseTable)return {width,fill,base:[],best:[]}
     const fallback=solve(width,input.dedicated,false,fill,rules)
     if(input.nestRows&&rules===(engineering.rules||0)&&fill===(engineering.fill||0)&&width===engineering.width&&(input.dedicated||0)===(engineering.dedicated||0))
       fallback.best=input.nestRows
     return fallback
-  },[live,width,fill,rules,engineering.rules,engineering.fill,input.dedicated,input.nestRows,engineering.width,engineering.dedicated])
+  },[preparing,section,caseTable,live,width,fill,rules,engineering.rules,engineering.fill,input.dedicated,input.nestRows,engineering.width,engineering.dedicated])
   const study=useMemo(()=>section===4?weeklyStudy(s,engineering):null,[section,s.applied,s.appliedOption,engineering.studyOrder,engineering.studyCase])
   const solo=section===2&&preview!=null?preview:!!engineering.separate
   const candidate=live?.visible&&!simTable&&!solo?live.value:null
   const rows=candidate?candidate.rows:solo?plan.base:plan.best
   const advancing=!!candidate&&!candidate.done&&runningSearch
-  const autoSearch=!s.reducedMotion&&s.autoMotion!==false&&!locked(engineering)
   const [reviewYield,setYield]=useState(null)
   const analysis=caseTable&&!simTable&&(!candidate||candidate.done)?reviewYield:null
   const [detail,setDetail]=useState(null)
+  function pauseSearch(){
+    search(false)
+    if(live?.fast)setStudyRun({...live,fast:false})
+  }
+  function inspectDetail(next){
+    if(next){cancelStudy();pauseSearch()}
+    setDetail(next)
+  }
   const [pendingStudy,setPending]=useState('')
   const analyst=useRef(null)
   // Do not run a cold comparison search on the UI thread. Changing the input
@@ -398,15 +434,15 @@ export function EngineeringFloor({ctx}){
     pick(n);workbench('sim')
     if(block)seekKit(block.pickup?(block.cutEnd+block.end)/2/board.seconds:blockTime(board,block))
   }
-  function beginStudy(stock,mask,supplement=fill,flags=rules){
+  function optimise(patch={}){
+    ctx.learn?.('done',2)
     cancelStudy();setDetail(null)
     setYield(null)
-    const session=startNesting(stock,mask,Math.random,supplement,flags)
+    const session=startNesting(patch.width??width,patch.dedicated??input.dedicated,Math.random,patch.fill??fill,patch.rules??rules)
     separate(false);pick(0)
     setStudyRun(addRecord({session,visible:true},session.read()))
     search(true)
   }
-  function optimise(){beginStudy(width,input.dedicated)}
   function compareLayouts(){
     cancelStudy();setDetail(null)
     if(!live?.session)return
@@ -456,10 +492,16 @@ export function EngineeringFloor({ctx}){
     layoutKey(plan.best)!==layoutKey(rowsFor(engineering))
   const comparing=caseTable&&(layoutChanged||rules!==(engineering.rules||0)||fill!==(engineering.fill||0)||solo!==!!engineering.separate||width!==engineering.width||
     !!input.coversFirst!==!!engineering.coversFirst||(input.dedicated||0)!==(engineering.dedicated||0))
-  const selection=Math.min(rows.length-1,row)
-  const machine=useMemo(()=>caseTable&&!candidate?
-    programFor({release:input,sheets:orderSheets(rows)},selection):null,
-    [caseTable,!!candidate,rows,selection,input.coversFirst,width])
+  const selection=preparing?0:Math.min(rows.length-1,row)
+  const coupon=simTable&&preparing
+  const inProgress=simTable&&live&&!live.value.done
+  const trialOrder=coupon?(jobsFor(fill).find(o=>o.model===s.lab.kitHighlight)??orders[0]):null
+  const variant=s.lab.kitVariant??0
+  const cutRows=useMemo(()=>coupon?[trialCoupon(trialOrder.model,variant)]:rows,
+    [coupon,trialOrder?.model,variant,rows])
+  const machine=useMemo(()=>simTable?
+    programFor({release:input,sheets:orderSheets(cutRows)},selection):null,
+    [simTable,cutRows,selection,input.coversFirst,width])
   const program=machine?.board
   function seekKit(value,play=false){
     ncTime.u=value
@@ -478,16 +520,24 @@ export function EngineeringFloor({ctx}){
     },50)
     return ()=>clearInterval(timer)
   },[simTable,program,playing,s.info,s.region])
+  function selectTrial(model,kitVariant=0){
+    seekKit(0)
+    set(d=>({lab:{...d.lab,kitHighlight:model,kitVariant,treeOpen:false}}))
+  }
   function workbench(view){
+    if(view==='sim'&&candidate&&!analysis){
+      // Freeze a running search at its best valid layout, without accepting it.
+      // A completed search can go straight to its winning layout.
+      search(false)
+      setStudyRun({...live,fast:false,visible:!candidate.done})
+    }
     cancelStudy();setDetail(null);setYield(null)
     seekKit(0)
     if(!view){setStudyRun(null);search(false);draftKit(null);separate(null);pick(0)}
     if(view&&!caseTable&&!kitDraft){
-      const initial=pilotFill
-      const flags=engineering.rules??0
-      draftKit({fill:initial,rules:flags})
-      if(!engineering.separate&&autoSearch&&!(engineering.approved>=3||!!engineering.release&&!engineering.feedback))beginStudy(width,input.dedicated,initial,flags)
-      else setStudyRun(null)
+      draftKit({fill:pilotFill,rules:engineering.rules??0})
+      setStudyRun(null)
+      search(false)
     }
     set(d=>{
       const lab=d.lab
@@ -495,10 +545,13 @@ export function EngineeringFloor({ctx}){
         return {lab:{...lab,tool:'',mxBench:null,mxHome:false,ncReview:null,review:{pilot:true},
           treeOpen:false,kitHighlight:null,follow:false,taskOrigin:null,listTop:0}}
       }
+      // A scene pin can change the camera's department before lab.section
+      // updates. The workbench shell must enter Nesting on both entry paths.
       const fromDesk=view&&!legacy
-      return {lab:{...lab,...(fromDesk?{tool:'batch',mxHome:true,
+      return {lab:{...lab,section:2,current:2,...(fromDesk?{tool:'batch',mxHome:true,
         ncReview:programming?lab.review:null,review:null,manual:true}:{}),
-        mxBench:view,follow:false,treeOpen:false,kitHighlight:null}}
+        mxBench:view,follow:false,treeOpen:false,kitVariant:0,
+        kitHighlight:view&&preparing?lab.kitHighlight:null}}
     })
   }
   // Share one source switcher without mixing draft NC settings or sign-offs.
@@ -508,6 +561,7 @@ export function EngineeringFloor({ctx}){
     const orders=source==='orders'
     if(orders&&!batch)return
     cancelStudy();setDetail(null);setYield(null);seekNc(0)
+    if(caseTable)pauseSearch()
     set(d=>{
       const lab=d.lab,prior=(caseTable?lab.ncReview:lab.review)??{}
       const review={...prior,model:prior.model??project.model,job:prior.job??project.p.job,
@@ -529,11 +583,13 @@ export function EngineeringFloor({ctx}){
   // the active engineering assignment. A task can open at a different desk.
   const origin=s.lab.taskOrigin
   function visit(k,nextTool='',track=false,top=null,review=null){
+    if(k===3&&['robot','line'].includes(nextTool))return ctx.openWeld('study',{model:review?.model??project.model,job:review?.job??project.p.job,linked:!!track})
     const home=nextTool==='overview',batch=nextTool==='batch'
     const taskOrigin=top!=null?(checking&&origin?origin:{section,model:project.model,top,allTasks:s.lab.allTasks}):
       home||batch||checking&&!track?null:origin
     move(k)
-    set(d=>({lab:{...d.lab,section:k,current:k,tool:home?'':nextTool,mxBench:null,mxHome:false,ncReview:null,orderExploded:false,part:null,review,taskOrigin,
+    set(d=>({...(processBench&&k===1&&review?.draft&&review.model===project.model&&review.job===project.p.job&&review.reference===previewJob?.reference?
+      {processHolds:saveStudy(d,project,review)}:{}),lab:{...d.lab,section:k,current:k,tool:home?'':nextTool,mxBench:null,mxHome:false,ncReview:null,orderExploded:false,part:null,review,taskOrigin,
       tasksClosed:false,allTasks:false,browse:k>0&&section>0&&!track?project.model:undefined,listTop:0},businessOverview:home||batch?true:track?false:d.businessOverview}))
   }
   const listBack=!!origin
@@ -624,6 +680,7 @@ export function EngineeringFloor({ctx}){
     return ()=>window.removeEventListener('keydown',back,true)
   },[section,tool,caseTable,s.lab.treeOpen,pendingStudy,analysis,detail,origin,following,s.info,s.region,activeFlow,project.key,project.model,mixed,previewJob?.top,previewJob?.treeOpen,previewJob?.search,brief,trialList])
   function move(k){
+    expandGuide(false)
     cancelStudy();setDetail(null);setYield(null)
     setSide(0);draftKit(null);setStudyRun(null);search(false)
     stopOverview();setHover(-1);setAdjusted(false)
@@ -646,23 +703,34 @@ export function EngineeringFloor({ctx}){
       review.model=id;review.job=p.job
     }else if(mode==='forecast')review.day=id
     else if(mode==='line'||mode==='route')review.station=mode==='route'&&review.station===id?null:id
-    else if(mode==='fixture')review.draft={...review.draft,clamped:!project.p.clamped}
+    else if(mode==='fixture'){
+      if(previewJob?.tab==='fixture')review.selectedJaw=id
+      else review.draft={...review.draft,clamped:!project.p.clamped}
+    }
     else return
-    set(d=>({lab:{...d.lab,review}}))
+    set(d=>({lab:{...d.lab,review},...(processBench&&review.draft?{processHolds:saveStudy(d,project,review)}:{})}))
   }
   function jump(k){if(k!==section)visit(k,k<0?'':'batch')}
-  function selectSheet(i){pick(i);seekKit(0)}
-  function editPlan(patch,show=null){
+  function selectSheet(i,model=null){
+    pick(i)
+    if(simTable&&model!=null){
+      const {board}=programFor({release:input,sheets:orderSheets(rows)},i)
+      const first=board.blocks.find(b=>b.item.model===model)
+      if(first)return seekKit(blockTime(board,first))
+    }
+    seekKit(0)
+  }
+  function editPlan(patch,show=null,run=false){
     if(locked(engineering))return
     cancelStudy()
     if(!((patch.fill??fill)&toolOrder)&&((patch.rules??rules)&inHole))patch={...patch,rules:(patch.rules??rules)&~inHole}
     setYield(null)
     if('width' in patch||'dedicated' in patch||'fill' in patch||'rules' in patch){
       selectSheet(0);separate(false)
-      if(autoSearch)beginStudy(patch.width??width,patch.dedicated??input.dedicated,patch.fill??fill,patch.rules??rules)
-      else setStudyRun(null)
+      if(caseTable&&run)optimise(patch)
+      else {search(false);setStudyRun(null)}
     }
-    setDetail(show)
+    setDetail(run?null:show)
     if('coversFirst' in patch)seekKit(0)
     if(caseTable)draftKit(d=>({...d,...patch}))
     else updateEngineering(e=>changePlan(e,patch))
@@ -673,7 +741,7 @@ export function EngineeringFloor({ctx}){
   }
   function advance(){
     if(section===4){updateEngineering(publishPlan);return}
-    if(section===2&&(!caseTable||candidate||!simTable||!inspectLayout(rows,{...input,separate:solo}).ok))return
+    if(section===2&&(!caseTable||preparing||inProgress||candidate||!simTable||!inspectLayout(rows,{...input,separate:solo}).ok))return
     const patch={...kitDraft,fill,rules,separate:solo,nestRows:solo?null:rows}
     updateEngineering(e=>handoff(comparing?changePlan(e,patch):section===2?{...e,fill,rules}:e,section))
     if(section===2){separate(null);workbench(null)}
@@ -685,19 +753,19 @@ export function EngineeringFloor({ctx}){
     if(section===3){if(u>=1)scrub(0);roll(!playing||u>=1)}
     if(section===4&&n>=0&&n<3)update({model:n})
   }
-  const desk={ctx,tr,sources,e:input,version,workbench,analysis,analyse,pendingStudy,cancelStudy,setYield,detail,setDetail,applySample,inspectCut,trace:live?.trace,finishing:live?.fast,kitNC,optimise,compareLayouts,toggle:()=>search(!advancing),advance,jump,split,open,orderPick,weldSide,setSide,playing,section,candidate,advancing,program,pickLayout,comparing,model,selection,selectSheet,plan,solo,rows,change:editPlan,recall,
+  const desk={ctx,tr,sources,preparing,trialOrder,variant,selectTrial,cutRows,inProgress,e:input,version,workbench,analysis,analyse,pendingStudy,cancelStudy,setYield,detail,setDetail:inspectDetail,applySample,inspectCut,trace:live?.trace,finishing:live?.fast,kitNC,optimise,compareLayouts,toggle:()=>search(!advancing),advance,jump,split,open,orderPick,weldSide,setSide,playing,section,candidate,advancing,program,pickLayout,comparing,model,selection,selectSheet,plan,solo,rows,change:editPlan,recall,
     selectModel:i=>update({model:i}),u,seek:value=>{roll(false);scrub(value)}}
   useEffect(()=>{if(s.lab.section!==section)move(s.lab.section)},[s.lab.section,s.lab.reset])
   useEffect(()=>{set(d=>({lab:{...d.lab,current:section}}))},[section])
   useLayoutEffect(()=>{
-    state.current={section,nestTrial:candidate,orderPick:legacy&&!caseTable?orderPick:null,orderPlan:legacy?engineering:null,weldSide,orderRevision:version,pmModel:s.lab.pmModel??2,pmPrograms:engineering.programs,
-      projectOpen:section===4&&!tool?()=>ctx.openPM(s.lab.pmModel??2):null,
+    state.current={section,autoPreview:section===3&&!tool?{ref:s.lab.review?.auto,project,w:engineering.weldCase,issue:engineering.factory?.orders?.[s.lab.review?.auto?.order??s.lab.issue]}:null,nestTrial:candidate,orderPick:legacy&&!caseTable?orderPick:null,orderPlan:legacy?engineering:null,weldSide,orderRevision:version,pmModel,pmPrograms:engineering.programs,
+      projectOpen:section===4&&!tool?()=>ctx.openPM(pmModel):null,
       projectSelect:i=>set(d=>({lab:{...d.lab,pmModel:i}})),toolingProject,intake:incoming,ncDrawing:trial,en:s.en,flow,heading:heading.current,move,setAdjusted,stopOverview,tourPaused:!!tour&&!tour.playing,
       nearby:overview&&hover>=0?links[hover]:null,tourPlan,tourProgress:progress.current,tourGate:tourGate.current,
-      overviewClock:step&&!s.region&&!s.info?phase.current:null,anchor:anchor.current,orientation:overview,ready:linked!=null&&section<0?(linkedReady.length?linkedReady:[4]):overview?lit:following&&!activeFlow&&!legacy?task.ready:null,batch:legacy,study:caseTable?plan:null,coversFirst:!!engineering.coversFirst,travel:s.region,motion:motion&&!s.info&&!s.region,
+      overviewClock:step&&!s.region&&!s.info?phase.current:null,anchor:anchor.current,orientation:overview,ready:linked!=null&&section<0?(linkedReady.length?linkedReady:[4]):overview?lit:following&&!activeFlow&&!legacy?task.ready:null,batch:legacy,study:caseTable&&!preparing?plan:null,coversFirst:!!engineering.coversFirst,travel:s.region,motion:motion&&!s.info&&!s.region,
       model:legacy?model:project.model,split:split&&!mode,open,rows,width,row:selection,u,reduced:s.reducedMotion,
       inspection:checking?{project,option:previewJob?.option||0,measure,tag:measurement.current}:null,
-      workspace:kitNC?{mode:'nc',nc:kitNC,topView:false,r:project,pick:kitNC.select,reduced:s.reducedMotion,motion:motion&&!s.info&&!s.region}:mode?{mode,nc,ncLabels:nc?measurement.current:null,process,playback,topView:!!previewJob?.topView,motion:motion&&!s.info&&!s.region,reduced:s.reducedMotion,r:project,drawing:process?.machined||reviewDrawing,pick:pickTeam,part:s.lab.part,split,u,tag:process||nc?null:marker.current,marks:process?measurement.current:null,station:previewJob?.station,day:previewJob?.day??0,output:study?.forecast.days.map(d=>d.done)||[]}:null}
+      workspace:kitNC?{mode:'nc',nc:kitNC,topView:false,r:project,pick:kitNC.select,reduced:s.reducedMotion,motion:motion&&!s.info&&!s.region}:mode?{mode,nc,setup:process?.op.id==='fixture'&&['fixture','verify'].includes(previewJob?.tab),selectedJaw:previewJob?.selectedJaw??0,lockStep:previewJob?.lockStep,ncLabels:nc?measurement.current:null,process,playback,topView:!!previewJob?.topView,motion:motion&&!s.info&&!s.region,reduced:s.reducedMotion,r:project,drawing:process?.machined||reviewDrawing,pick:pickTeam,part:s.lab.part,split,u,tag:process||nc?null:marker.current,marks:process?measurement.current:null,station:previewJob?.station,day:previewJob?.day??0,output:study?.forecast.days.map(d=>d.done)||[]}:null}
   })
   useLayoutEffect(()=>{
     if(!ctx.surfaceReady||!ctx.floor)return
@@ -724,16 +792,15 @@ export function EngineeringFloor({ctx}){
     <div className="engTint"/>
     <ProjectFollow ctx={ctx}/>
     <div className="engHeading" ref={heading}>
-      <h1><FloorLink ctx={ctx} onClick={()=>{
+      <h1><FloorLink ctx={ctx} showBack={!overview||!!tour||adjusted} onClick={()=>{
         if(section<0&&!tour)controller.current?.reset()
         move(-1)
         set({businessOverview:true,lab:{section:-1,current:-1,tool:'',manual:true}})
       }}/></h1>
-      {overview&&<p className="rdPurpose" aria-live={step?'polite':'off'}>
-        {step&&<b><span className="rdStep">{tour.index+1} / {overviewSteps.length}</span>{tr(chapter)}</b>}
-        {tr(note)}
-      </p>}
     </div>
+    {step&&<span className="rdTourNarration" role="status" aria-atomic="true">
+      {tour.index+1} / {overviewSteps.length}　{tr(narration)}
+    </span>}
     {checking&&project.row&&<PlateAnnotations project={project} bores={previewJob?.option===1}
       tr={tr} anchor={measurement} key={project.key}/>}
     {measure&&<div ref={measurement} className={'rdMeasure'+(measure.delta?' conflict':'')} key={project.key}>
@@ -794,7 +861,8 @@ export function EngineeringFloor({ctx}){
     </div>}
     {overview&&<BusinessRoute {...{tr,lit,tour,playOverview,stopOverview,navigate,progress,inspect}}
       plant={hover===5||!!step?.gate}/>}
-    {overview&&<div className="rdFloorActions">
+    {overview&&<div className="rdFloorActions" ref={explorer}>
+      {!tour&&ctx.learning&&<RdExplorer ctx={ctx} open={exploring} toggle={toggleGuide} inspect={inspect} navigate={navigate}/>}
       {assignment&&<button className="rdResume" onClick={switchContext}><IconRoute/>{tr('继续任务|Resume task')}<IconArrowRight/></button>}
     </div>}
     {adjusted&&<button className="rdReset" onClick={()=>controller.current?.reset()} title={tr('重置视角|Reset view')} aria-label={tr('重置视角|Reset view')}><IconFocus2/></button>}
@@ -826,7 +894,7 @@ export function ShiftStudy({ctx}){
   function feed(i){
     if(result.weld[i].end<=minute)return tr('已焊接|Welded')
     if(result.weld[i].start<=minute)return tr('焊接中|Welding')
-    if(result.ready[i]<=minute)return tr('已齐套|Ready')
+    if(result.ready[i]<=minute)return tr('已备齐|Ready')
     const delivered=result.queue.filter(b=>b.arrival<=minute).flatMap(b=>b.row).filter(p=>p.i===i).length
     return delivered+' / 8'
   }
@@ -853,7 +921,7 @@ export function ShiftStudy({ctx}){
     <div className="engChoices">{[false,true].map(b=><button key={+b} className={priority===b?'sel':''} disabled={!!run} onClick={()=>{reorder(b);play(false);time(0);preview(false)}}>{tr(b?'优先保障 C|C first':'原始顺序|Original')}</button>)}</div>
     <Metric label={tr('切割顺序|Sequence')} value={order}/>
     {!!release.fill&&<small>{tr('下料后分流 · 试制 24 件送焊接，补库 |After cutting · 24 to welding, ')}{partCount(release.fill)-24}{tr(' 件送备件库。| to stores.')}</small>}
-    {applied&&!current&&<small>{tr('试排中 · 尚未应用到本批|Trial · not applied')}</small>}
+    {applied&&!current&&<small>{tr('模拟排产中 · 尚未应用到本批|Trial · not applied')}</small>}
     <div className="engQueue">{result.queue.map(b=><div key={b.id} className={visible&&active?.id===b.id?'cutting':''}>
       <Sheet sheet={plantBoards[b.id].sheet} className="engPlate" width={release.width}
         pose={visible?cutterPose(plantBoards[b.id].board,Math.max(0,Math.min(1,(minute-b.start)/(b.cutEnd-b.start)))):null}/>

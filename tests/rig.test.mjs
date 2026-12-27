@@ -254,9 +254,10 @@ test('Bilingual controls, nesting sheet, drawing, daily table and production nav
   const home=renderToStaticMarkup(React.createElement(App))
   assert.match(home,/<div class="loading">.*?<p>正在加载<\/p><\/div>/s)
   assert.doesNotMatch(home,/<nav>|厂房外景|产品与工艺设计/)
-  for(const entry of ['工厂总览','31 台风险','工序负荷','物料流向',...stages.map(v=>v.split('|')[0]),'点击标记进入','场景设置','镜头自动环绕','厂区车辆与行车动态','数字工程师','厂区导览','厂区鸟瞰','制造办公室']){
+  for(const entry of ['厂区总览','31 台风险','工序负荷','物料流向',...stages.map(v=>v.split('|')[0]),'点击标记进入','场景设置','镜头自动环绕','厂区车辆与行车动态','数字工程师','厂区导览','厂区鸟瞰','制造办公室']){
     assert.ok(home.includes(entry),entry)
   }
+  assert.doesNotMatch(home,/<button[^>]*class="brand"/)
   assert.doesNotMatch(home,/产量时间轴|七日预计完工|暂停自动旋转与厂区动态/)
   assert.equal(home.match(/data-zone=/g).length,7)
   assert.equal(home.match(/data-tool=/g).length,7)
@@ -354,8 +355,8 @@ test('Office screens follow kit, order and language without repainting on an orb
   const revision=maps.schedule.map.version
   assert.ok(words.includes('七日完工预测')&&words.includes('/ 60')&&words.includes(String(baseline.output)))
   assert.equal(circles.length,0)
-  assert.ok(words.includes('整机齐套')&&words.includes('工单进度'))
-  assert.ok(words.includes('现场执行与调度')&&words.includes('物料与齐套')&&words.includes('生产计划与交付'))
+  assert.ok(words.includes('零件备齐')&&words.includes('工单进度'))
+  assert.ok(words.includes('班组与设备调度')&&words.includes('物料准备')&&words.includes('生产计划与交付'))
   assert.ok(words.includes('缺口 '+baseline.promise.gap))
   assert.ok(words.includes(baseline.days.at(-1).kits+' / '+baseline.total))
   assert.equal(words.filter(w=>String(w).endsWith('%')).length,42)
@@ -910,6 +911,16 @@ test('Plant, product and cell passes use real Three.js cameras and retained scen
   clickAt(-72,5.25,75.17)
   assert.deepEqual(picks.at(-1),['desk',3])
   const landing=cam.position.clone()
+  for(const [id,x,width] of [[0,-80.48,6.68],[1,-72,8.05],[2,-63.52,6.68]]){
+    draw({officeDesk:id})
+    const shot=cam.position.clone()
+    const project=(dx,y)=>new T.Vector3(x+dx,y,74-4.908).project(cam)
+    const a=project(-width/2,5.18),b=project(width/2,7.58)
+    assert.ok(a.x>-.98&&b.x<.40&&a.y>-.90&&b.y<.86,'board inside uncovered viewport')
+    assert.ok(b.x-a.x>.73&&Math.abs(project(0,6.38).x+.30)<.04,'board magnified and centred')
+    draw({day:3,unit:2})
+    assert.ok(cam.position.distanceTo(shot)<1e-5)
+  }
   draw({officeDesk:3})
   const table=controlRoom.getObjectByName('Production briefing table')
   const board=table.getObjectByName('Coordination comparison')
@@ -936,7 +947,7 @@ test('Plant, product and cell passes use real Three.js cameras and retained scen
   }
   const beforeCell=pass
   draw({page:3,panel:false,route:false,stage:2,u:.25})
-  assert.equal(pass-beforeCell,3) // Factory and projection during the operation.
+  assert.equal(pass-beforeCell,1) // Factory only; rig projection removed on shop floor.
   assert.equal(shown('Industrial estate'),false)
   assert.ok(shown('Sheave frame cell')&&!shown('Sheave line'))
   assert.equal(plant.getObjectByName('Sheave frame cell').position.x,plant.getObjectByName('Sheave line').position.x)
@@ -1350,19 +1361,32 @@ test('Scene links remain available with folded controls and during order review'
       assert.doesNotMatch(closed,/viewList/)
       const html=render(SceneAccess,{...s,sceneMenu:true})
       assert.match(html,/aria-expanded="true"/)
-      assert.ok(html.includes(tr('工厂总览|Overview')))
-      if(page!==1||chapter)assert.ok(html.includes(tr('产品与工艺设计|Product design')))
-      if(page!==3||stage>=0)assert.ok(html.includes(tr('生产执行|Shop floor')))
-      if(page!==2)assert.ok(html.includes(tr('计划与仿真|Planning')))
-      else for(const label of ['七日预测|Outlook','套料编程|Nesting','单日试算|Shift','制造办公室|Office','工单追踪|Order trace'])
-        assert.ok(html.includes(tr(label)),label)
+      const menu=html.split('class="viewList"')[1]?.split('</div></div>')[0]||''
+      assert.ok(menu.includes(tr('工厂总览|Overview')))
+      if(page===2&&tab===2){
+        assert.ok(menu.includes(tr('生产车间|Shop floor')))
+        for(const label of ['办公室全景|Office overview','物料准备|Materials','生产计划与交付|Planning &amp; delivery','班组与设备调度|Teams &amp; dispatch','生产异常协调|Exception response'])
+          assert.ok(menu.includes(tr(label)),label)
+      }else if(page===2){
+        assert.ok(menu.includes(tr('制造办公室|Plant office')))
+        assert.ok(menu.includes(tr('生产车间|Shop floor')))
+      }else if(page===3&&stage<0){
+        assert.ok(!menu.includes(tr('制造办公室|Plant office')))
+        assert.ok(!menu.includes(tr('生产车间|Shop floor')))
+      }else{
+        assert.ok(menu.includes(tr('生产车间|Shop floor')))
+      }
+      for(const forbidden of ['产品与工艺设计|Product design','计划与仿真|Planning','套料编程|Nesting','单日试算|Shift','七日预测|Outlook','工单追踪|Order trace']){
+        const term=tr(forbidden)
+        assert.ok(!new RegExp(`(?:^|</svg>|>)${term}(?:<|$)`).test(menu),forbidden)
+      }
       if(en)assert.doesNotMatch(html,/[一-鿿]/)
     }
     const consoles=render(OfficeTargets,{en})
     assert.equal(consoles.match(/<button/g).length,4)
     assert.ok(consoles.includes(tr('生产异常协调|Exception response')))
     const rig=render(RigTargets,{en})
-    assert.ok(rig.includes(tr('整机齐套|Rig kit'))&&rig.includes(tr(stages[5])))
+    assert.ok(rig.includes(tr('零件备齐|Parts ready'))&&rig.includes(tr(stages[5])))
   }
 })
 

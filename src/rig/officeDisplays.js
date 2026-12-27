@@ -21,7 +21,7 @@ export function officeDisplays(){
   let last
   function sync(s){
     if(!s.week||!s.sim)return
-    const key=[s.week,s.sim,s.en,s.officeDesk,s.revision,s.unit,s.day,s.changed,s.engineering?.release,s.engineering?.applied]
+    const key=[s.week,s.sim,s.reported,s.officeTask,s.meeting,s.floorOrders,s.en,s.officeDesk,s.revision,s.unit,s.day,s.changed,s.engineering?.release,s.engineering?.applied]
     if(last&&last.every((v,i)=>key[i]===v))return
     last=key
     for(const [kind,mat] of Object.entries(maps)){
@@ -34,7 +34,9 @@ export function officeDisplays(){
       const tr=(cn,en)=>s.en?en:cn
       const amber='#ffba6a',ink='#f3f7f9',thin='#385564'
       const local=word=>word.split('|')[Number(!!s.en)]
-      const {days,total,output,promise,teams,vehicles}=s.week
+      const impact=s.officeTask==='impact'&&s.meeting
+      const view=impact?impact.disrupted:s.week
+      const {days,total,output,promise,teams,vehicles}=view
       const end=days.at(-1)
       const chip=(x,y,w,label,color)=>{
         rect(x,y,w,49,'#1d3947')
@@ -47,13 +49,14 @@ export function officeDisplays(){
       rect(0,0,canvas.width,selected?12:6,selected?'#ffbc6a':mint)
       if(kind==='schedule'){
         text(local(desks[1]),32,68,43,selected?amber:ink)
-        chip(932,22,318,s.changed?tr('试排方案','TRIAL PLAN'):tr('当前排产','ACTIVE PLAN'),s.changed?amber:mint)
-        text(tr('七日完工预测','SEVEN-DAY OUTPUT'),32,143,30,muted)
-        text(String(output),29,239,91,mint)
-        text('/ '+total,179,236,50,ink)
-        text(tr('按期签收','ON TIME'),34,310,32,muted)
-        text(String(promise.received),32,376,56,promise.gap?amber:mint)
-        text(tr('缺口 ','GAP ')+promise.gap,169,369,30,promise.gap?amber:mint)
+        chip(932,22,318,impact?tr('异常推演','INCIDENT'):s.changed?tr('模拟排产','TRIAL PLAN'):tr('当前排产','ACTIVE PLAN'),s.changed?amber:mint)
+        text(tr('七日完工预测','SEVEN-DAY OUTPUT'),32,131,30,muted)
+        text(String(output),29,219,86,mint)
+        text('/ '+total,179,216,50,ink)
+        text(tr('按期签收','ON TIME'),34,274,32,muted)
+        text(String(promise.received),32,340,56,promise.gap?amber:mint)
+        const feedback=!impact&&(s.meeting?.observed||Object.keys(s.floorOrders||{}).length)&&s.reported
+        text(feedback?tr('回报预测 ','UPDATED ')+feedback.received:tr('缺口 ','GAP ')+promise.gap,146,334,26,promise.gap?amber:mint)
         rect(368,94,2,285,thin)
         text(tr('每日预计完工','DAILY OUTPUT'),409,120,25,muted)
         text(dateOf(1)+'  –  '+dateOf(7),1046,120,25,muted)
@@ -83,7 +86,11 @@ export function officeDisplays(){
         text(teams+tr(' 个焊接班组',' WELD TEAMS')+'    /    '+vehicles+' AGV',827,60,29,blue)
         rect(32,86,1216,2,thin)
         text(tr('工序负荷','LOAD'),32,129,24,muted)
-        days.forEach(({d},j)=>text(dateOf(d),310+j*137,129,24,muted))
+        days.forEach(({d},j)=>{
+          const current=selected&&d===s.day
+          if(current)rect(272+j*137,95,128,46,'#344c5b')
+          text(dateOf(d),310+j*137,129,24,current?amber:muted)
+        })
         stages.forEach((name,i)=>{
           const y=148+i*42
           text(local(name),32,y+26,s.en?22:26)
@@ -115,11 +122,19 @@ export function officeDisplays(){
           continue
         }
         text(codeOf(s.unit)+'   /   '+(s.revision||'R01'),18,40,18)
-        text(kind==='materials'?tr('整机齐套','KITS'):kind==='orders'?tr('工单进度','ORDERS'):tr('单班调度','SHIFT'),495,40,17,mint)
+        text(kind==='materials'?tr('零件备齐','KITS'):kind==='orders'?tr('工单进度','ORDERS'):tr('单班调度','SHIFT'),495,40,17,mint)
         for(let x=19;x<630;x+=25)rect(x,64,1,275,'#1d3948')
         for(let y=65;y<340;y+=25)rect(18,y,604,1,'#1d3948')
         if(kind==='routing'){
-          s.sim.lines.slice(0,6).forEach((line,i)=>{
+          const job=s.floorOrders?.[s.unit]
+          if(job)stages.forEach((stage,i)=>{
+            const r=job.reports[i],next=i===job.reports.length,y=100+i*43
+            text(local(stage),23,y,19)
+            rect(260,y-19,325,22,'#213846')
+            if(r||next)rect(260,y-19,r?325:32,22,r?mint:amber)
+            text(r?dateOf(r.day):next?job.blocked?tr('暂停','HOLD'):job.recheck?tr('复验','RETEST'):tr('待报工','OPEN'):'—',344,y,17,r?'#09252d':ink)
+          })
+          else s.sim.lines.slice(0,6).forEach((line,i)=>{
             text('0'+(i+1),22,100+i*43,17,muted)
             for(const e of line){
               if(e.start>=28800)continue
@@ -128,7 +143,7 @@ export function officeDisplays(){
             }
           })
         }else if(kind==='materials'){
-          const lots=Array.from({length:10},(_,i)=>lotInfo(s.week,s.unit,i,7))
+          const lots=Array.from({length:10},(_,i)=>lotInfo(view,s.unit,i,7))
           for(const [i,lot] of lots.entries()){
             const x=25+(i%2)*302,y=99+Math.floor(i/2)*52
             rect(x,y-23,277,37,'#193543')

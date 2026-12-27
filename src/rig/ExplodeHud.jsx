@@ -53,14 +53,16 @@ function Pin({slot,pins,name,code,tone,active,onClick,setHot,tip}){
     <span>{name}</span><code>{code}</code>
   </button>
 }
-export function AssemblyTags({s,tr,pins,inspectPart,set,pickPiece,choose,locateDrawing,returnToProductDesk}){
+export function AssemblyTags({s,tr,pins,inspectPart,set,pickPiece,choose,locateDrawing,returnToProductDesk,go}){
   const machine=s.excavator
   const names=machine?.names||parts
   const short=machine?.codes||idsShort,spec=machine?.spec||rigSpec
+  const fromRd=!!s.productDesk
   const escReturns=!s.bomOpen&&!s.info&&!(s.productDesk&&s.designDraft)
   return <>
-    <WorkbenchBack onClick={returnToProductDesk} esc={escReturns} label={tr('返回产品研发部|Back to Product R&D')}
-      caption={tr('返回产品研发部|Back to R&D')}/>
+    <WorkbenchBack onClick={fromRd?returnToProductDesk:()=>go(0)} esc={escReturns}
+      label={tr(fromRd?'返回产品研发部|Back to Product R&D':'返回厂区总览|Back to overview')}
+      caption={tr(fromRd?'返回产品研发部|Back to R&D':'返回厂区总览|Back to overview')}/>
     <ProductTree {...{s,tr,set,inspectPart,choose,locateDrawing,pickPiece}} download={()=>exportProductBook(s,tr)}/>
     <div className="rigTrail">
       <button onClick={()=>choose(-1)} title={tr(machine?'返回整机|Whole machine':'返回整机|Whole rig')}>{tr(machine?.name||'旋挖钻机|Rotary rig')}</button>
@@ -73,8 +75,11 @@ export function AssemblyTags({s,tr,pins,inspectPart,set,pickPiece,choose,locateD
       setHot={active=>set({spotlight:active?i:-1})} onClick={()=>inspectPart(i)}/>)}
     {s.drill&&s.rows.map((r,i)=>{
       const active=r.id===s.drawing,n=active?s.occurrence:0
+      const edit=active&&s.designDraft?s.designBook.changes.get(r.id):null
+      const diff=edit?.fields.flatMap(({name,unit},j)=>edit.values[j]!==edit.saved[j]?[tr(name)+' '+edit.saved[j]+' → '+edit.values[j]+unit]:[])
+      const peer=s.designDraft?.view==='peers'&&s.designBook.comparison?.peers.includes(r.id)
       return <Pin key={r.id} slot={i+40} pins={pins} name={tr(r.label)}
-        code={instanceId(r,n)} tone={active?'#6ff5e0':colors[(s.selected+i)%10]}
+        code={diff?.length&&!edit.error?<>{diff[0]}{diff[1]&&<><br/>{diff[1]}</>}</>:instanceId(r,n)} tone={peer?'#6ff5e0':active&&edit?'#ffca6e':active?'#6ff5e0':colors[(s.selected+i)%10]}
         tip={tr('选取|Select')+' · '+tr(r.label)} active={active}
         onClick={()=>pickPiece(r.id,n)}/>
     })}

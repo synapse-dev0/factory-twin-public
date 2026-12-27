@@ -22,7 +22,7 @@ export function CapacityStudy({study,tr,e,update,updateEngineering,expanded,day,
   const peak=Math.max(1,...f.days.map(d=>d.done))
   return <details className="engCapacity" open={expanded}>
     <summary>{tr('旋挖钻机 · 产能与交期预评估|Rig · capacity & delivery')}<span>{f.output} / {order}</span></summary>
-    <p>{tr('按工厂已应用的周计划独立试算。发送后由制造办公室试排和应用。|Plant reviews and applies the proposed seven-day plan.')}</p>
+    <p>{tr('按工厂当前周计划模拟。发送后由制造办公室模拟排产，确认后再应用。|Plant reviews and applies the proposed seven-day plan.')}</p>
     <div className="engMetric"><span>{tr('七日需求|7-day demand')}</span><strong>{order} {tr('台|rigs')}</strong></div>
     <input type="range" min="28" max="98" value={order} aria-label={tr('预评估订单量|Forecast quantity')} onChange={event=>update({studyOrder:+event.target.value})}/>
     <div className="engChoices">{['已用资源|Plant baseline','增配 AGV|Add AGV','增派焊接班组|Add weld team','增班并提前备料|Team + early kits'].map((label,i)=>{
@@ -64,7 +64,7 @@ export function PlantInbox({ctx}){
         <small>{cut?a.part+' · '+a.sheets+tr(' 张板| sheets'):
           tr('完工|Output')+' '+a.output+'/'+a.option.order+' · '+tr('签收|Receipts')+' '+a.received}</small>
         <button className="engText" disabled={invalid||ready} onClick={()=>load(kind)}>
-          {tr(invalid?'参数已变 · 需重新套料|Changed inputs · re-nest':ready?used?'本方案已应用|Applied':'已载入 · 待应用|Loaded · apply below':'载入试排|Load for trial')}{ready?<IconCheck/>:<IconArrowRight/>}
+          {tr(invalid?'参数已变 · 需重新套料|Changed inputs · re-nest':ready?used?'本方案已应用|Applied':'已载入 · 待应用|Loaded · apply below':'载入模拟排产|Load for trial')}{ready?<IconCheck/>:<IconArrowRight/>}
         </button>
       </div>
     })}

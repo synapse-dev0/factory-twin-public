@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {program,goal} from './weldStudy.js'
 import {drawBatches} from './programWarmup.js'
 import {orderMonitor} from './orderMonitors'
 
@@ -41,7 +42,7 @@ export function simulationScreens(monitors,fixture,robot,environment,texture,pla
     buffer.texture.name=scene.name
     monitors[i].material=new T.MeshBasicMaterial({map:buffer.texture,toneMapped:!!i})
     monitors[i].castShadow=false
-    let pose=null,order
+    let pose=null,order,briefKey,previousConfig,preview
     const background=scene.background
     return {
       prepareLighting(renderer,prefilter){
@@ -86,6 +87,45 @@ export function simulationScreens(monitors,fixture,robot,environment,texture,pla
           order.hide()
           model.visible=true
           scene.background=background
+        }
+        if(i&&!useOrder){
+          const a=state?.autoPreview,r=a?.ref?.model!=null?a.project:null
+          const doc=a?.issue?.doc||r?.part?.id||'SF-W02',w=a?.w,cfg=w?.packet||w?.draft
+          if(!preview||previousConfig!==cfg){preview=program(cfg);previousConfig=cfg}
+          const cycle=w?.report||preview.total
+          const heading=a?.issue?.hold?'HOLD   /   '+a.issue.hold.code+'   /   '+doc:r?doc+'   /   R'+r.p.version+'   /   '+r.thick+' mm':doc+'   /   '+cycle+' s   /   TARGET '+goal+' s'
+          const stamp=heading+' / '+preview.waits[1]+' / '+r?.p.iteration
+          if(briefKey!==stamp&&a&&background.image?.getContext){
+            const g=background.image.getContext('2d')
+            g.fillStyle='#0d1a26';g.fillRect(0,0,960,48);g.fillRect(0,498,960,42)
+            g.fillStyle=a.issue?.hold?'#ffbb61':'#84e3cb';g.font='bold 21px monospace'
+            g.fillText(heading,22,32)
+            g.fillText(a.issue?.hold?'RECHECK REQUIRED':r?'CYCLE STUDY   /   '+r.L+' × '+r.W+' mm':'WA-01    /    B WAIT   '+preview.waits[1]+' s',22,526)
+            g.fillText('OFFLINE',842,526)
+            g.save()
+            g.fillStyle='#162835';g.fillRect(17,64,194,129)
+            if(r?.outline?.length&&r.L&&r.W){
+              const scale=Math.min(168/r.L,108/r.W)
+              g.translate(114-scale*r.L/2,128+scale*r.W/2);g.scale(scale,-scale)
+              g.lineWidth=2/scale;g.strokeStyle='#84e3cb';g.fillStyle='#295565'
+              g.beginPath()
+              r.outline.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y))
+              g.closePath()
+              for(const [x,y,radius] of r.holes||[]){g.moveTo(x+radius,y);g.arc(x,y,radius,0,Math.PI*2)}
+              g.fill('evenodd');g.stroke()
+            }else if(!a.issue?.hold){
+              for(const [row,events] of preview.rows.slice(0,2).entries()){
+                g.fillStyle='#96b4c5';g.font='bold 16px monospace'
+                g.fillText(row?'RB':'RA',25,104+row*35)
+                for(const e of events){
+                  g.fillStyle=e.key==='wait'?'#dc9755':e.key==='weld'?'#68d9c2':'#679ec1'
+                  g.fillRect(54+150*e.start/preview.total,91+row*35,150*(e.end-e.start)/preview.total,14)
+                }
+              }
+            }
+            g.restore()
+            background.needsUpdate=true;briefKey=stamp;pose=null
+          }
         }
         if(pose===value)return
         renderer.setRenderTarget(buffer)

@@ -1,11 +1,7 @@
-/* One line above the floor and a schematic along the lower edge. Neither
-   displaces the camera, intercepts dragging on the floor or covers the scene. */
+/* Keep the title stable during free exploration and the guided tour. */
 .engRoom.all{overflow:clip}
 .rdOverview .engHeading{z-index:1;max-width:calc(100% - 2 * var(--pad) - 315px)}
-.rdPurpose{
-  max-width:calc(100vw - 2 * var(--pad));margin:6px 0 0;line-height:1.6;
-  font-size:clamp(12px,.95vw,15px);color:#d0e0e3;text-shadow:0 2px 4px #03080c,0 0 14px #000
-}
+.rdTourNarration{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 .engRoom.rdOverview .engPin{--spot:#aac8cd}
 .engRoom.rdOverview .engPin.rdSpot{
   --spot:#91fada;border-color:#95ffe3bb;color:#f8fffd;
@@ -100,9 +96,6 @@
     linear-gradient(to right,black calc(100% - 36px),transparent);
   mask-composite:intersect
 }
-.rdTour .rdPurpose{color:#f1f7fa}
-.rdPurpose b{white-space:nowrap}
-.rdStep{font-family:var(--serial);font-variant-numeric:tabular-nums;margin-right:.85em}
 .rdSwitch,.rdResume{color:var(--mint);font-size:12px;gap:6px;pointer-events:auto}
 .rdSwitch{margin-left:auto;border-left:1px solid var(--thin);padding-left:10px;min-height:24px}
 .rdSwitch svg.tabler-icon,.rdResume svg.tabler-icon{width:14px}
@@ -124,7 +117,6 @@
 .rdSettings small{color:#b6cbcd}
 
 @media(max-width:1000px),(max-height:650px){
-  .rdPurpose{margin-top:3px;font-size:12px}
   .rdOverview .engPin .deptTitle{padding:4px 6px;gap:5px;min-height:32px}
   .rdOverview .engPin .deptTitle>.rdSymbol{width:15px;height:15px}
   .rdOverview .engPin.rdSpot .deptTitle{padding-block:5px}
@@ -132,7 +124,6 @@
 }
 @media(max-width:980px){
   .rdOverview .engHeading{top:13px;left:15px}
-  .rdPurpose{max-width:calc(100vw - 30px)}
   .rdFloorActions{top:10px;right:12px;flex-direction:column;align-items:flex-end;gap:5px}
   .rdFloorActions button{padding:5px 8px}
   .rdOverview .engHeading{max-width:calc(100% - 148px)}
@@ -147,14 +138,12 @@
   .engRoom.dpWide .rdReset{display:none}
 }
 @media(max-width:560px){
-  .rdPurpose{font-size:11.5px}
   .rdDepartment .prTools button{padding-block:9px}
   .rdOverview .engPin .deptTitle>.rdSymbol{display:none}
 }
 @media(max-height:540px){
   .rdOverview .engHeading{top:7px}
   .rdOverview .engHeading h1{font-size:16px}
-  .rdPurpose{font-size:10.5px;line-height:1.35}
 }
 
 /* A shorter display keeps all initial tasks in view, with full details a click away. */
@@ -194,7 +183,6 @@
 .rdTasks [aria-current=step] em{color:var(--mint);font-style:normal}
 .rdTasks [aria-current=step]{background-color:#74f1c709}
 /* Peer navigation at floor level. The amber plant endpoint is off-site. */
-.rdPurpose b{color:var(--mint);font-weight:550;margin-right:.75em;padding-right:.75em;border-right:1px solid #aae6df66}
 .rdRoute{
   --navInk:var(--mint);position:absolute;bottom:clamp(14px,2.25vh,28px);left:50%;
   transform:translateX(-50%);display:flex;align-items:center;gap:clamp(8px,1.1vw,21px);

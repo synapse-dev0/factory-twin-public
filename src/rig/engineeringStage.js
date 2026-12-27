@@ -1,3 +1,4 @@
+import {clampShift} from './manufacturing'
 import {ncMachine} from './ncMachine.js'
 import {workbenchBackdrop} from './workbenchBackdrop.js'
 import * as T from 'three'
@@ -149,12 +150,12 @@ export function engineeringStage({scene,group,box,pod,cyl,obj,compact,ink,materi
   let pieceView,measureFixture
   let stock,trace,cursor,path,pathKey
   function part(r,run){
-    const key=[run,r.p.edgeDatum,r.key,r.L,r.W,r.thick,r.p.reverse,r.p.spec,r.holes,r.outline].join('-')
+    const key=[run,r.p.jaws,r.p.support,r.p.afterWeld,r.p.edgeDatum,r.key,r.L,r.W,r.thick,r.p.reverse,r.p.spec,r.holes,r.outline].join('-')
     if(pathKey===key)return
     pathKey=key
     for(const item of [stock,trace,cursor])if(item){bench.remove(item);item.geometry.dispose();item.material.dispose()}
     const blank=plateBlank(r),{geometry,xy,h}=blank
-    fixture.fit(blank,r.p.edgeDatum)
+    fixture.fit(blank,r.p.edgeDatum,r.p)
     stock=obj(bench,geometry,partMaterial(r.part),0,.526,0)
     stock.name='Selected drawing';stock.rotation.x=-Math.PI/2;stock.scale.setScalar(blank.k)
     trace=cursor=path=null
@@ -274,7 +275,7 @@ export function engineeringStage({scene,group,box,pod,cyl,obj,compact,ink,materi
     if(bench.visible){
       fixture??=toolingTable(bench,finishes,compact,contact)
       const run=mode==='program',u=work.u
-      part(r,run)
+      part(plan?.op.id==='fixture'&&p.afterWeld?plan.drawing:r,run)
       rails.visible=spindle.visible=run
       if(run){
         cursor.geometry.setDrawRange(0,Math.ceil(421*u))
@@ -291,10 +292,12 @@ export function engineeringStage({scene,group,box,pod,cyl,obj,compact,ink,materi
       joint?.show(fitting,p.paired,stock.position.y-.526)
       if(!run){
         const opening=fitting&&mix<1?1-T.MathUtils.smoothstep(mix,.47,.97):releasing?T.MathUtils.smoothstep(mix,0,.23):null
-        fixture.move(p.clamped,time,work.reduced||!work.motion,p.clamped?opening:1)
+        fixture.move(p.clamped,time,work.reduced||!work.motion,p.clamped?opening:1,work.setup?work:null)
       }
     }
     if(cell.visible){
+      const offset=Math.min(...[0,1,2,3].map(i=>clampShift(p,i)))
+      barrier.position.x=offset*.003
       const height=torchLift(p.safe,work.u)
       weld(work.u,height)
       barrier.material=p.safe?brassMaterial:red

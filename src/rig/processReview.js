@@ -28,6 +28,7 @@ export function processCard(r,plan,tr){
   const features=r.row?r.row.holes.length:1
   const measure=method=>(method?70:24)+features*(method?12:6)
   const load=features*(p.semi?plan.intermediate:p.allowance)
+  const factor=[1,.78,1.15][p.device]||1
   const subtotal={
     stock:[blank,22+p.margin],raw:[blank,30+p.margin],
     profile:[r.L+' × '+r.W+' mm · '+pilotSize+' ±'+p.roughTol,r.cut],
@@ -43,7 +44,8 @@ export function processCard(r,plan,tr){
   }
   const rows=processRoute(r).map(step=>{
     const [detail,seconds]=subtotal[step.id]
-    return {...step,detail,seconds,focus:step.id==='profile'?'rough':step.id}
+    const time=['finish','size'].includes(step.id)?Math.ceil(seconds*factor):seconds
+    return {...step,detail,seconds:time,focus:step.id==='profile'?'rough':step.id}
   })
   return {rows,seconds:rows.reduce((n,a)=>n+(a.seconds||0),0),target,blank,
     intermediate:p.semi?intermediate:null,pilotSize,gateTarget:p.gateAfter?gateTarget:null,setup,finish,test,weld,

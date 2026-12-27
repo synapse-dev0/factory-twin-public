@@ -3,7 +3,7 @@
 export const strategyLabels=['按接单顺序|First received','交期优先|Due date first','交期优先 + 加班|Due date + overtime']
 export const availableMinutes=[75,60,42,64,52,80,55]
 export const lanes=['切割机|Cutter','坡口工位|Prep','焊接工位|Welding','机加工位|Machining','涂装线|Paint','装调台|Assembly','物流与检验|Logistics & QC']
-const lane=step=>['STOCK','SORT','PICK','BUF','GATE','QC','KIT'].includes(step.code)?6:step.stage
+const lane=step=>['STOCK','SORT','PICK','BUF','GATE','QC','KIT','FIRST','IPQC','OUT'].includes(step.code)?6:step.stage
 const days=m=>Math.max(1,Math.ceil(m/480))
 function reserve(calendar,at,minutes,limit){
   let cursor=at,rest=minutes,start=null
@@ -35,17 +35,19 @@ export function scheduleLoad(factory={},mode=factory.policy||0){
   const calendars=caps.map(()=>[]),usage=Array.from({length:7},()=>caps.map(()=>0))
   const results={},holds=[],ready={}
   if(mode)orders.sort((a,b)=>a.due-b.due)
+  if(orders.some(o=>o.priority))orders.sort((a,b)=>Number(!!b.priority)-Number(!!a.priority))
   for(const order of orders){
-    let time=0,wait=0,peak=0,bottleneck=null
+    let time=(order.defer||0)*480,wait=0,peak=0,bottleneck=null
     const tasks=[]
-    if(order.hold||order.recheck){
+    if(order.quarantine||order.hold||order.recheck){
       if(order.unit)holds.push({index:order.part.index,unit:order.unit})
       results[order.id]={tasks,paused:true,late:null,finish:null}
       continue
     }
     for(const step of order.route.slice(order.cursor)){
       const k=lane(step)
-      const minutes=k===2&&order.doc==='SF-SG'&&factory.weld?Math.ceil(factory.weld.seconds*order.qty/60):step.minutes
+      const corrected=step.code==='WELD'&&order.robotReports?.filter(a=>a.code==='WELD').at(-1)
+      const minutes=corrected?Math.ceil(corrected.seconds*Math.ceil(order.qty/(corrected.cfg.parallel?2:1))/60):step.code==='WELD'&&order.doc==='SF-SG'&&factory.weld&&!order.card?Math.ceil(factory.weld.seconds*order.qty/60):step.minutes
       const t=reserve(calendars[k],time,minutes,caps[k])
       // Only count waiting inside a work window, not the remainder of a shift
       // already reserved for the standard production plan.

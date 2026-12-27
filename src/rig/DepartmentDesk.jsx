@@ -75,7 +75,7 @@ function Process({tr,open,orderPick,e,change}){
     <button className="prJump" onClick={()=>orderPick(0)}>{tr(open?'恢复定位夹紧|Restore clamping':'分离板件，检查定位基准|Separate plates to inspect datum')}<IconChevronRight/></button>
     <h3>{tr('首件检验安排|First-piece inspection')}</h3>
     <div className="prChoices">{['常规检验|Standard','首板暂停待检|Hold first sheet'].map((a,i)=><button key={i} disabled={locked(e)} aria-pressed={!!e.firstCheck===!!i} onClick={()=>change({firstCheck:!!i})}>{tr(a)}</button>)}</div>
-    <p>{tr(e.firstCheck?'首板增加 4 分钟待检，计入到料预测。|Adds a 4-minute hold to the forecast.':'按常规节拍检验，工艺卡同步提供给套料与自动化两部门。|Standard inspection. Routing feeds both nesting and automation.')}</p>
+    <p>{tr(e.firstCheck?'首板增加 4 分钟待检，计入到料预测。|Adds a 4-minute hold to the forecast.':'按常规流程检验，套料编程部和自动化工程部共用这张工艺卡。|Standard inspection. Routing feeds both nesting and automation.')}</p>
   </>
 }
 function Welding({tr,u,playing,seek,orderPick,model,weldSide}){
@@ -111,11 +111,11 @@ function Review({tr,e,rows,change,model,selectModel,jump,recall}){
         <b className={result.delay[i]?'warn':'ok'}>{result.delay[i]?'+'+result.delay[i]+' min':tr('准时|On time')}</b>
       </button>)}
       {affected.length>0&&<p className={result.late?'prAlert':'ok'}>{tr('相对原顺序，预计晚到时间变化|Delay vs original order')}　{affected.map(({model:i,code})=>code+' '+original.delay[i]+' → '+result.delay[i]+' min').join('　')}</p>}
-      <p>{result.queue.map(q=>sheetId(q.id)).join(' → ')}　·　{tr('按模拟节拍推算|Simulated cycle times')}</p>
+      <p>{result.queue.map(q=>sheetId(q.id)).join(' → ')}　·　{tr('按模拟耗时估算|Simulated cycle times')}</p>
     </>}
     {sent&&<p>{tr('已发送至制造办公室|Sent to plant office')}</p>}
     {e.applied&&<div className="prRow">R{boardNo(e.release.number-1)} · {tr('已应用排产|Plant schedule')}<b>{tr(e.applied.priority?'优先保障 C|C first':'原始顺序|Original')}</b></div>}
-    {run&&<div className="prRow">{tr('现场报工|Plant reports')}<b>{tr('钢板|Sheets')} {run.cut.length}/{run.sheets.length} · {tr('组焊|Weld')} {run.frames.length}/6 · {tr('总装|Built')} {run.machines.length}/3</b></div>}
+    {run&&<div className="prRow">{tr('现场进度登记|Plant reports')}<b>{tr('钢板|Sheets')} {run.cut.length}/{run.sheets.length} · {tr('组焊|Weld')} {run.frames.length}/6 · {tr('总装|Built')} {run.machines.length}/3</b></div>}
   </>
 }
 export function DepartmentDesk(props){
@@ -141,7 +141,7 @@ export function DepartmentDesk(props){
         {signed(e,2)&&<p>{tr('本批已并入|Included')}　{supplements(e.fill).length} {tr('单|orders')} · {partCount(e.fill)-24} {tr('件|pcs')}</p>}
         {e.feedback==='stock'&&<p className="prAlert">{tr('制造办公室反馈板幅变更，请重新套料。|Stock change from the plant. Re-nest this batch.')}</p>}
         <div className="prTools"><WorkbenchLink icon={IconCut} name={tr('套料编程工作台|Nesting & cutting workbench')} description={tr('组合寻优 · 方案对比 · 三维切割仿真|Search · Compare · 3D cutting simulation')} onClick={()=>workbench('nest')}/></div>
-        {!!waiting.length&&<p>{tr('工艺发布前可试排，暂不能提交生产程序。|Trial only until the routing is issued.')}</p>}
+        {!!waiting.length&&<p>{tr('工艺发布前可模拟排样，暂不能提交生产程序。|Trial only until the routing is issued.')}</p>}
       </>}
       {k===3&&<Welding {...props}/>}
       {k===4&&<Review {...props}/>}

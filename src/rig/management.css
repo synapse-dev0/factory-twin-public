@@ -3,6 +3,7 @@
   inset:auto var(--pad) clamp(14px,2.4vh,28px);z-index:5;
   display:flex;align-items:center;justify-content:center;gap:10px
 }
+.campusStrip.sharedDock{position:absolute;pointer-events:none}
 .campusStrip>*:not(.gestureCue){pointer-events:auto}
 .campusStrip .viewDock{position:absolute;right:0;bottom:0}
 .campusRoute{
@@ -13,7 +14,14 @@
   border-radius:9px;backdrop-filter:blur(18px);color:#dceaf2
 }
 .campusTourControls,.campusRoute .campusPlay{display:flex;align-items:center;gap:8px;flex:none}
-.campusTourControls{min-width:118px;justify-content:center}
+.campusTourControls{position:relative;min-width:118px;justify-content:center}
+.campusTourMenuBtn{
+  width:24px;height:28px;display:grid;place-items:center;color:#adc3cd;border-radius:4px
+}
+.campusTourMenuBtn:is(:hover,:focus-visible){color:var(--mint);background:#ffffff14}
+.campusTourControls .tourMenu{
+  position:absolute;bottom:calc(100% + 12px);left:0;z-index:8;min-width:186px
+}
 .en .campusTourControls{min-width:128px}
 .campusRoute .campusPlay{font-size:13px;color:var(--lit);white-space:nowrap}
 .campusRoute .campusPlayRing{
@@ -57,6 +65,17 @@
 .campusStages button:is(:hover,:focus-visible,.targeted){
   background:#8bf3d72b;color:var(--lit);box-shadow:inset 0 -2px var(--mint)
 }
+.campusStages button.active{
+  background:#71edce26;color:var(--mint);box-shadow:inset 0 -2px var(--mint)
+}
+.campusStages button:disabled{opacity:.42;cursor:default}
+.campusExtraBtn{
+  display:flex;align-items:center;gap:5px;flex:none;
+  padding:4px 4px 4px 12px;min-height:44px;border-left:1px solid #9fcfd02e;
+  color:#c7dcdf;font-size:12px;white-space:nowrap
+}
+.campusExtraBtn svg.tabler-icon{width:16px;height:16px;color:var(--mint)}
+.campusExtraBtn:is(:hover,:focus-visible){color:var(--mint)}
 .campusTourNote{
   position:fixed;top:calc(var(--overview-header-height) + 8px);left:50%;transform:translateX(-50%);
   z-index:5;display:flex;align-items:center;gap:12px;max-width:min(820px,calc(100vw - 170px));
@@ -102,6 +121,7 @@
 .campusStrip:has(.campusRoute:focus-within) .gestureCue{opacity:1}
 .overview .world:not(.moving):has(.viewport canvas:hover) .gestureCue{opacity:1}
 .campusStrip.touring .gestureCue{opacity:0!important}
+.overview .world:has(.fleetSelect) .campusStrip .gestureCue{opacity:0!important}
 .campusStrip .viewDock>button:first-child{padding-inline:11px}
 .campusStrip .viewDock .resetCampus{padding-inline:10px}
 .campusStrip .viewDock .viewList{right:0;left:auto}
@@ -191,6 +211,12 @@
 .campusTargets.touring .anchor.tourDim{opacity:.38}
 .campusTargets.touring .anchor.tourDim .anchorTag{box-shadow:none}
 .campusTargets.touring .anchor.targeted{z-index:5;opacity:1}
+@media(max-width:1280px){
+  .sitePlan .mapLegend{bottom:76px}
+}
+@media(max-width:1120px){
+  .shop:not(.closeup) :is(.sceneAccess.resetView,.modelTools){bottom:72px}
+}
 @media(max-width:1160px){
   .campusStrip{justify-content:space-between}
   .campusStrip .viewDock{position:relative;right:auto;bottom:auto}

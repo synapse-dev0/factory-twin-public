@@ -34,3 +34,20 @@
 .niPilotLine{display:flex;align-items:center;gap:12px;padding:10px 6px;color:#e2f4f9;font-size:14px;border-bottom:1px solid #95c5d51b}
 .niPilotLine small{color:#b4ced9;margin-left:auto}
 .niHome .niOrders h3:not(:first-child){margin-top:18px}
+
+.niHome .ncSteps>div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #9acbdb26;padding:4px 0 10px}
+.rigapp .ncSteps button{font-size:13px;color:#bfd3dc;position:relative;white-space:normal;padding:5px 0}
+.ncSteps button:not(:last-child):after{content:"›";color:#72919f;position:absolute;right:clamp(-20px,-.9vw,-6px)}
+.rigapp .ncSteps button:is(:hover,[aria-pressed=true]){color:var(--mint)}
+.niHome .ncTaskHeading{font-size:15px;display:flex;gap:12px;align-items:baseline;margin:16px 0 7px}
+.niHome .niSources{display:grid;grid-template-columns:1fr;grid-auto-flow:row;border:1px solid #98ced027;border-radius:5px;overflow:hidden}
+.rigapp .niHome .niSources button{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid #95c5d51b;border-left:2px solid transparent}
+.rigapp .niHome .niSources button[aria-pressed=true]{border-left-color:var(--mint);background:#54dec30e}
+.niHome .niSources small{margin-left:auto;text-align:right}
+.niHome .niSources span{font:12px var(--ui)}
+.niHome .niSources strong{font-size:14px}
+.ncArchive{border-top:1px solid #9acbdb2c;padding-top:12px;margin-top:10px;font-size:13px;color:#c9dce4}
+.ncArchive summary{cursor:pointer;color:var(--mint)}
+.rigapp .ncArchive button{font-size:13px;display:block;text-align:left;padding:8px 0}
+.rigapp .ncArchive button:hover{color:var(--mint)}
+.rigapp .ncWarn,.rigapp p.ncWarn{color:#ffc171}

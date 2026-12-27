@@ -5,13 +5,17 @@ import {processCard,inspectionSize} from './processReview'
 import {Choices} from './TeamStudies'
 import {referenceStudy} from './processCatalog'
 
+import {SetupForm,QualityForm,ProductionComparison,RouteOptions} from './ManufacturingPanel'
+
 const sections=[
-  ['route','路线编制|Routing'],['params','工序参数|Parameters'],['verify','方案验证|Validation']
+  ['route','路线编制|Routing'],['params','工序参数|Parameters'],['fixture','工装设计|Fixture'],['quality','质量计划|Quality'],['verify','方案验证|Validation']
 ]
-export function Modes({tr,review,edit,r,verify}){
+export function Modes({tr,review,edit,r,verify,seek}){
   return <div className="pwModes" role="group" aria-label={tr('工艺设计|Process design')}>
     {sections.map(([key,name])=><button key={key} aria-pressed={(review.tab||'params')===key}
-      onClick={key==='verify'?verify:()=>edit({tab:key,card:false})}>
+      data-rd-verify={key==='verify'?'':undefined} disabled={key==='fixture'&&!!r.source}
+      onClick={key==='verify'?verify:key==='fixture'?()=>seek('fixture','fixture'):
+        key==='quality'?()=>seek(r.source===1?'receive':'check','quality'):()=>edit({tab:key,card:false})}>
       {tr(name)}{key==='verify'&&r.block[1]&&<IconAlertTriangle/>}
     </button>)}
   </div>
@@ -32,6 +36,7 @@ function RouteForm({tr,plan,r,card,changeRoute,seek}){
       <Choices tr={tr} label="制造方式|Source" values={['厂内自制|In-house','委托外协|Subcontract']} value={r.source}
         select={source=>{if(source!==r.source)changeRoute({source},source?'contract':'stock')}}/>
     </>}
+    <RouteOptions {...{p,r,tr,changeRoute}}/>
     {r.source!==1&&<>
       <h4>{tr('增减工序|Optional operations')}</h4>
       <div className="pwAdd">
@@ -79,7 +84,7 @@ function Validation({r,tr,plan,card,initial,checks,seek,review,edit}){
       {issues.length?<IconAlertTriangle/>:<IconCheck/>}
       {issues.length?issues.length+tr(' 项工艺冲突| process conflicts'):tr('未发现规则冲突|No rule conflicts')}
     </div>
-    {issues.map(a=><button key={a.id} className="pwFix" onClick={()=>seek(a.id)}>
+    {issues.map(a=><button key={a.id} className="pwFix" onClick={()=>seek(a.id,a.id==='fixture'?'fixture':null)}>
       <span><b>{tr(plan.steps.find(step=>step.id===a.id).name)}</b>{tr(a.issue)}</span><IconChevronRight/></button>)}
     <div className="pwCompare">
       <div><span>{tr('方案对比|Compare')}</span><span>{tr('原方案|Original')}</span><span>{tr('当前方案|Current')}</span></div>
@@ -123,19 +128,19 @@ function Validation({r,tr,plan,card,initial,checks,seek,review,edit}){
   </>
 }
 
-export function ProcessInspector({ctx,r,plan,teamData,review,edit,visit,seek,verify,checks,children}){
+export function ProcessInspector({ctx,r,plan,teamData,review,edit,visit,seek,verify,checks,patch,Adjustment,children}){
   const {tr}=ctx
   const {op}=plan
   const tab=review.tab||'params'
   const card=processCard(r,plan,tr)
-  let initial=card
+  let initial=card,original=r
   if(tab==='verify'&&review.draft){
-    const original=review.reference?referenceStudy({...review,draft:null},ctx.s.p):teamData.records.get(r.p.job)
+    original=review.reference?referenceStudy({...review,draft:null},ctx.s.p):(teamData.records.get(r.p.job)||r)
     initial=processCard(original,processPlan(original),tr)
   }
   const issue=checks.find(a=>a.issue)
-  const changeRoute=(values,id)=>visit(1,'route',false,null,{...review,
-    draft:{...review.draft,...values},op:id,dimension:null,bore:null,card:false,tab:'route'})
+  const changeRoute=(values,id,target="route")=>visit(1,'route',false,null,{...review,
+    draft:{...review.draft,...values},op:id,lockStep:null,dimension:null,bore:null,card:false,tab:target})
   const active=card.rows.find(a=>a.code===op.code)
   const showTime=active.seconds!=null
   return <>
@@ -147,7 +152,12 @@ export function ProcessInspector({ctx,r,plan,teamData,review,edit,visit,seek,ver
       </button>}
     </div>
     {tab==='route'?<RouteForm {...{tr,plan,r,card,changeRoute,seek}}/>:
-      tab==='verify'?<Validation {...{r,tr,plan,card,initial,checks,seek,review,edit}}/>:<>
+      tab==='fixture'&&op.id==='fixture'?<SetupForm {...{r,review,patch,tr,edit,Adjustment}}>{children}</SetupForm>:
+      tab==='quality'&&plan.sampling?<QualityForm {...{r,tr,plan,seek}} patch={delta=>{
+        if(delta.gateAfter===''&&op.id==='gate')changeRoute({...delta},'check','quality')
+        else patch(delta)
+      }}>{children}</QualityForm>:
+      tab==='verify'?<><ProductionComparison base={original} r={r} ctx={ctx}/><Validation {...{r,tr,plan,card,initial,checks,seek,review,edit}}/></>:<>
         <h3>{tr(op.caption)}</h3>
         {children}
       </>}

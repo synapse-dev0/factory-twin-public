@@ -2,7 +2,7 @@ import {NestSources} from './NestSources'
 import {SearchTrace,DetailView,PolicyControls,YieldPreview,YieldInspector} from './NestStudy'
 import React from 'react'
 import {IconArrowRight,IconCheck,IconCut,IconPlayerPauseFilled,IconPlayerPlayFilled,IconRefresh,IconChevronDown} from '@tabler/icons-react'
-import {batchId,orders,jobsFor,restockOrders,pilotDrawing,orderSheets,sheetId,orderId,frameId,assignedSheets,nextOperation,locked} from './batchOrders'
+import {batchId,orders,orderNames,jobsFor,restockOrders,pilotDrawing,orderSheets,sheetId,orderId,frameId,assignedSheets,nextOperation,locked} from './batchOrders'
 import {form,edge,gap,unit,sheetYield,stockHeight,stockOf,areaM2,netM2,partCount,shortStock,extraStock,processSummary,heightOf,sheetSize,recoverable,multiStock,commonEdge,inHole,kerfMm} from './plateNesting'
 import {colours,boardNo,models} from './engineeringBatch'
 import {signed,waitingFor,inspectLayout} from './engineeringFlow'
@@ -25,7 +25,7 @@ export function cutterPose(board,u){
 // The SVG, program and cutting head all use the same individual sheet poses.
 function Blank({p,pose,highlight}){
   const {w,h,poly,holes}=form({...p,angle:0})
-  const color=colours[p.i],cut=pose?.cleared.has(p.key),live=p.key===pose?.block?.item.key
+  const color=colours[p.i],cut=pose?.cleared.has(p.key),live=!pose?.block?.releaseTail&&p.key===pose?.block?.item.key
   if(cut&&p.host!=null)return null
   const poseForm=form(p),dx=p.x+poseForm.w/2,dy=p.y+poseForm.h/2
   const alpha=highlight!=null&&highlight!==p.i&&!live ? .23 : 1
@@ -48,8 +48,8 @@ function Blank({p,pose,highlight}){
       textAnchor="middle" fill="#e9f5fc" fontSize={p.i===6?8:p.i===5&&p.side?10:p.i>=3?13:15} fontWeight="600">{p.key}</text>
   </g>
 }
-export function Sheet({sheet,width,pose=null,highlight,className=''}){
-  return <svg className={'mxSheet '+className} viewBox={'0 0 '+width+' 180'} aria-label={sheetId(sheet.n)}>
+export function Sheet({sheet,width,label,pose=null,highlight,className=''}){
+  return <svg className={'mxSheet '+className} viewBox={label?[0,0,stockOf(sheet.row,width),heightOf(sheet.row)].join(' '):'0 0 '+width+' 180'} aria-label={label||sheetId(sheet.n)}>
     <rect width={stockOf(sheet.row,width)} height={heightOf(sheet.row)} fill="#142739" stroke="#7298ae" strokeWidth="1.4"/>
     {sheet.items.map(p=><Blank key={p.key} {...{p,pose,highlight}}/>)}
     {pose&&pose.phase!=='end'&&<g>
@@ -104,7 +104,7 @@ function KitSearch({candidate:plan,trace,analyse,pendingStudy,finishing,tr,toggl
       <div className="mxRecord"><span>{tr('本轮最佳|Best yield')}</span><b>{rate(best)}%</b><small>{best.length} {tr('张|sheets')}</small></div>
       <div><span>{tr('已比较|Compared')}</span><b>{alternatives}</b><small>{tr('种排法|layouts')}</small></div>
       <SearchTrace {...{trace,tr}}/>
-      <button disabled={finishing} onClick={done?optimise:toggle}>{advancing?<IconPlayerPauseFilled/>:done?<IconRefresh/>:<IconPlayerPlayFilled/>}
+      <button disabled={finishing} onClick={done?()=>optimise():toggle}>{advancing?<IconPlayerPauseFilled/>:done?<IconRefresh/>:<IconPlayerPlayFilled/>}
         {tr(finishing?'正在比较|Comparing':done?'重新寻优|Restart search':advancing?'暂停寻优|Pause search':'继续寻优|Resume search')}</button>
     </div>
     <NestField {...{plan,tr,highlight}}/>
@@ -125,33 +125,87 @@ function LayoutColumn({tr,plan,solo,pickLayout,selection,single,highlight}){
     </button>)}
   </div>
 }
+// Before the operator starts a search, show the actual order contents.
+// Each drawing is fitted to its own tile, without a stock allocation or pose.
+function OrderPool({tr,orders,parts,highlight,chooseOrder,width,flags,dedicated}){
+  const terms=[flags&multiStock&&tr('扩展库存|Extra stock'),flags&commonEdge&&tr('盖板共边|Shared cuts'),
+    flags&inHole&&tr('孔内套料|In-hole nesting'),dedicated&&tr('专板|Dedicated')+' '+orders.filter(o=>dedicated&(1<<o.model)).map(o=>o.code).join('/')].filter(Boolean)
+  return <div className="mixDrawing kitSearch mxPoolPreview">
+    <div className="mxRunStats">
+      <div><span>{tr('待排板件|Parts to nest')}</span><b>{parts.length*8}</b><small>{tr('件|pcs')}</small></div>
+      <div><span>{tr('零件净面积|Net part area')}</span><b>{netM2(parts).toFixed(3)}</b><small>m²</small></div>
+      <div><span>{tr('标准整板|Primary sheet')}</span><b>{width*unit} × 1080</b><small>mm</small></div>
+    </div>
+    <div className="mxPoolList">
+      {orders.map((order,i)=><button key={order.id} style={{'--job':order.color}}
+        aria-pressed={highlight===order.model} onClick={()=>chooseOrder(order.model)}>
+        <span>{order.id}<small>{tr(order.name)}</small></span>
+        {parts[i].map((p,j)=>{
+          const {w,h,poly,holes}=form(p)
+          return <svg key={j} viewBox={[-5,-5,w+10,h+10].join(' ')} aria-hidden="true">
+            <polygon points={poly.map(pt=>pt.join(',')).join(' ')} fill="currentColor" fillOpacity=".27" stroke="currentColor" vectorEffect="non-scaling-stroke"/>
+            {holes.map(([cx,cy,r],k)=><circle key={k} {...{cx,cy,r}} fill="#0a1622" stroke="currentColor" strokeWidth=".7" vectorEffect="non-scaling-stroke"/>)}
+          </svg>
+        })}
+      </button>)}
+    </div>
+    <div className="mixFoot">{tr('轮廓按件缩放|Outlines scaled individually')}　·　{terms.join(' / ')||tr('标准库存与工艺|Standard stock and process')}　·　{tr('确认后点击「开始寻优」|Click Start search when ready')}</div>
+  </div>
+}
 export function KitWorkbench(props){
   const {ctx,tr,e,workbench,kitNC:nc,plan,solo,analysis,analyse,detail,pendingStudy,selection,selectSheet,candidate,optimise,compareLayouts,advance,change,program,comparing}=props
   const {lab}=ctx.s
   const edit=patch=>ctx.set(d=>({lab:{...d.lab,...patch}}))
   const group=analysis?.groups[analysis.group]
   const sample=group?.items[analysis.index]
-  const rows=sample?.rows??(detail&&candidate?candidate.best:props.rows)
+  const rows=sample?.rows??(detail&&candidate?candidate.best:nc?props.cutRows:props.rows)
   const jobs=jobsFor(group?.fill??plan.fill)
+  const {preparing,trialOrder,variant,selectTrial,inProgress}=props
+  const parts=preparing?jobs.map(({model:i})=>Array.from({length:8},(_,j)=>({i,side:j>>2,k:j%4,angle:0}))):null
   const status=processSummary(rows,plan.width),remnants=status.offcuts
   const flags=sample?.rules??e.rules??0
   const trims=rows.map(row=>recoverable(row,plan.width))
   const extra=flags&multiStock?extraStock(plan.width):[]
-  const hostCount=props.rows[selection].filter(p=>p.host!=null).length
+  const hostCount=(props.rows[selection]||[]).filter(p=>p.host!=null).length
   const shared=program?.blocks.find(b=>b.shared)
   const disc=program?.blocks.find(b=>b.pickup)
-  const highlight=jobs.some(o=>o.model===lab.kitHighlight)?lab.kitHighlight:null
+  const offcut=nc?.pose.block.releaseTail
+  const highlight=offcut?null:nc?.item.model??(jobs.some(o=>o.model===lab.kitHighlight)?lab.kitHighlight:null)
   const sheets=orderSheets(rows)
   const saved=areaM2(plan.base,plan.width)-areaM2(plan.best,plan.width)
-  const ok=!candidate&&inspectLayout(rows,{...e,separate:solo}).ok
+  const ok=!preparing&&!candidate&&inspectLayout(rows,{...e,separate:solo}).ok
   const blocked=waitingFor(ctx.engineering,2).length>0
   const done=signed(ctx.engineering,2)&&!comparing
   const chooseOrder=i=>{
+    if(trialOrder)return selectTrial(i)
+    if(nc){
+      edit({treeOpen:false})
+      selectSheet(sheets.find(sh=>sh.kits.some(k=>k.i===i)).n,i)
+      return
+    }
     edit({kitHighlight:i===highlight?null:i,treeOpen:false})
     if(detail)props.setDetail(null)
     if(analysis?.sheet!=null)props.setYield({...analysis,sheet:null})
-    if(!analysis&&!candidate&&!detail&&i!==highlight)selectSheet(sheets.find(sh=>sh.kits.some(k=>k.i===i)).n)
+    if(!preparing&&!analysis&&!candidate&&i!==highlight)selectSheet(sheets.find(sh=>sh.kits.some(k=>k.i===i)).n)
   }
+  const sceneTitle=analysis?'利用率分析|Yield analysis':
+    detail?(detail.kind===multiStock?'三维库存|3D stock':detail.kind===commonEdge?'共边特写|Shared cut detail':'孔内特写|In-hole detail'):
+    trialOrder?'单件试切|Sample cut':inProgress?'本轮最佳 · 试切|Best so far · Preview':
+    nc?'三维切割仿真|3D cutting':preparing?'待排零件|Part queue':candidate?'组合寻优|Nesting search':'方案对比|Compare layouts'
+  const nestTarget=preparing?'待排零件|Part queue':
+    candidate||inProgress?'组合寻优|Search':'方案对比|Compare layouts'
+  const simTarget=preparing?tr('单件试切|Sample cut'):inProgress||candidate&&!candidate.done?tr('本轮最佳 · 试切|Best so far · Preview'):
+    tr(solo?'分单|Separate':'联合|Mixed')+' · '+sheetId(selection)
+  const tabs=<div className="pwModes mxWorkbenchTabs">
+    <button aria-label={tr('排样寻优|Nesting')} aria-pressed={!nc} onClick={()=>{
+      if(nc)workbench('nest')
+      else if(analysis)props.setYield(null)
+      else if(detail)props.setDetail(null)
+    }}>{tr('排样寻优|Nesting')}<small>{tr(nestTarget)}</small></button>
+    <button aria-label={tr('编程与仿真|NC & simulation')} aria-pressed={!!nc} onClick={()=>{if(!nc)workbench('sim')}}>
+      {tr('编程与仿真|NC & simulation')}<small>{simTarget}</small>
+    </button>
+  </div>
   return <>
     <div className="pwLeft">
       <WorkbenchBack label={tr('返回套料编程部|Back to Nesting & Cutting')} onClick={()=>workbench(null)}/>
@@ -162,23 +216,23 @@ export function KitWorkbench(props){
         <div className="mixMeta">Q355B · 16 mm　/　{jobs.length} {tr('单|orders')} · {partCount(group?.fill??plan.fill)} {tr('件|pcs')}</div>
         <div className="kitOrders">{jobs.map(o=><button key={o.id} aria-pressed={highlight===o.model} onClick={()=>chooseOrder(o.model)}>
           <b style={{color:o.color}}>{o.code}</b><span>{tr(o.name)}<small>{o.id}　·　{tr(o.parts?'补库 8 件|8 to stores':'左右梁各 4 件|4 plates per side')}</small>{o.parts&&<small>{o.parts.map(label=>tr(label)).join(' · ')}</small>}</span></button>)}</div>
-        {!analysis&&!candidate&&!detail&&<><div className="bomTitle"><strong>{tr('钢板与件号|Sheet allocation')}</strong><code>{rows.length}</code></div>
+        {!preparing&&!analysis&&!candidate&&!detail&&<><div className="bomTitle"><strong>{tr('钢板与件号|Sheet allocation')}</strong><code>{rows.length}</code></div>
           <div className="kitOrders">{sheets.map(sh=><button key={sh.n} aria-pressed={sh.n===selection} onClick={()=>{selectSheet(sh.n);edit({treeOpen:false,kitHighlight:null})}}>
             <code>{sheetId(sh.n)}</code><span>{jobs.map(o=>[o.code,sh.items.filter(p=>p.i===o.model).length]).filter(([,qty])=>qty).map(([code,qty])=>code+' × '+qty).join('　')}</span></button>)}</div></>}
-        <div className="mxUsage">
+        {!preparing&&<div className="mxUsage">
           <div><span>{tr('零件净面积|Net part area')}</span><code>{netM2(rows).toFixed(3)} m²</code></div>
           <div><span>{tr('领料面积|Issued area')}</span><code>{areaM2(rows,plan.width).toFixed(3)} m²</code></div>
           <div><span>{tr('整板|Full sheets')} {rows.length-remnants}　{tr('余板|Remnants')} {remnants}</span><b>{plan.rate(rows)}%</b></div>
           {!!flags&&<div><span>{tr('盖板共边|Shared pairs')} {status.pairs}</span><span>{tr('孔内圆坯|Nested discs')} {status.inside}</span></div>}
           <small>{tr('扣除孔洞，余板按领用面积计入。|Holes excluded. Remnants counted at issued size.')}</small>
-        </div>
-        <div className="mixMeta">{tr('点击工单高亮对应板件。A–C 按左、右梁分拣，补库件按工单送备件库。|Select an order to highlight its parts. Sort frames by side and stock parts by order.')}</div>
+        </div>}
+        <div className="mixMeta">{tr(trialOrder?'选择工单切换试切图纸。|Choose an order to change the sample drawing.':nc?'点击工单定位首个程序段，点击钢板查看整张刀路。|Select an order for its first block, or a sheet for the full path.':'点击工单高亮对应板件。A–C 按左、右梁分拣，补库件按工单送备件库。|Select an order to highlight its parts. Sort frames by side and stock parts by order.')}</div>
       </aside>
     </div>
     <div className="pwCenter">
-      <div className="rigTrail"><span>MX-03</span><i>／</i><b>{tr(analysis?'利用率分析|Yield analysis':detail?(detail.kind===multiStock?'三维库存|3D stock':'工艺特写|Process detail'):candidate?'组合寻优|Nesting search':nc?'三维切割仿真|3D cutting':'方案对比|Compare layouts')}</b><code>{nc?tr('当前板|Sheet')+'　'+sheetSize(rows[selection],plan.width)+' × 16 mm':'Q355B　·　16 mm　/　'+tr('模拟库存|Simulated stock')}</code></div>
-      {analysis?<YieldPreview {...props} highlight={highlight}/>:detail?<DetailView {...props}/>:candidate?<KitSearch {...props} highlight={highlight}/>:nc?<div className="kitSimBar">
-        <div className="mixFoot"><code>{sheetId(selection)} · {nc.pose.block.code} · {nc.item.key}</code>
+      <div className="rigTrail"><span>MX-03</span><i>／</i><b>{tr(sceneTitle)}</b><code>{nc?tr(trialOrder?'虚拟试板|Test coupon':'当前板|Sheet')+'　'+sheetSize(rows[selection],plan.width)+' × 16 mm':'Q355B　·　16 mm　/　'+tr('模拟库存|Simulated stock')}</code></div>
+      {analysis?<YieldPreview {...props} highlight={highlight}/>:detail?<DetailView {...props} parts={parts}/>:preparing&&!nc?<OrderPool {...{tr,parts,highlight,chooseOrder,width:plan.width,flags,dedicated:e.dedicated}} orders={jobs}/>:candidate?<KitSearch {...props} highlight={highlight}/>:nc?<div className="kitSimBar">
+        <div className="mixFoot"><code>{trialOrder?.id??sheetId(selection)} · {nc.pose.block.code} · {offcut?tr('余料分离|Offcut'):nc.item.key}</code>
           <span>{tr(ncPhase[nc.pose.phase])}　X {nc.pose.x.toFixed(0)}　Y {nc.pose.y.toFixed(0)} mm</span></div>
         <div className="kitPlay"><button onClick={()=>nc.seek(nc.u===1?0:nc.u,!nc.playing)}>{tr(nc.playing?'暂停仿真|Pause simulation':'播放仿真|Play simulation')}</button>
           <input type="range" min="0" max="1" step=".0001" aria-label={tr('仿真进度|Simulation progress')} value={nc.u} onChange={ev=>nc.seek(+ev.target.value)}/>
@@ -190,9 +244,8 @@ export function KitWorkbench(props){
           <code>{tr(saved?'联合排样节省 |Area saved ':'两种方案领料面积相同|Same stock area')}{saved?saved.toFixed(2)+' m²':''}</code></div>
       </div>}
     </div>
-    {analysis?<YieldInspector {...props}/>:<aside className="desk pieceDesk designInspector pwRight kitInspector" aria-label={tr('套料与切割参数|Nesting and cutting settings')}>
-      <div className="pwModes"><button aria-pressed={!nc} onClick={()=>workbench('nest')}>{tr('排样寻优|Nesting')}</button>
-        <button disabled={!!candidate} aria-pressed={!!nc} onClick={()=>workbench('sim')}>{tr('编程与仿真|NC & simulation')}</button></div>
+    {analysis?<YieldInspector {...props} tabs={tabs}/>:<aside className="desk pieceDesk designInspector pwRight kitInspector" aria-label={tr('套料与切割参数|Nesting and cutting settings')}>
+      {tabs}
       <div className="scroll pwParams" key={nc?'sim':'nest'}>
         {!nc?<><PolicyControls {...props}/>
           {!!status.required&&(!candidate||candidate.done)&&<div className="mxMeasure">{tr('窄板实测可用宽度需 ≥ |Check usable stock width ≥ ')}{status.required} mm　{tr('含两侧板边|incl. margins')}</div>}
@@ -227,7 +280,7 @@ export function KitWorkbench(props){
           {!!(flags&inHole)&&<p>{tr('圆坯先切取，确认移出后再切母孔与外轮廓。支承或取件条件不足时关闭孔内套料。|Cut and remove the disc before the host bore and profile. Disable if pickup or support is unavailable.')}</p>}
           {!!(flags&multiStock)&&<p>{tr('仅使用实测可用幅宽满足排样的来料。尺寸不足时关闭扩展库存并重新排样。|Use measured usable stock only. Disable extra stock and re-nest if undersized.')}</p>}
           </details>
-          <details className="mxStockInfo"><summary>{tr('板材库存与余料|Stock and returns')}　{tr('待回收|Recoverable')} {trims.filter(Boolean).length}</summary>
+          {!preparing&&<><details className="mxStockInfo"><summary>{tr('板材库存与余料|Stock and returns')}　{tr('待回收|Recoverable')} {trims.filter(Boolean).length}</summary>
             <p>Q355B · 16 mm　/　{tr('模拟库存|Simulated stock')}</p>
             {!!plan.fill&&<><p>{tr('宽 1080 mm 余板，以下长度各一张|1080 mm remnants, one per length')}</p>
             <code>{shortStock.map(w=>w*unit).join(' / ')} mm</code></>}
@@ -236,34 +289,41 @@ export function KitWorkbench(props){
             <p>{tr('余料分离后在制造办公室复测入库，本批不抵扣。|Inspect separated remnants at the office. No credit against this run.')}</p>
           </details>
           <p>{tr(candidate?'利用率按全部零件净面积除以本次领用的整板与余板总面积计算。|Yield is net part area divided by the total area of sheets and remnants used.':'已比较|Layouts compared')} {!candidate&&<>{plan.alternatives} {tr('种排法。先比较领料面积，再比较用板张数和分拣次数。|· Ranked by area, sheet count and sorting.')}</>}</p>
-          {!candidate&&<button className="kitLink" onClick={optimise}>{tr('重新寻优|Restart search')}</button>}
+          {!candidate&&<button className="kitLink" data-rd-nest="" onClick={()=>optimise()}>{tr('重新寻优|Restart search')}</button>}</>}
         </>:<>
-          {rows[selection].some(p=>p.i<3)?<>
+          {inProgress&&<p>{tr('寻优已暂停，正在预览本轮最佳方案。返回排样后可继续寻优。|Search paused. Previewing the best layout so far. Resume in Nesting.')}</p>}
+          {trialOrder?<><h4>{tr('试切零件|Sample part')}<span>{trialOrder.id}</span></h4>
+            <div className="prChoices mxTrialParts">{(trialOrder.parts??orderNames).map((name,i)=>
+              <button key={name} aria-pressed={variant===i} onClick={()=>selectTrial(trialOrder.model,i)}>{tr(name)}</button>)}</div>
+            <p>{tr('单件试切使用虚拟试板，不计入本批领料。|This virtual coupon uses no batch stock.')}</p>
+          </>:rows[selection].some(p=>p.i<3)?<>
             <h4>{tr('试制件切割顺序|Pilot cutting sequence')}</h4>
-            <div className="prChoices">{['侧板先切|Walls first','盖板先切|Covers first'].map((a,i)=><button key={a} disabled={locked(e)} aria-pressed={!!e.coversFirst===!!i} onClick={()=>change({coversFirst:!!i})}>{tr(a)}</button>)}</div>
+            <div className="prChoices">{['侧板先切|Walls first','盖板先切|Covers first'].map((a,i)=><button key={a} disabled={locked(e)} aria-pressed={!!e.coversFirst===!!i} onClick={()=>{if(!!e.coversFirst!==!!i)change({coversFirst:!!i})}}>{tr(a)}</button>)}</div>
           </>:<h4>{tr(hostCount?'先取圆坯，再切母件|Disc before host': '补库件按件号切割|Stock parts in serial order')}<span>{rows[selection].length} {tr('件|pcs')}</span></h4>}
           {shared&&<button className="mxProcessJump" onClick={()=>nc.select(shared.index)}>{tr('查看共边切割|Inspect shared cut')}　{kerfMm} mm <IconArrowRight/></button>}
           {disc&&<button className="mxProcessJump" onClick={()=>nc.seek((disc.cutEnd+disc.end)/2/program.seconds)}>{tr('查看孔内取件|Inspect disc pickup')}　{hostCount} {tr('件|pcs')} <IconArrowRight/></button>}
           {heightOf(rows[selection])*unit===1000&&<div className="mxMeasure">{tr('本张实测可用宽度需 ≥ |Verify usable width ≥ ')}{processSummary([rows[selection]],plan.width).required} mm</div>}
           {program?.tail&&<button className="mxProcessJump" onClick={()=>nc.select(program.blocks.at(-1).index)}>{tr('余料分离|Offcut')}　{program.tail.w} × {program.tail.h} mm <IconArrowRight/></button>}
-          <div className="ncCaption"><span>{tr(nc.item.model>=3?'备件库|Parts store':'履带梁组焊|Frame weld')}</span><code>{nc.item.label?tr(nc.item.label):nc.item.key}</code></div>
-          <Sheet sheet={sheets[selection]} width={plan.width} pose={cutterPose(program,nc.u)}/>
-          <div className="ncCaption"><span>{tr('当前工单|Active order')}</span><code>{nc.item.id}</code></div>
+          <div className="ncCaption"><span>{tr(offcut?'余料分离|Offcut':nc.item.model>=3?'备件库|Parts store':'履带梁组焊|Frame weld')}</span><code>{offcut?sheetId(selection):trialOrder?tr((trialOrder.parts??orderNames)[variant]):nc.item.label?tr(nc.item.label):nc.item.key}</code></div>
+          <Sheet label={trialOrder?.id} sheet={sheets[selection]} width={plan.width} pose={cutterPose(program,nc.u)}/>
+          <div className="ncCaption"><span>{tr(offcut?'待复测余料|Offcut for inspection':'当前工单|Active order')}</span><code>{offcut?program.tail.w+' × '+program.tail.h+' mm':nc.item.line.order}</code></div>
           <ProgramRows {...{nc,tr}}/>
           <p>{tr('模拟程序 · 仅用于核对轮廓与切割次序。|Simulated NC for contour and sequence review only.')}</p>
         </>}
-        {!candidate&&!nc&&<><h4>{tr('已选方案|Selected layout')}<span>{sheetId(selection)}</span></h4>
+        {!preparing&&!candidate&&!nc&&<><h4>{tr('已选方案|Selected layout')}<span>{sheetId(selection)}</span></h4>
           <div className="ncMetrics">{[[tr(solo?'分单|Separate':'联合|Mixed'),rows.length+tr(' 张| sheets')],[tr('利用率|Yield'),plan.rate(rows)+'%'],[tr('板件|Blanks'),partCount(plan.fill)]].map(([title,v])=><div key={title}><span>{title}</span><b>{v}</b></div>)}</div>
           <div className="pwCheckState">{ok&&<IconCheck/>}{tr(ok?'件号、专板、间距及板边检查通过|Serials, isolation and clearance pass':'请调整排样|Adjust layout')}</div></>}
       </div>
       <div className="pwApproval">
         {pendingStudy==='computing'?<button className="mxAnalysisLink" onClick={props.cancelStudy}>{tr('正在核算库存与工艺 · 取消|Comparing scenarios · Cancel')}</button>:
           pendingStudy==='failed'?<button className="mxAnalysisLink" onClick={analyse}>{tr('核算中断 · 重试|Retry comparison')}</button>:
-          !nc&&(!candidate||candidate.done)&&<button className="mxAnalysisLink" onClick={analyse}>{tr('利用率分析|Yield analysis')}<IconArrowRight/></button>}
+          !preparing&&!nc&&(!candidate||candidate.done)&&<button className="mxAnalysisLink" onClick={analyse}>{tr('利用率分析|Yield analysis')}<IconArrowRight/></button>}
         {candidate&&!candidate.done&&<small>{tr('查看对比将直接完成本轮计算。|Comparing completes the current search.')}</small>}
-        {!candidate&&comparing&&!blocked&&<small>{tr('当前为草案，提交后更新本批排样和程序。|Draft. Submit to replace the layout and simulated NC.')}</small>}
-        {blocked&&<small>{tr('当前可试排，工艺发布后可提交。|Trial only until routing release.')}</small>}
-        {nc?<button className="rdIssue" disabled={!done&&(!ok||locked(e)||blocked)} onClick={()=>done?workbench(null):advance()}>{tr(done?'已提交 · 返回部门|Submitted · Back':'提交排样与模拟程序|Submit layout & simulated NC')}</button>:
+        {!preparing&&!candidate&&!inProgress&&comparing&&!blocked&&<small>{tr('当前为草案，提交后更新本批排样和程序。|Draft. Submit to replace the layout and simulated NC.')}</small>}
+        {!trialOrder&&!inProgress&&blocked&&<small>{tr('当前可模拟排样，工艺发布后可提交。|Trial only until routing release.')}</small>}
+        {trialOrder||inProgress?<button className="rdIssue" onClick={()=>workbench('nest')}>{tr(trialOrder?'返回排样设置|Back to nesting setup':'返回本轮寻优|Back to search')}<IconArrowRight/></button>:
+          preparing?<button className="rdIssue" data-rd-nest="" onClick={()=>optimise()}>{tr('开始寻优|Start search')}<IconArrowRight/></button>:
+          nc?<button className="rdIssue" disabled={!done&&(!ok||locked(e)||blocked)} onClick={()=>done?workbench(null):advance()}>{tr(done?'已提交 · 返回部门|Submitted · Back':'提交排样与模拟程序|Submit layout & simulated NC')}</button>:
           candidate?<button className="rdIssue" disabled={props.finishing} onClick={compareLayouts}>{tr(props.finishing?'正在完成本轮计算|Finishing search':'查看方案对比|Compare layouts')}<IconArrowRight/></button>:
           <button className="rdIssue" onClick={()=>workbench('sim')}>{tr('检查切割程序与仿真|Check NC & simulation')}<IconArrowRight/></button>}
       </div>

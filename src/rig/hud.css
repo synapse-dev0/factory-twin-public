@@ -141,8 +141,18 @@
 .rigapp .moment svg{width:14px;height:14px}
 .rigapp .toggleRail{font-size:13px;color:#d7e8e6}
 .rigapp .toggleRail:hover{color:var(--mint)}
-.compactHud .stepRail,.compactHud footer,.compactHud .weldArea,.compactHud .autoAdvance{display:none}
-.compactHud .modelTools,.compactHud .resetView{bottom:73px}
+.compactHud .stepRail,.compactHud footer,.compactHud .campusStrip,.compactHud .weldArea,.compactHud .autoAdvance{display:none}
+.compactHud .playback{bottom:14px}
+.compactHud .modelTools,.compactHud .resetView{bottom:78px}
+.rigapp.closeup:has(.campusStrip) :is(.stepRail,.resetView){bottom:clamp(78px,2.4vh + 64px,92px)}
+.rigapp.closeup:has(.campusStrip) .stepRail{border:1px solid #c6e9e535;border-radius:1px;height:40px}
+.rigapp .stepRail .stepPlay{color:var(--mint);padding:0 12px;display:inline-flex;align-items:center;justify-content:center}
+.rigapp .stepRail .stepPlay:hover{background:linear-gradient(0deg,#76eec21c,transparent)}
+.rigapp .stepRail .stepPlay svg{width:14px;height:14px}
+@media(min-width:790px){
+  .rigapp.closeup:not(:has(.crumb)) .workOptions{top:clamp(98px,11.5vh,124px)}
+  .rigapp.closeup:not(:has(.crumb)) .popover{top:clamp(146px,17vh,178px)}
+}
 .rigapp.compactHud .productZone{bottom:15%}
 .compactHud .moment svg{transform:rotate(180deg)}
 .compactHud .playback>code{display:none}

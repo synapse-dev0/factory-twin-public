@@ -1,5 +1,6 @@
 // Design changes belong to the engineering record. Factory stock, issued
 // drawings and the production traveller keep their own checked-in dimensions.
+import {techText,technicalFields,relatedParts} from './designPolicy.js'
 import {assemblies} from './partBook.js'
 import {parts} from './simulation.js'
 import {assemblyOrder} from './rigSequence.js'
@@ -23,21 +24,28 @@ export function productBook(machine,params,engineering,draft){
     const saved=current===base?original:parameters(current).original
     const values=!active?saved:draft.values??original.map((v,i)=>i===2&&draft.reinforced?v+2:v)
     const error=active?validateSpec(base,fields,values):''
-    const changed=active&&!error&&saved.some((v,i)=>values[i]!==v)
-    const modified=saved.some((v,i)=>v!==original[i])
-    const proposed=changed&&stock?studyProject({...study.p,spec:values,reinforced:false},params):study
+    const options=technicalFields(base)
+    const savedTech=options.map((_,i)=>study?.p.tech?.[i]||0)
+    const tech=active?draft.tech||savedTech:savedTech
+    const changed=active&&!error&&(saved.some((v,i)=>values[i]!==v)||tech.some((v,i)=>v!==savedTech[i]))
+    const modified=saved.some((v,i)=>v!==original[i])||savedTech.some(Boolean)
+    const proposed=changed&&stock?studyProject({...study.p,spec:values,tech,reinforced:false},params):study
     const preview=changed?(stock?proposed.part:revisePart(base,values)):current
-    const shown=changed?values:saved
+    const shown=changed&&draft.view!=='before'?values:saved
     if(original.some((v,i)=>shown[i]!==v)){
       const key=id+':'+shown.join(',')
       keys.push(key)
       if(stock&&original.every((v,i)=>i===2||shown[i]===v))scales[id]=shown[2]/original[2]
-      else geometry.set(id,{key,row:preview})
+      else geometry.set(id,{key,row:active&&draft.view==='before'?current:preview})
     }
-    changes.set(id,{...info,base,study:linked,metrics:study,proposed,active,current,preview,saved,values,changed,modified,error})
+    changes.set(id,{...info,options,savedTech,tech,reason:active?draft.reason:undefined,issueId:active?draft.issueId:undefined,base,study:linked,metrics:study,proposed,active,current,preview,saved,values,changed,modified,error})
   }
   const modified=[...changes.values()].filter(c=>c.modified)
-  return {model,groups,studies,changes,modified,scales,geometry,byPart,scaleKey:keys.join(';'),
+  const active=changes.get(draft?.id)
+  const comparison=active?{id:draft.id,mode:draft.view||'after',before:active.current,changed:active.changed,
+    peers:relatedParts(active.base,groups[active.base.index]).map(r=>r.id)}:null
+  if(comparison)keys.push([comparison.id,comparison.mode,comparison.changed].join('/'))
+  return {model,groups,studies,changes,modified,comparison,scales,geometry,byPart,scaleKey:keys.join(';'),
     name:models[model],names:machine?.names||parts,order:machine?.order||assemblyOrder}
 }
 export function designSize(row,book,preview=false){
@@ -47,7 +55,7 @@ export function designSize(row,book,preview=false){
 }
 export function designSpec(row,book,tr){
   const change=book?.changes.get(row.id)
-  return change?change.fields.map(({name,unit},i)=>tr(name)+' '+change.saved[i]+(unit?' '+unit:'')).join(' / '):''
+  return change?change.fields.map(({name,unit},i)=>tr(name)+' '+change.saved[i]+(unit?' '+unit:'')).join(' / ')+' / '+techText(change.base,change.savedTech,tr):''
 }
 export function commitPart(e,model,change){
   if(!change?.active||!change.changed||change.error)return e

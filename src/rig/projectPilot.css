@@ -140,3 +140,44 @@
 .pmMass{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap;padding:.71em 0 0;color:#aac6d3;font-size:.93em}
 .pmMass strong{font-weight:500;color:var(--wa)}
 @media(max-width:720px){.pmDeps{display:none}}
+
+.pmStats{display:grid;grid-template-columns:repeat(4,1fr);padding:.8em 0;margin-bottom:.7em;border-bottom:1px solid var(--pm-line)}
+.pmStats span{color:var(--pm-d);font-size:.92em;text-align:center}
+.pmStats span+span{border-left:1px solid var(--pm-line)}
+.pmStats b{display:block;color:#eaf7ff;font-size:1.5em;font-weight:500;margin-top:.14em}
+.pmStats b[data-risk=true]{color:#ffc179}
+.pmArchive{border-top:1px solid var(--pm-line);margin-top:.86em}
+.pmArchive summary{padding:.8em 0 .3em;color:var(--pm-d);cursor:pointer}
+.pmArchive summary:hover,.pmHome .pmMatter svg{color:var(--pm-a)}
+.pmHome .pmCards button{padding:.68em .8em}
+.pmHome .pmCards small{font-variant-numeric:tabular-nums}
+.pmWindows .pmOptions,.pmTrace>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38em}
+.pmWindows .pmOptions button,.wa.pm .pmTrace button{display:flex;align-items:center;text-align:left;justify-content:flex-start;gap:.45em;background:#0718247a;border:1px solid #83acc338;color:#ccdae5;border-radius:5px;padding:.54em;font-size:.92em;cursor:pointer;line-height:1.35}
+.pmWindows .pmOptions button{display:block}
+.pmWindows .pmOptions button[aria-pressed=true],.wa.pm .pmTrace button:is(:hover,[aria-pressed=true]){color:#70e4ce;background:#19403f99;border-color:#65dfca88}
+.pmWindows small,.pmTrace small,.pmReadings small{display:block;color:#9ebacb;font-weight:400;font-size:.9em;overflow-wrap:anywhere}
+.pmTrace button[data-done=true]>span:first-child{color:var(--wa)}
+.pmTrace svg,.pmReadings b{margin-left:auto}
+.pmTrace svg{opacity:.55}
+.pmReadings p{display:flex;gap:.4em;align-items:center}
+.pmReadings b{font-variant-numeric:tabular-nums;font-weight:500}
+.pmBaseline{position:absolute;bottom:1px;height:2px;background:#bacfdd}
+.pm .pmFaults{margin-top:.4em}
+.pm .pmPin button small{white-space:normal;max-width:min(17em,21vw);overflow-wrap:anywhere}
+.wa.pm .pmPin button small{white-space:normal}
+.wa.pm .pmCurrent .waPlain,.wa.pm .waFoot .waPlain{color:var(--wa);width:100%}
+.wa.pm .pmEvidence span.flChecks{display:flex;flex-wrap:wrap;max-width:48%;gap:.25em}
+.pmHome .pmCards small,.wa.pm .pmCards small{white-space:normal}
+.wa.pm .pmChoice,.wa.pm .pmEvidence button{height:auto}
+.wa.pm .pmChoice span{flex-wrap:wrap}
+@media(max-width:1140px){.pmTrace>div{grid-template-columns:1fr}}
+/* The leader grows with the available canvas, keeping the bore and seams clear. */
+.wa.pm .waWorld{container-type:inline-size}
+@container (min-width:680px){
+  .wa.pm .pmPin[data-focus=yes]{--leader:min(16cqw,18em)}
+  .wa.pm .pmPin[data-focus=yes]:before{width:var(--leader)}
+  .wa.pm .pmPin[data-focus=yes] button{left:calc(var(--leader)*.81);bottom:calc(var(--leader)*.56)}
+  .wa.pm .pmPin[data-focus=yes][data-flip=yes] button{left:auto;right:calc(var(--leader)*.81)}
+  .wa.pm .pmPin[data-focus=yes][data-low=yes] button{top:calc(var(--leader)*.56);bottom:auto}
+}
+.pmWindows .pmPrimary:disabled{opacity:.55;cursor:default}

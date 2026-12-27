@@ -1,6 +1,6 @@
 import {ResourceControls} from './DecisionHud'
 import {LoadPanel} from './LoadPanel'
-import {paths,ops,assemblyStep} from './horizon'
+import {paths,ops,assemblyStep,dateOf,codeOf} from './horizon'
 import {HudTitle,AssemblyGroups} from './Hud'
 import React from 'react'
 import {IconArrowRight,IconCheck,IconDownload,IconRotateClockwise,IconChevronRight,IconChevronLeft,IconX,IconAlertTriangle} from '@tabler/icons-react'
@@ -66,10 +66,11 @@ function saveCSV(s,base,tr){
   const tag=document.createElement('a');tag.href=url;tag.download='Mast-Trial-'+s.revision+'.csv';tag.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 function Metric({title,value,unit,light}){return <div className={'metric '+(light||'')}><span>{title}</span><strong>{value}<small> {unit}</small></strong></div>}
-export function Desk({s,base,edit,set,tr,start,go,apply,restore,choose,trace,inspectPart,prepare}){
+export function Desk({s,base,backToDesk,edit,set,tr,start,go,apply,restore,choose,trace,inspectPart,prepare}){
   const {p,sim,selected,tab}=s,plan=sim.plan,design=s.page===1
   const ctx={p,edit,tr},actual=sim.at(s.hours*3600),old=base.at(s.hours*3600)
   const changed=s.changed,ref=base.plan
+  const focus=s.shiftFocus?s.week.days[s.day-1]:null
   const plateId=plan.parts[p.slot].id
   return <aside className="desk" hidden={!!s.fold}>
     <HudTitle s={s} set={set} tr={tr} title={design?tr('产品与工艺设计|Product design'):tr('计划与仿真|Simulation')}/>
@@ -116,15 +117,23 @@ export function Desk({s,base,edit,set,tr,start,go,apply,restore,choose,trace,ins
         <p className="footnote">{tr('相对已应用方案|vs. applied')}　{tr('余料|Offcut')} {plan.strip-ref.strip} mm　{tr('单件|Cycle')} {(plan.single-ref.single).toFixed(2)} s</p>
       </>}
       {(!design&&tab===1)&&<>
-        <div className="sub">{tr('日计划|Day plan')} <code>{tr('单班 8 小时|8 h shift')}</code></div>
+        {focus&&<>
+          <button className="coordLink" onClick={()=>backToDesk()}><IconChevronLeft/>{tr('返回现场调度|Back to dispatch')}<code>{codeOf(s.unit)}</code></button>
+          <div className="sub">{dateOf(s.day)} · {tr(stages[s.study])}<code>{tr(s.changed?'模拟|Trial':'正式排产|Active')}</code></div>
+          <div className="metrics"><Metric title={tr('当日工序负荷|Daily load')} value={focus.loadPct[s.study]} unit="%"/>
+            <Metric title={tr('当日预计完工|Forecast output')} value={focus.done} unit={tr('台|units')} light="accent"/></div>
+          <div className="lineText">{tr('当日切割 / 焊接 / 累计完工|Cut / welded / built to date')}<code>{focus.cutNow} / {focus.weldNow} / {focus.assembled}</code></div>
+          <p className="footnote">{tr('上方按选定日期核算。下方为标准班次产能模拟，调整资源将重算七日计划。|The date above uses the weekly plan. The reference shift below tests capacity and updates the forecast.')}</p>
+        </>}
+        <div className="sub">{tr(focus?'标准班次产能|Reference capacity':'日计划|Day plan')} <code>{tr('单班 8 小时|8 h shift')}</code></div>
         <Field {...ctx} field="target" caption={tr('当日目标|Daily target')} min={6} max={24} unit={tr('台|rigs')}/>
         <div className="pair"><Field {...ctx} field="fleet" caption="AGV" min={1} max={4} unit={tr('辆|units')}/><Field {...ctx} field="teams" caption={tr('焊接班组|Weld teams')} min={1} max={4}/></div>
-        <div className="metrics"><Metric title={tr('已应用方案|Applied output')} value={base.output} unit={tr('台|rigs')}/><Metric title={tr('当班预计完成|Trial output')} value={sim.output} unit={'/ '+p.target} light="accent"/></div>
+        <div className="metrics"><Metric title={tr('已应用方案|Applied output')} value={base.output} unit={tr('台|rigs')}/><Metric title={tr(focus?'单班模拟产出|Shift capacity':'当班预计完成|Trial output')} value={sim.output} unit={'/ '+p.target} light="accent"/></div>
         <div className="notice">{tr('理论瓶颈|Capacity limit')} · {tr(stages[sim.limit]||'物料转运|Delivery')}</div>
         <ResourceControls ctx={{s,tr,edit}}/>
         <LoadPanel ctx={{s,tr,edit,go,prepare}}/>
         <div className="sub">{tr('工序参数|Operation settings')}</div>
-        <select value={s.study} onChange={e=>set({study:+e.target.value})} aria-label={tr('试算工序|Study stage')}>{stages.map((name,i)=><option key={i} value={i}>{tr(name)}</option>)}</select>
+        <select value={s.study} onChange={e=>set({study:+e.target.value})} aria-label={tr('模拟工序|Study stage')}>{stages.map((name,i)=><option key={i} value={i}>{tr(name)}</option>)}</select>
         <Knob i={s.study} {...ctx}/>
         <div className="lineText">{tr('工序模拟工时|Modelled cycle')} <b>{clock(base.seconds[s.study])} → {clock(sim.seconds[s.study])}</b></div>
         <div className="sub">{tr('开工后|Elapsed')} <code>{clock(s.hours*3600)}</code></div>
@@ -137,12 +146,12 @@ export function Desk({s,base,edit,set,tr,start,go,apply,restore,choose,trace,ins
         <details><summary>{tr('逐台完工时间|Per-rig finish times')}</summary>
           {sim.jobs.map((j,i)=><div key={i} className="lineText"><code>RG-{String(i+1).padStart(2,'0')}</code><span>{clock(base.jobs[i]?.end)} → {clock(j.end)}</span></div>)}</details>
       </>}
-      {!design&&<button className="wide" onClick={()=>saveCSV(s,base,tr)}><IconDownload/>{tr('导出试算清单|Export trial CSV')}</button>}
+      {!design&&<button className="wide" onClick={()=>saveCSV(s,base,tr)}><IconDownload/>{tr('导出模拟清单|Export trial CSV')}</button>}
     </div>
     <div className="deskFoot">
       <div className="choices"><button disabled={!changed} onClick={restore}><IconRotateClockwise/>{tr('撤销试改|Revert')}</button>
       <button disabled={!changed||!(sim.work?.valid??plan.valid)} onClick={apply}>{changed?tr('应用到本次模拟|Apply locally'):tr('方案已应用|Applied')}<IconCheck/></button></div>
-      <button className="cta" onClick={()=>design?selected===4?go(2,0):trace(selected):tab?start(s.study):start(0,0,true,4)}>{design?tr(selected===4?'进入套料编程|Open nesting':selected===WHOLE?'查看整机齐套|Check rig kit':'查看部件全流程|Trace component'):tab?tr('演示所选工序|Preview operation'):tr('模拟下发切割|Simulate cut')}<IconArrowRight/></button>
+      <button className="cta" onClick={()=>design?selected===4?go(2,0):trace(selected):tab?start(s.study):start(0,0,true,4)}>{design?tr(selected===4?'进入套料编程|Open nesting':selected===WHOLE?'查看零件备齐|Check parts ready':'查看部件全流程|Trace component'):tab?tr('演示所选工序|Preview operation'):tr('模拟下发切割|Simulate cut')}<IconArrowRight/></button>
     </div>
   </aside>
 }

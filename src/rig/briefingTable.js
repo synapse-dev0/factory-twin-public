@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {group,mesh} from '../workshop'
-import {comparison,seriesLabels,issues,phases} from './coordination'
+import {comparison,seriesLabels,issues,phases,incidentOverview} from './coordination'
+import {program,ticket} from './weldStudy'
 import {dateOf} from './horizon'
 
 // Reuse the conference furniture as the base of the interactive display.
@@ -49,10 +50,78 @@ export function briefingTable(parent,frame){
   marker.castShadow=false;marker.scale.set(.42,.005,.018)
   const temp=new T.Matrix4(),tint=new T.Color()
   const heights=Array(14).fill(0),targets=heights.slice()
-  let lastKey=[],lastTime=null,active=false
+  let lastKey=[],lastTime=null,active=false,inMeeting=false
+  function paintStandby(s,tr){
+    const ov=incidentOverview(s)
+    const accent=ov.holds>0||ov.cases.some(c=>c.active)?amber:teal
+    const total=Math.max(1,s.week.total||60)
+    const {rect,type}=deck
+    rect(0,0,1260,396,'#0b212c')
+    ov.cases.forEach((c,i)=>{
+      const x=24+i*410,w=392,h=368,y=14
+      const cardAccent=c.active||c.builtLoss>0||c.receiptLoss>0?amber:teal
+      rect(x,y,w,h,i%2?'#102d3a':'#13323f')
+      rect(x,y,w,6,cardAccent)
+      type('0'+(i+1),x+20,y+52,32,cardAccent,'left')
+      type(tr(c.event.short),x+68,y+52,s.en?26:31,ink,'left')
+      const badge=c.active?tr('已发生|ACTIVE'):tr('预案|CASE')
+      rect(x+w-108,y+24,88,34,'#1b3c4b')
+      rect(x+w-108,y+24,4,34,cardAccent)
+      type(badge,x+w-62,y+48,18,cardAccent,'center')
+      type(tr(c.event.field)+' +'+c.value+' '+tr(c.event.unit),x+20,y+92,19,muted,'left')
+      rect(x+20,y+112,w-40,2,'#234857')
+      const cx1=x+104,cx2=x+w-104
+      rect(x+w/2-1,y+130,2,126,'#234857')
+      type(tr('完工影响|Built'),cx1,y+154,19,muted,'center')
+      type(c.builtLoss>0?'-'+c.builtLoss:'0',cx1,y+214,52,c.builtLoss>0?amber:teal,'center')
+      type(c.beforeOutput+' → '+c.afterOutput,cx1,y+246,19,ink,'center')
+      type(tr('签收影响|On time'),cx2,y+154,19,muted,'center')
+      type(c.receiptLoss>0?'-'+c.receiptLoss:'0',cx2,y+214,52,c.receiptLoss>0?amber:teal,'center')
+      type(c.beforeReceived+' → '+c.afterReceived,cx2,y+246,19,ink,'center')
+      const bx=x+22,bw=w-44,by=y+278,bh=18
+      const bW=Math.min(1,c.beforeOutput/total)*bw
+      const aW=Math.min(1,c.afterOutput/total)*bw
+      rect(bx,by,bw,bh,'#1a3947')
+      rect(bx,by,bW,bh,amber)
+      rect(bx,by,aW,bh,teal)
+      type(tr(c.event.team),x+20,y+338,19,blue,'left')
+      type(c.impactedCount>0?tr('新增逾期 '+c.impactedCount+' 台|+'+c.impactedCount+' late'):tr('无新增逾期|No added late'),x+w-20,y+338,19,c.impactedCount>0?amber:teal,'right')
+    })
+    targets.fill(0)
+    deck.map.needsUpdate=true
+    if(!active)return
+    const wc=ov.weldCase,p=wc?.packet&&program(wc.packet),normal=program().total
+    const cycle=wc?.report||p?.total||normal
+    const weldSub=ov.weldPending?(wc?.report?tr('试运行待采纳|Trial open'):p?tr('待试运行|Pending trial'):tr('待改善|Pending')):tr('已采纳|Applied')
+    hud.rect(0,0,1440,298,'#0b202b')
+    hud.rect(0,0,1440,6,accent)
+    hud.rect(0,291,1440,7,'#28515b')
+    hud.rect(35,97,1370,2,'#2a5264')
+    hud.type(tr('生产异常协调|Exception response'),40,67,42,ink)
+    hud.type(ov.holds>0?tr(ov.holds+' 单待处置|'+ov.holds+' holds open'):tr('待发起会商|Select an incident'),1400,65,36,accent,'right')
+    hud.type(tr('异常态势总览|Incident overview'),40,157,31,muted)
+    hud.rect(42,188,22,22,amber)
+    hud.type(tr('右侧选择异常议题|Pick a case on right'),78,209,28,ink)
+    hud.rect(42,238,22,22,teal)
+    hud.type(tr('桌面升起七日对比|Table shows 7-day diff'),78,259,28,teal)
+    const stats=[
+      [tr('现场拦截|Shop holds'),String(ov.holds),ov.holds>0?amber:ink,tr(`待处置 ${ov.blocked} · 复验 ${ov.recheck}|Held ${ov.blocked} · Retest ${ov.recheck}`)],
+      [tr('演练预案|Scenarios'),String(ov.cases.length),ink,tr('停机 · 缺料 · 返工|Outage · Delay · Rework')],
+      [tr('工程改善|Engineering'),ticket,ov.weldPending?amber:teal,cycle+' s · '+weldSub]
+    ]
+    stats.forEach(([title,val,col,sub],i)=>{
+      const cx=615+i*325
+      hud.rect(cx-155,123,2,145,'#284955')
+      hud.type(title,cx,157,31,muted,'center')
+      hud.type(val,cx,226,i===2?52:60,col,'center')
+      hud.type(sub,cx,265,21,i===2&&ov.weldPending?amber:muted,'center')
+    })
+    hud.map.needsUpdate=true
+  }
   function paint(s){
-    const [a,b]=comparison(s),[left,right]=seriesLabels(s),m=s.meeting
     const tr=label=>label.split('|')[s.en?1:0]
+    if(!s.meeting){paintStandby(s,tr);return}
+    const [a,b]=comparison(s),[left,right]=seriesLabels(s),m=s.meeting
     const peak=Math.max(1,...[a,b].flatMap(w=>w.days.map(day=>day.done)))
     const accent=m?.phase===0||m?.phase===3&&(!m.passed||!m.resolved)?amber:teal
     const {rect,type}=deck
@@ -102,17 +171,23 @@ export function briefingTable(parent,frame){
   return (s,t,d)=>{
     if(!s.week)return
     active=s.office&&s.officeDesk===3
-    const key=[s.week,s.appliedWeek,s.meeting,s.en,!!active]
+    const prevMeeting=inMeeting
+    inMeeting=!!s.meeting
+    const key=[s.week,s.appliedWeek,s.meeting,s.floorOrders,s.engineering?.weldCase,s.engineering?.factory?.weld,s.en,!!active]
     const changed=key.some((v,i)=>v!==lastKey[i])
     hud.surface.visible=!!active
-    if(changed){paint(s);lastKey=key}
+    if(changed){
+      if(inMeeting!==prevMeeting)heights.fill(0)
+      paint(s);lastKey=key
+    }
     const moving=s.autoMotion!==false&&!s.reducedMotion&&s.office&&!s.region
     const dt=lastTime===null?0:Math.min(.1,Math.max(0,t-lastTime))
     const factor=!moving||lastTime===null||changed&&dt===0?1:1-Math.exp(-9*dt)
     lastTime=t
     marker.visible=!!active
     if(active)marker.position.x=((moving?Math.sin(t*.83):0)*1.68)
-    bars.visible=caps.visible=d<85
+    bars.visible=caps.visible=inMeeting&&d<85
+    if(!inMeeting)return
     for(let i=0;i<14;i++){
       if(!changed&&heights[i]===targets[i])continue
       const gap=targets[i]-heights[i]

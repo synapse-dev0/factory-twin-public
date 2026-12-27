@@ -30,6 +30,9 @@ test('Loading effects respect reduced motion and stay inside the overlay',()=>{
   const rule=/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]|\{[^{}]*\})*\}/g
   const effects=(css.match(rule)??[]).join('\n').split('\n').filter(line=>/animation:\s*twin/.test(line))
   assert.equal(effects.length,5)
-  for(const line of effects)assert.match(line,/^\s*\.rigapp \.loading \.twinMark\[data-anim\]/)
+  for(const line of effects){
+    assert.match(line,/^\s*\.rigapp \.loading \.twinMark\[data-anim\]/)
+    assert.match(line,/\.95s\s/)
+  }
   assert.doesNotMatch(css.replace(rule,''),/animation:\s*twin/)
 })

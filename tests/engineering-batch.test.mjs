@@ -186,7 +186,7 @@ test('Engineering scenes, handoff and plant queue render in both languages',asyn
           assert.doesNotMatch(home,/rdRoute|Mixed-order case|混单套料案例|展开管控/)
           assert.doesNotMatch(home,/dpExpand|还原面板|放大面板|Enlarge panel|Restore panel/)
           if(section===2){
-            assert.ok(home.includes(tr('单图试排|Single drawing trial')))
+            assert.ok(home.includes(tr('单图排样|Single drawing trial')))
             assert.ok(home.includes(tr('示例图纸|Sample drawings')))
             assert.match(home,/class="niSources".*aria-pressed="true".*class="rdTaskList niTrials"/)
             assert.doesNotMatch(home,/rdRole|预计用板|待本部门处理|Ready for this team/)
@@ -194,7 +194,7 @@ test('Engineering scenes, handoff and plant queue render in both languages',asyn
           }
           assert.match(home,/class="rdPickTask" aria-expanded="true"/)
           assert.doesNotMatch(home,/跨部门示例|Cross-team example/)
-          assert.ok(home.includes(section===0?tr('演示任务|Sample tasks'):tr('待本部门处理|Ready for this team')))
+          assert.ok(home.includes(section===0?tr('滑轮架结构加强|Reinforce sheave frame'):tr('待本部门处理|Ready for this team')))
           assert.ok(home.includes('rdRole'))
           assert.doesNotMatch(home,/prStats|taskStatus|RD-1|核对板厚|Check thickness/)
           assert.ok(home.includes(section<=3?tr('工程任务|Engineering tasks'):tr('部门任务|Department tasks')))

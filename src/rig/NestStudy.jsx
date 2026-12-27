@@ -35,23 +35,20 @@ export function PolicyControls(props){
   const flags=e.rules||0,stats=summary(props)
   const noDiscs=!(plan.fill&toolOrder)
   const focus=kind=>setDetail(detail?.kind===kind?null:{kind})
-  const update=bit=>{
-    const on=!(flags&bit)
-    change({rules:flags^bit},on||detail?.kind===bit?{kind:bit}:null)
-  }
+  const update=bit=>change({rules:flags^bit})
   return <>
     <h4>{tr('领料库存|Available stock')}<span>Q355B · 16 mm</span></h4>
     <div className="prChoices">{[600,560].map(w=><button key={w} disabled={locked(e)} aria-pressed={plan.width===w}
-      onClick={()=>w===plan.width?setDetail({kind:multiStock}):change({width:w},{kind:multiStock})}>{w*unit} × 1080</button>)}</div>
+      onClick={()=>{if(w!==plan.width)change({width:w})}}>{w*unit} × 1080</button>)}</div>
     <div className="mxPolicies mxSwitches">
       {[[multiStock,'扩展库存|Additional stock','三维库存|Stock view'],
         [commonEdge,'盖板共边|Common edges','共边特写|Shared cut'],
         [inHole,'孔内套料|Part in hole','孔内特写|Bore detail']].map(([bit,label,action])=>{
           const checked=!!(flags&bit),missing=bit===inHole&&noDiscs
           const usage=bit===multiStock?tr('窄板 |Narrow ')+stats.narrow+tr(' 张| sheets'):bit===commonEdge?stats.pairs+tr(' 条共用切缝| shared cuts'):stats.inside+tr(' 件入孔| in bores')
-          const text=missing?tr('需 G 单圆坯|Needs G blanks'):checked?usage:tr(bit===multiStock?'1000 mm 窄板及余板|1000 mm + remnants':bit===commonEdge?'等长直边盖板|Matching covers':'圆坯先切取|Disc first')
+          const text=missing?tr('需 G 单圆坯|Needs G blanks'):checked&&!props.preparing?usage:tr(bit===multiStock?'1000 mm 窄板及余板|1000 mm + remnants':bit===commonEdge?'等长直边盖板|Matching covers':'圆坯先切取|Disc first')
           return <React.Fragment key={bit}>
-            {bit===commonEdge&&<h4>{tr('生产工艺|Cutting process')}<span>{tr(candidate&&!candidate.done?'本轮最佳用量|Best so far':'实际采用|Actual use')}</span></h4>}
+            {bit===commonEdge&&<h4>{tr('生产工艺|Cutting process')}<span>{tr(props.preparing?'待寻优|Pending':candidate&&!candidate.done?'本轮最佳用量|Best so far':'实际采用|Actual use')}</span></h4>}
             <div className="mxSwitch"><label>
               <input type="checkbox" aria-label={tr(label)} disabled={locked(e)||missing} checked={checked} onChange={()=>update(bit)}/>
               <span>{tr(label)}<small>{text}</small></span></label>
@@ -82,7 +79,7 @@ function StockView(props){
   const bank=stock.filter(s=>selected===0?s.id==='M':selected===1?s.id==='S':selected===2?!s.extra&&s.id!=='M':s.extra&&s.id!=='S')
   const use=on=>{
     if(locked(e)||on===expanded)return
-    change({rules:flags^multiStock},{kind:multiStock,bank:on?1:0})
+    change({rules:flags^multiStock},null,true)
   }
   const config={mode:'stock',stock,expanded,key:['stock',expanded,plan.width,stock.map(s=>s.id+'-'+s.used),detail.reset].join('/'),
     select:id=>setDetail({...detail,bank:id})}
@@ -90,7 +87,7 @@ function StockView(props){
   return <div className="mixDrawing kitSearch mxReview mxLab">
     <div className="mxRunStats">
       <div><span>{tr('模拟板材库|Stockroom')}</span><strong>{tr(expanded?'原库存＋扩展库存|Original + extra':'原库存|Original stock')}</strong></div>
-      <div><span>{tr(candidate&&!candidate.done?'最佳方案领料|Best so far':'方案领料|Issued area')}</span><b>{areaM2(rows,plan.width).toFixed(3)}</b><small>m²</small></div>
+      <div><span>{tr(props.preparing?'待寻优|Pending':candidate&&!candidate.done?'最佳方案领料|Best so far':'方案领料|Issued area')}</span><b>{props.preparing?'—':areaM2(rows,plan.width).toFixed(3)}</b><small>m²</small></div>
       <div className="mxRecord"><span>{tr('扩展板材领用|Extra sheets used')}</span><b>{used}</b><small>/ 6</small></div>
       <button onClick={()=>setDetail(null)}>{tr('返回排样|Back to layouts')}</button>
     </div>
@@ -112,7 +109,7 @@ function ProcessView(props){
   const {ctx,tr,plan,e,detail,setDetail,inspectCut,change,candidate}=props
   const rows=finalRows(props),flags=e.rules||0,bit=detail.kind,edge=bit===commonEdge,on=!!(flags&bit)
   const examples=processExamples(rows,bit)
-  const sample=examples[detail.index||0]||examples[0]||fitCheck(rows,bit)
+  const sample=examples[detail.index||0]||examples[0]||fitCheck(props.parts??rows,bit)
   const missing=!edge&&!(plan.fill&toolOrder)
   const enabled=on&&!!sample?.part
   const metric=summary(props),live=candidate&&!candidate.done
@@ -142,7 +139,7 @@ function ProcessView(props){
       {examples.length>0&&<div className="mxStockTags">{examples.map(({part},i)=><button key={partKey(part)} aria-pressed={sample===examples[i]} onClick={()=>setDetail({kind:bit,index:i})}>{partKey(part)}</button>)}</div>}
       <div className="mxRunState"><span>{note}</span>
         {sample?.actual&&!live?<button onClick={()=>inspectCut(sample)}>{tr('定位切割仿真|Inspect NC')}<IconArrowRight/></button>:
-          (!on||missing)&&<button disabled={locked(e)||!sample} onClick={()=>change(patch,{kind:bit})}>{tr(missing?'加入 G 单并试排|Add order G':edge?'启用共边并寻优|Enable sharing':'启用孔内套料|Enable bore nesting')}<IconArrowRight/></button>}
+          (!on||missing)&&<button disabled={locked(e)||!sample} onClick={()=>change(patch,null,true)}>{tr(missing?'加入 G 单并排样|Add order G':edge?'启用共边并寻优|Enable sharing':'启用孔内套料并寻优|Enable bore nesting and search')}<IconArrowRight/></button>}
       </div>
     </div>
   </div>
@@ -168,6 +165,7 @@ export function YieldPreview({analysis,setYield,plan,tr,highlight,ctx}){
       <div><span>{tr('对照条件|Scenario')}</span><strong>{tr(scenarioName(sample))}</strong></div>
       <div><span>{tr('领料面积|Issued area')}</span><b>{sample.area.toFixed(3)}</b><small>m²</small></div>
       <div className="mxRecord"><span>{tr('材料利用率|Yield')}</span><b>{sample.rate.toFixed(1)}%</b><small>{rows.length} {tr('张|sheets')}</small></div>
+      <button onClick={()=>setYield(null)}>{tr('返回排样|Back to layouts')}</button>
     </div>
     <Stage {...{ctx,tr,config,reset}}>
       <strong>{tr(sheet==null?'点击钢板放大查看|Select a sheet': '点击钢板返回整批|Select again to return')}</strong>
@@ -181,7 +179,7 @@ export function YieldPreview({analysis,setYield,plan,tr,highlight,ctx}){
       <code>{tr(difference>0?'还需减少|Reduce by':'低于上限|Below limit')}　{Math.abs(difference).toFixed(3)} m²</code></div>
   </div>
 }
-export function YieldInspector({analysis,setYield,change,tr,e,plan,applySample}){
+export function YieldInspector({analysis,setYield,change,tr,e,plan,applySample,tabs}){
   const {groups,group,index,sheet}=analysis
   const data=groups[group],sample=data.items[index]
   const find=r=>data.items.find(s=>mixedOnly(s)&&s.rules===r)
@@ -194,8 +192,9 @@ export function YieldInspector({analysis,setYield,change,tr,e,plan,applySample})
   const paired=([1,2].every(bit=>Math.abs(find(mask|bit).area-find(mask).area)<1e-7)&&find(mask|3).area<find(mask).area)
   const jump=sheet??sample.rows.findIndex(r=>r.some(p=>mask?p.host!=null:p.share!=null))
   return <aside className="desk pieceDesk designInspector pwRight kitInspector mxInsights" aria-label={tr('利用率分析|Yield analysis')}>
-    <div className="pwModes"><button onClick={()=>setYield(null)}>{tr('返回排样|Back to layouts')}</button><strong>{tr('利用率分析|Yield analysis')}</strong></div>
+    {tabs}
     <div className="scroll pwParams">
+      <p>{tr('上方仿真使用当前排样。下方选择仅供对照，采用后才会切换方案。|The tab uses the current layout. Comparisons only take effect when applied.')}</p>
       <h4>{tr('对照工单|Order set')}<span>{tr('零件净面积|Net area')} {data.net.toFixed(3)} m²</span></h4>
       {groups.length>1?<div className="prChoices">{groups.map((s,i)=>
         <button key={s.fill} aria-pressed={i===group} onClick={()=>{
@@ -235,8 +234,8 @@ export function YieldInspector({analysis,setYield,change,tr,e,plan,applySample})
         <span>{tr(winner===sample?'已选推荐方案|Recommended':'查看推荐方案|View recommendation')}　<b>{winner.rate.toFixed(1)}%</b></span>
         <small>{tr(scenarioName(winner))}{win>1e-7?' · '+tr('较原库存混排少领 |Save vs original ')+win.toFixed(3)+' m²':''}</small>
       </button>
-      {locked(e)||!mixedOnly(sample)?<button className="rdIssue" onClick={()=>setYield(null)}>{tr('返回当前方案|Return to layout')}</button>:<>
-        <button className="mxAnalysisLink" onClick={()=>change({rules:sample.rules,fill:data.fill})}>{tr('按此条件重新寻优|Search with these settings')}</button>
+      {locked(e)||!mixedOnly(sample)?<small>{tr(locked(e)?'已锁定，当前方案仅可查看。|Locked. View only.':'基准方案仅供对照，请选混排方案进行仿真。|Reference only. Select an optimized mix for simulation.')}</small>:<>
+        <button className="mxAnalysisLink" onClick={()=>change({rules:sample.rules,fill:data.fill},null,true)}>{tr('按此条件重新寻优|Search with these settings')}</button>
         <button className="rdIssue" onClick={()=>applySample(sample,data,Math.max(0,jump))}>{tr('采用所选方案并仿真|Use selected layout in NC')}<IconArrowRight/></button>
       </>}
     </div>

@@ -10,7 +10,7 @@ export function LineHud({ctx}){
   const {routing:k,branch=0,operationNo=0}=s
   const {spec,sections,capacity,limit,minutes}=s.work?.timeline||lineSchedule(k,s.p,s.option.order)
   const live=s.parallel?parallelAt(s.work.timeline,s.routeU):null
-  const states={offline:'停机|Down',blocked:'待齐套|Blocked',waiting:'待合流|Waiting',done:'已完成|Done'}
+  const states={offline:'停机|Down',blocked:'缺件等待|Blocked',waiting:'待合流|Waiting',done:'已完成|Done'}
   const lane=sections[branch],op=lane.operations[operationNo]
   const compare=lineSchedule(k,s.applied)
   const seek=(i,j)=>set({parallel:false,branch:i,operationNo:j,routePlay:s.autoMotion,routeU:0})
@@ -25,7 +25,7 @@ export function LineHud({ctx}){
       <button onClick={()=>go(2,3)}>{tr('七日预测|Forecast')}<IconChevronRight/></button>
     </div>
     {sections.length>=3&&<button className="multiStart" aria-pressed={s.parallel} onClick={()=>set({parallel:!s.parallel,routePlay:s.autoMotion,routeU:0,routeChain:false})}>
-      {tr(s.parallel?'返回单工位|Single station':'多支线同屏演示|Play branches together')} <IconPlayerPlayFilled/></button>}
+      {tr(s.parallel?'返回单工位|Single station':'多线同屏演示|Play lines together')} <IconPlayerPlayFilled/></button>}
     <div className="branchPlayer">
       <div className="lineText"><b>{live?Math.floor(s.routeU*minutes)+" / "+minutes+" min":tr(op.label)}</b><code>{Math.round(100*(s.routeU||0))}%</code></div>
       <input type="range" aria-label={tr('工步进度|Station progress')} min="0" max="1" step=".002" value={s.routeU||0} onChange={e=>set({routePlay:false,routeU:+e.target.value})}/>
@@ -52,14 +52,14 @@ export function LineHud({ctx}){
     <div className="lineLegend">{tr('蓝灰 · 人形机器人或设备　薄荷绿 · 机械臂　斜线 · 等待|Grey · humanoid / machine　Mint · arm　Hatch · wait')}</div>
     {!live&&<div className="traceHero">
       <div><b>{tr(op.label)}</b><code>{op.start}–{op.end} min</code></div>
-      <p>{op.id} · {tr(op.owner)} · {tr(op.automated?'报工 + 程序号|Report + program':'工位报工|Station report')}</p>
+      <p>{op.id} · {tr(op.owner)} · {tr(op.automated?'进度登记 + 程序号|Report + program':'工位登记|Station report')}</p>
       <div><span>{tr(lane.name)}</span><code>{lane.capacity} {tr('套/班|sets/shift')}</code></div>
     </div>}
     {isFrame&&<>
       <Field field="frameStop" caption={tr('底座支线每班停机|Base downtime per shift')} p={s.p} min={0} max={450} step={30} edit={edit} unit="min"/>
-      <div className="choices"><button onClick={()=>edit({frameStop:300})}>{tr('试算停机 5 小时|5 h outage')}</button><button onClick={()=>edit({frameStop:0})}>{tr('恢复生产|Resume')}</button></div>
-      <div className="lineText">{tr('日上限 · 已应用 → 试算|Daily cap · applied → trial')}<code>{compare.capacity} → {capacity}</code></div>
-      <div className="lineText">{tr('七日滑轮架最多齐套|7-day frame ceiling')}<code className={short?'caution':''}>{ready} / {s.option.order}</code></div>
+      <div className="choices"><button onClick={()=>edit({frameStop:300})}>{tr('模拟停机 5 小时|5 h outage')}</button><button onClick={()=>edit({frameStop:0})}>{tr('恢复生产|Resume')}</button></div>
+      <div className="lineText">{tr('日上限 · 当前 → 模拟|Daily cap · applied → trial')}<code>{compare.capacity} → {capacity}</code></div>
+      <div className="lineText">{tr('七日滑轮架最多备齐|7-day frame ceiling')}<code className={short?'caution':''}>{ready} / {s.option.order}</code></div>
     </>}
     {!demo&&<div className="lineText">{tr('七日整机预计完工|Rig forecast')}<code>{s.appliedWeek.output} → {s.week.output}</code></div>}
     {!live&&<><div className="sub">{tr('支线工位|Branch stations')}<code>{branch+1} / {sections.length}</code></div>

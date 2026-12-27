@@ -1,10 +1,15 @@
+import {stations} from './automationFlow'
+import {travellerStock} from './supplyLedger'
+import {OrderTrace} from './ProductionTrace'
 import React,{useEffect,useState,useRef,useMemo,useLayoutEffect} from 'react'
 import {IconArrowRight,IconRoute,IconChevronLeft,IconCheck,IconPlayerPlayFilled,IconPlayerPauseFilled,IconSparkles,IconArrowUpRight,IconAlertTriangle,IconRotateClockwise} from '@tabler/icons-react'
 import {TwinMark} from '../TwinMark'
+import {projectOf,studyProject,jobList} from './engineeringProjects'
+import {revisionTag,techText} from './designPolicy'
 import {models} from './engineeringBatch'
 import {programInfo,programs,departmentsPM,recordOf,schedule} from './projectPlan'
 import {canCheck} from './projectBridge'
-import {currentStep,complete,activeOrders} from './factoryOrders'
+import {currentStep,complete,activeOrders,canReviewProcess} from './factoryOrders'
 import {scheduleLoad,strategyLabels,lanes,attachLoad} from './sharedLoad'
 import {evaluateWeek} from './horizon'
 import {program as weldProgram} from './weldStudy'
@@ -12,6 +17,8 @@ import {stages} from './simulation'
 import './factoryLink.css'
 
 const reasons={
+  FIRST:'首件检验不通过|First article failed',IPQC:'中间尺寸超差|Intermediate size out of tolerance',
+  ROUGH:'毛坯余量不足|Insufficient stock',SEMI:'半精加工偏差|Semi-finishing deviation',OUT:'外协精加工不合格|Subcontract finish failed',
   CUT:'切入位置或余量需复核|Review lead-in and allowance',
   PREP:'坡口与工艺卡不符|Incorrect bevel',
   WELD:'焊枪与压块干涉|Torch interferes with clamp',
@@ -22,7 +29,9 @@ const reasons={
   QC:'尺寸检验未通过|Inspection failed'
 }
 const remedy={
-  CUT:'复核刀路并补切|Recheck program and recut',PREP:'复核坡口并返修|Verify and rework bevel',
+  FIRST:'复核首件与工艺要求|Review first article',IPQC:'复核中间尺寸与公差|Check intermediate dimensions',
+  ROUGH:'复核毛坯余量|Check stock',SEMI:'复核半精余量|Check semi-finish stock',OUT:'确认外协返修|Review subcontract rework',
+  CUT:'复核刀路后原位复验|Verify path and recheck',PREP:'复核坡口并返修|Verify and rework bevel',
   WELD:'采用抬升避让并复验|Recheck with torch lift',MILL:'复核加工基准与补偿|Verify datum and compensation',
   PAINT:'重新处理表面并补涂|Treat surface and recoat',FIT:'复核基准与配合尺寸|Check mating datums',
   GATE:'退换并核对供货规格|Replace and recheck supply',QC:'核对公差并返修|Check tolerance and rework'
@@ -35,17 +44,23 @@ export function FlowEntry({ctx,mode='route',station=null}){
   const orders=activeOrders(e).filter(o=>!complete(o)&&(station==null||currentStep(o)?.stage===station))
   if(station!=null)return orders.length?<button className="glass" onClick={()=>followOrder(orders[0].id,'route',true)}><IconRoute/>{tr('关联工单|Work orders')} · {orders.length}</button>:null
   return <button className="coordEntry flowEntry" onClick={()=>followOrder(null,mode)}>
-    <IconRoute/><span><b>{tr('混线排产与工单追踪|Mixed scheduling & orders')}</b>
+    <IconRoute/><span><b>{tr('多订单合并排产与追踪|Mixed orders & tracking')}</b>
     <small>{orders.length?orders.length+tr(' 张待办 · 异常 | open · Held ')+orders.filter(o=>o.hold||o.recheck).length:tr('三款整机 · 共享工位与交期比选|Three models · Shared capacity')}</small></span><IconArrowRight/></button>
 }
 export function ExceptionTasks({ctx,k}){
   const {tr,engineering:e,orderAct,followOrder}=ctx
-  return activeOrders(e).filter(o=>o.hold?.owner===k&&!(o.origin==='pilot'&&recordOf(e,o.i).phase==='failed')).map(o=>
+  return activeOrders(e).filter(o=>!o.hold?.recut&&o.hold?.owner===k&&!(o.origin==='pilot'&&recordOf(e,o.i).phase==='failed')).map(o=>
     <div className="pmTask" key={o.id}><b>{tr('工厂反馈|Shop issue')} · {o.doc}</b>
-      <small>{o.id}　{tr(reasons[o.hold.code]||'配送或齐套异常|Kit or transport issue')}</small>
+      <small>{o.id}　{tr(o.hold.equipment?stations[o.hold.code][3]:reasons[o.hold.code]||'配送或齐套异常|Kit or transport issue')}</small>
       <small>{tr(models[o.i])} · {tr(currentStep(o).label)}　R{o.version}</small>
       <small>{tr('模拟整改后回原工位复验|Simulate correction and recheck at the original station')}</small>
-      <button onClick={()=>{orderAct(o.id,'resolve',{owner:k});followOrder(o.id,'route',true)}}>{tr(remedy[o.hold.code]||'补齐后复验|Recheck kit')}<IconArrowRight/></button>
+      {k===0&&o.file?.job!=null&&o.origin!=='pilot'&&o.part&&jobList(o.i,e)[o.file.job]&&<button onClick={()=>{
+        const task=studyProject(projectOf(e,o.i,o.file.job),ctx.s.p)
+        ctx.openProduct(o.i,false,task,o.id)
+      }}>{tr('定位零件并评估改版|Inspect part for revision')}<IconArrowRight/></button>}
+      {k===1&&activeOrders(e).some(a=>a.file?.holdRef===o.id)?
+        <button onClick={()=>followOrder(activeOrders(e).find(a=>a.file?.holdRef===o.id).id)}>{tr('转至新版工单办理隔离|Isolate prior work on successor')}</button>:
+      <button onClick={()=>{orderAct(o.id,'resolve',{owner:k});followOrder(o.id,'route',true)}}>{tr(o.hold.process?'按原工艺复核并回厂复验|Review current process and recheck':remedy[o.hold.code]||'补齐后复验|Recheck kit')}<IconArrowRight/></button>}
     </div>)
 }
 export function ProjectFollow({ctx}){
@@ -115,6 +130,10 @@ function Detail({ctx,o,step,idx,change}){
   const result=s.joint?.results[o.id],task=result?.tasks.find(v=>v.code===step.code)
   const advance=(action,piece)=>{orderAct(o.id,action,{cursor:o.cursor,piece});change({index:null,stage:null})}
   const goNow=()=>change({index:null,stage:null,cell:true})
+  const prior=e.factory?.orders?.[o.file?.holdRef||o.file?.issueId]
+  const stock=o.dispatched?null:travellerStock(e,o)
+  const pending=(prior?.hold?.owner===0||prior?.hold?.owner===1)&&!prior.cancelled&&o.origin==='release'&&!o.dispatched
+  const reserved=e.cutting?.layout&&!e.cutting.started&&e.cutting.request.lines.some(l=>l.releaseId===o.id&&!l.repair)
   const weld=e.factory?.weld
   const report=o.layout||o.file.ncReport,done=o.pieces.filter(a=>a.cursor>idx).length
   const action=(title,fn,quiet=false,disabled=false)=><button className={'flAction'+(quiet?' quiet':'')} disabled={disabled} onClick={fn}>{tr(title)}<IconArrowRight/></button>
@@ -122,35 +141,58 @@ function Detail({ctx,o,step,idx,change}){
     <h3>{tr(models[o.i])} · {tr(label(o,tr))}</h3>
     <div className="flDoc">{tr(o.name||o.doc)} <em>R{o.version}</em></div>
     <p>{o.doc}　{o.material} {o.thick>0?o.thick+' mm':''}　× {o.qty}</p>
-    {o.origin==='sheet'&&<p>{o.packet}　{tr('套料批次|Sheet batch')}</p>}
+    <OrderTrace ctx={ctx} o={o} stock={stock}/>
+    {o.card&&<p>{tr('工艺卡|Process card')} R{o.version} · {o.card.seconds} s/{tr('件|piece')} · {o.card.minutes} min/{tr('批|batch')}</p>}
+    {o.file?.tech&&o.part&&<p>{revisionTag(o.file)} · {techText(o.part,o.file.tech,tr)}</p>}
+    {pending&&<div className="flBox">
+      <p className="warn">{prior.id} · {tr('旧版在制品暂停，派工前需先隔离。|Held work must be isolated before dispatch.')}</p>
+      {action('隔离旧件，保留新版工单|Isolate old WIP and retain successor',()=>orderAct(prior.id,'isolate',{replacement:o.id}))}
+    </div>}
+    {o.priorOrder&&<p>{tr('已隔离旧件，指定工位须复验|Old parts isolated · Reinspection required')} · {o.priorOrder}</p>}
+    {o.origin==='sheet'&&<p>{o.packet}　{tr('套料批次|Sheet batch')} · {o.order} · {o.layout.stock.id}</p>}
     {o.project&&<p>{o.project}　/　{o.id}</p>}
     <div className="flBox">
       <b>{tr(step.label)}　{done}/{o.qty}</b>
-      {o.recheck&&<p className="warn">{tr('整改已反馈 · 请在原工位复验|Correction received · Recheck here')}</p>}
-      <p>{tr('异常复核 |Review by ')}{tr(departmentsPM[step.owner])}</p>
+      {step.instruction&&<p>{step.operation?'OP '+step.operation+' · ':''}{tr(step.instruction)}</p>}
+      {step.resource&&<p>{tr(step.resource)}</p>}
+      {step.offsets&&<p>{tr('压块偏移|Pad offsets')} · {step.offsets.join(' / ')} mm</p>}
+      {step.control&&<p className="warn">{tr('停检点 · 检验确认前不得转序|Hold point · Inspect before transfer')}</p>}
+      {actual&&o.recheck&&<p className="warn">{tr('整改已反馈 · 请在原工位复验|Correction received · Recheck here')}</p>}
+      {actual&&o.hold&&<p>{tr('异常复核 |Review by ')}{tr(departmentsPM[o.hold.owner])}</p>}
+      {actual&&o.recheck&&<p>{tr('整改部门 |Corrected by ')}{tr(departmentsPM[o.corrections?.at(-1)?.owner??o.verifyOwner??step.owner])}</p>}
       {task&&<p>D{task.day} · {task.minutes} min　{tr('等待 |Wait ')}{task.delay} min</p>}
       {step.code==='CUT'&&report&&<p>{o.packet||'NC'} · {Math.ceil(report.seconds)} s　{Number(report.yield).toFixed(1)}%</p>}
-      {step.code==='WELD'&&<p>{tr('焊接节拍 |Cycle ')}{o.doc==='SF-SG'&&weld?weld.seconds:o.cell||Math.round(step.minutes*60/o.qty)} s</p>}
+      {step.code==='WELD'&&<p>{tr('焊接耗时 |Cycle ')}{o.robotReports?.filter(a=>a.code==='WELD').at(-1)?.seconds??(o.doc==='SF-SG'&&weld&&!o.card?weld.seconds:step.seconds||o.cell||Math.round(step.minutes*60/o.qty))} s</p>}
       {result&&!result.paused&&<p className={result.late?'warn':''}>{tr('交期|Due')} D{o.due}　{tr('预计装机|Finish')} D{result.finish}</p>}
     </div>
-    {o.hold?<><p className="warn">{tr(reasons[o.hold.code]||'配送或齐套异常|Kit or transport issue')}</p>
+    {o.quarantine?null:o.hold?.recut?<><p className="warn">{tr('有报废件，补切完成前暂停齐套。|Rejected blank. Kit held until replacement.')}</p>
+      {action('前往制造办公室处理补切|Re-cut at plant office',()=>ctx.visitCut(false))}</>:reserved?
+      action('已纳入套料任务包 · 前往制造办公室|Reserved for cutting · Plant office',()=>ctx.visitCut(false)):
+      o.hold?<><p className="warn">{tr(o.hold.equipment?stations[o.hold.code][3]:reasons[o.hold.code]||'配送或齐套异常|Kit or transport issue')}</p>
       {pilot&&recordOf(e,o.i).phase==='failed'?action('返回项目整改|Return to project',()=>ctx.toPM(o.i,true)):action('前往责任部门处理|Resolve at owner',()=>visitIssue(o))}
     </>:complete(o)?<div className="flBox"><IconCheck/>{tr('全部装机 · 已回传|Installed · Reported')}</div>:!o.dispatched?
-      action('确认派工|Dispatch',()=>advance('dispatch'),false,!!o.layout&&!o.layout.valid):
+      action('确认派工|Dispatch',()=>advance('dispatch'),false,pending||!!stock?.short||!!o.layout&&!o.layout.valid):
       !actual?action('返回当前工序|Current step',goNow):sheet?
       action('进入整板下料报工|Report at cutter',()=>ctx.runCut(e.cutting,o.pieces.find(a=>a.cursor===1)?.sheet)):
       pilot&&now.code==='FIT'&&!o.recheck?action('进入样机试装与验收|Inspect pilot',()=>ctx.openPM(o.i,'pilot',true)):
       <>
-        {s.track.cell?action(o.recheck?'复验合格并转序|Accept recheck':now.code==='FIT'?'装机并回传|Install & report':'报工并转序|Report & transfer',()=>advance('advance')):action('进入当前工位|Open station',goNow)}
-        {!o.recheck&&o.cursor<o.route.length-2&&action('模拟报工至装配前|Advance to assembly',()=>advance('fast'),true)}
+        {s.track.cell?action(o.recheck?'复验合格并转序|Accept recheck':now.control?'确认检验合格并转序|Accept inspection':now.code==='FIT'?'装机并回传|Install & report':'报工并转序|Report & transfer',()=>advance('advance')):action('进入当前工位|Open station',goNow)}
+        {!o.recheck&&!now.control&&o.cursor<o.route.length-2&&action('模拟报工至装配前|Advance to assembly',()=>advance('fast'),true)}
       </>}
-    {actual&&o.dispatched&&!o.hold&&!o.recheck&&!sheet&&<button className="flAction quiet warn" onClick={()=>advance('hold')}><IconAlertTriangle/>{tr('反馈异常并暂停|Report issue & hold')}</button>}
+    {actual&&o.dispatched&&!o.hold&&!o.recheck&&!o.quarantine&&!sheet&&<button className="flAction quiet warn" onClick={()=>advance('hold')}><IconAlertTriangle/>{tr('反馈异常并暂停|Report issue & hold')}</button>}
+    {actual&&!o.quarantine&&o.dispatched&&!o.hold&&!o.recheck&&['pilot','release'].includes(o.origin)&&o.file.source===0&&
+      ['CUT','PREP','MILL','WELD','QC','PAINT'].includes(step.code)&&action('报废首个在制件并申请补切|Scrap one and request recut',()=>advance('recut',o.pieces.find(p=>p.cursor===o.cursor)?.n),true)}
+    {actual&&!o.quarantine&&stations[step.code]&&step.code!=='WELD'&&o.dispatched&&!o.hold&&!o.recheck&&!sheet&&
+      action('反馈设备联锁异常|Report interlock fault',()=>advance('equipmentHold'),true)}
+    {o.robotReports?.map((r,i)=><p key={i}>{r.station} · R{r.version} · {tr('整改验证|Rehearsal')} {r.seconds} s</p>)}
     {pilot&&action('回看项目进度|Review project',()=>ctx.toPM(o.i,true),true)}
+    {actual&&!o.quarantine&&canReviewProcess(o)&&action('暂停并申请工艺复核|Hold for process review',()=>advance('processHold'),true)}
     {step.code==='WELD'&&o.doc==='SF-SG'&&action('查看焊接改善与试运行|View welding trial',()=>ctx.visitWeld(false),true)}
     {o.origin==='sample'&&action('查看该机型研发项目|Open R&D project',()=>ctx.toPM(o.i,true),true)}
     <h3>{tr('零件履历|Piece history')}</h3>
-    {o.pieces.map(a=><div className="flPiece" key={a.n}><span>{a.serial}<small>{tr(o.route[a.cursor]?.label||'已装机|Installed')}</small></span>
-      {o.qty>1&&o.dispatched&&!o.hold&&actual&&!sheet&&a.cursor===idx&&!['FIT','KIT'].includes(step.code)&&<button onClick={()=>advance('advance',a.n)}>{tr('单件报工|Report')}</button>}</div>)}
+    {o.pieces.map(a=><div className="flPiece" key={a.n}><span>{a.serial}<small>{a.repairs?.length>0&&a.repairs.at(-1).packet+' · '}{tr(a.scrap?'报废待补切|Awaiting re-cut':o.route[a.cursor]?.label||'已装机|Installed')}</small></span>
+      {o.origin==='sheet'&&actual&&!o.hold&&!o.recheck&&a.cursor===idx&&['SORT','PREP','MILL','WELD','BUF'].includes(step.code)&&<button onClick={()=>advance('recut',a.n)}>{tr('缺件补切|Re-cut')}</button>}
+      {o.qty>1&&o.dispatched&&!o.hold&&actual&&!sheet&&!step.control&&!o.recheck&&a.cursor===idx&&!['FIT','KIT'].includes(step.code)&&<button onClick={()=>advance('advance',a.n)}>{tr('单件报工|Report')}</button>}</div>)}
     {o.unit&&<button className="flAction quiet" onClick={()=>ctx.material(o.part.index,o.doc,0,o.unit)}>{tr('查看物料追溯|Trace material')}<IconArrowRight/></button>}
     {o.history.length>0&&<><h3>{tr('流转记录|Handoffs')}</h3>{o.history.map(h=><p key={h.n}>{String(h.n).padStart(2,'0')}　{tr(h.message)}</p>)}</>}
   </>
@@ -160,13 +202,15 @@ function Cell({ctx,o,step}){
   useLayoutEffect(()=>{
     let dead=false
     const whole=step.stage===5,robot=step.code==='WELD'&&o.doc==='SF-SG'
-    const scene=robot?import('./weldStudio'):whole?import('./projectStudio'):import('./linkedCell')
+    const report=o.robotReports?.filter(r=>r.code===step.code).at(-1)||(step.code==='WELD'&&o.file.robotReport)
+    const scene=report||robot?import('./weldStudio'):whole?import('./projectStudio'):import('./linkedCell')
     scene.then(m=>{
       if(dead||!host.current)return
-      if(robot){
-        const packet=ctx.engineering.factory?.weld?.packet
-        const plan=weldProgram(packet,!!packet)
-        const rig=m.mountStudio(host.current,true,()=>{})
+      if(robot||report){
+        const packet=(o.card?o.stationPacket:ctx.engineering.factory?.weld)?.packet
+        const plan=report?weldProgram(report.cfg):weldProgram(packet,!!packet)
+        const task=report?{r:studyProject(o.file,s.p),id:report.station,offsets:report.cfg.offsets,code:step.code,handling:!!report.cfg.handling}:null
+        const rig=m.mountStudio(host.current,true,()=>{},task)
         studio.current={update:({progress})=>rig.update({plan,t:plan.total*progress,selected:0,paths:false}),
           reset:()=>rig.focus(0,s.reducedMotion),dispose:()=>rig.dispose()}
       }else if(whole){
@@ -179,10 +223,10 @@ function Cell({ctx,o,step}){
     return ()=>{dead=true;studio.current?.dispose();studio.current=null}
   },[])
   useEffect(()=>{
-    if(!play||ready!==1||o.hold||s.region)return
-    const timer=setInterval(()=>pos(v=>Math.min(1,v+.008)),50)
+    if(!play||ready!==1||o.hold||s.region||u>=1)return
+    const timer=setInterval(()=>{if(!document.hidden)pos(v=>Math.min(1,v+.008))},50)
     return ()=>clearInterval(timer)
-  },[play,ready,o.hold,s.region])
+  },[play,ready,o.hold,s.region,u>=1])
   useEffect(()=>{
     if(u>=1)run(false)
     studio.current?.update({progress:step.code==='GATE' ? .15+u*.22:step.code==='KIT' ? .55*u:u,row:6,mode:step.code==='GATE'?'focus':'whole',risk:!!o.hold})
@@ -190,7 +234,7 @@ function Cell({ctx,o,step}){
   return <div className="flCell">
     <div className="flCanvas" ref={host}/><span ref={tag} hidden/>
     {ready!==1&&<div className="flState">{tr(ready?'三维暂不可用，可继续追踪|3D unavailable':'正在加载|Loading')}</div>}
-    <div className="flBar"><button aria-label={tr('播放或暂停|Play or pause')} onClick={()=>{if(u===1)pos(0);run(!play)}}>{play&&u<1?<IconPlayerPauseFilled/>:<IconPlayerPlayFilled/>}</button>
+    <div className="flBar"><button aria-label={tr('播放或暂停|Play or pause')} onClick={()=>{if(u===1)pos(0);run(u===1||!play)}}>{play&&u<1?<IconPlayerPauseFilled/>:<IconPlayerPlayFilled/>}</button>
       <input type="range" min="0" max="1000" value={Math.round(u*1000)} onChange={v=>{run(false);pos(+v.target.value/1000)}}/>
       <small>{tr('工序预演|Preview')} {Math.round(u*100)}%</small>
       <button onClick={()=>studio.current?.reset()}><IconRotateClockwise/></button>
@@ -205,8 +249,8 @@ export function FlowCenter({ctx,pins}){
   const choose=index=>change({stage:o.route[index].stage,index,mode:'route'})
   const seed=()=>{orderAct('','seed');change({id:'EM-S01',mode:'plan',cell:false,stage:null,index:null})}
   return <div className="fl" inert={!!s.region}>
-    <div className="flTop"><TwinMark/><b>{tr('制造办公室|Plant office')}</b><span>/</span>{tr('混线排产与工单追踪|Scheduling & order tracking')}
-      <div/><small>{tr('本地模拟|Local simulation')}</small><button onClick={()=>{ctx.go(2,2);ctx.openDesk(2)}}><IconChevronLeft/>{tr('返回制造办公室|Back to office')}</button>
+    <div className="flTop"><TwinMark/><b>{tr('制造办公室|Plant office')}</b><span>/</span>{tr('多订单合并排产与追踪|Mixed orders & tracking')}
+      <div/><small>{tr('本地模拟|Local simulation')}</small><button onClick={()=>{const desk=t.fromDesk??-1;ctx.go(2,2);if(desk>=0)ctx.openDesk(desk)}}><IconChevronLeft/>{tr('返回制造办公室|Back to office')}</button>
       <button onClick={()=>ctx.go(0)}>{tr('厂区总览|Plant')}</button></div>
     {!cell&&<div className="anchors campusTargets flAnchors">
       {stages.map((name,n)=>{
@@ -228,12 +272,12 @@ export function FlowCenter({ctx,pins}){
       <p>{tr('D1 为本轮首个工作日。工单显示预计装机日 / 要求日。试制及示例占用产能，单独核算交付。|D1 starts this plan. Finish / due. Pilot and sample orders consume capacity separately.')}</p>
     </div>
     <div className="flMain">
-      {cell&&<Cell key={o.id+step.code+(e.factory?.weld?.revision||0)} ctx={ctx} o={o} step={step}/>}
+      {cell&&<Cell key={o.id+step.code+(e.factory?.weld?.revision||0)+"/"+(o.robotReports?.length||0)} ctx={ctx} o={o} step={step}/>}
       {o?<button className="flCaption" onClick={()=>change({cell:!cell,mode:'route'})}>{o.doc}　{tr(step.label)} · {tr(cell?'查看厂区|Plant':'查看工位|Station')}<IconArrowUpRight/></button>:
-      <div className="flState"><strong>{tr('等待制造任务|Awaiting work')}</strong><p>{tr('接收项目试制单、工程放行单或派发套料批次，也可载入三款产品体验混线排产。|Receive a pilot, released drawing or cutting batch, or try the mixed model example.')}</p><button onClick={seed}>{tr('体验混线排产|Try mixed scheduling')}</button></div>}
+      <div className="flState"><strong>{tr('等待制造任务|Awaiting work')}</strong><p>{tr('接收项目试制单、工程放行单或派发套料批次，也可载入三款产品体验多订单合并排产。|Receive a pilot, released drawing or cutting batch, or try the mixed model example.')}</p><button onClick={seed}>{tr('体验多订单排产|Try mixed scheduling')}</button></div>}
     </div>
     <div className="flSide flInfo" key={t.mode+'-'+o?.id+'-'+o?.cursor}>
-      <div className="flTabs">{['工单追踪|Track order','混线排产|Scheduling'].map((v,k)=><button key={k} className={plan===!!k?'picked':''} onClick={()=>change({mode:k?'plan':'route'})}>{tr(v)}</button>)}</div>
+      <div className="flTabs">{['工单追踪|Track order','多订单排产|Scheduling'].map((v,k)=><button key={k} className={plan===!!k?'picked':''} onClick={()=>change({mode:k?'plan':'route'})}>{tr(v)}</button>)}</div>
       {plan?<Planning ctx={ctx} o={o} change={change}/>:o?<Detail ctx={ctx} o={o} step={step} idx={idx} change={change}/>:<p>{tr('暂无关联工单|No linked orders')}</p>}
     </div>
     <div className="flFoot">{o?o.route.map((v,j)=><button className={(j===idx?'picked ':'')+(j<o.cursor?'passed':'')} key={v.code} onClick={()=>choose(j)}>

@@ -1,3 +1,5 @@
+import {clearance,clampShift,shopSequence} from './manufacturing'
+import {revisionTag} from './designPolicy'
 import React from 'react'
 import {IconArrowUpRight,IconPlayerPauseFilled,IconPlayerPlayFilled,IconCheck,IconChevronRight,IconCornerUpLeft,IconAlertTriangle} from '@tabler/icons-react'
 import {processDefaults} from './processPlan'
@@ -37,12 +39,12 @@ const operations=[
 function Stations({tr,r,review,edit}){
   const current=stationOf(r,review.station)
   return <>
-    <h3>{tr('各工位节拍|Station cycles')}<small>{tr('可直接点选模型中的工位|Pick a station in 3D')}</small></h3>
-    <div className="teamRoute">{r.cycle.map((v,i)=>v?<button key={i} aria-pressed={i===current} onClick={()=>edit({station:i})}>
-      <code>{n(r.cycle.slice(0,i).filter(Boolean).length)}</code>
+    <h3>{tr('各工位耗时|Station cycles')}<small>{tr('可直接点选模型中的工位|Pick a station in 3D')}</small></h3>
+    <div className="teamRoute">{shopSequence(r.p).map((i,j)=>r.cycle[i]?<button key={i} aria-pressed={i===current} onClick={()=>edit({station:i})}>
+      <code>{n(j)}</code>
       <span>{tr(stages[i])}</span>
-      <i><em style={{width:(100*v/r.peak)+'%'}} className={i===r.bottleneck?'slow':''}/></i>
-      <b>{v} s</b></button>:null)}</div>
+      <i><em style={{width:(100*r.cycle[i]/r.peak)+'%'}} className={i===r.bottleneck?'slow':''}/></i>
+      <b>{r.cycle[i]} s</b></button>:null)}</div>
     <p><strong>{tr(stages[current])}</strong>　{tr(operations[current])}</p>
   </>
 }
@@ -55,11 +57,13 @@ function Automation(props){
       <Choices tr={tr} label="焊接工位|Weld cells" values={['单工位焊接|One weld cell','双工位并行|Two parallel cells']} value={+p.parallel} select={v=>{patch({parallel:!!v});edit({station:null})}}/>
       <Metrics values={[[tr('瓶颈工位|Bottleneck'),tr(stages[r.bottleneck])],[tr('小时产能|Hourly rate'),(3600/r.peak).toFixed(1)+tr(' 件| pcs')]]}/>
       <Stations {...props}/>
-      <p>{tr('单工位 → 双工位，整线节拍|One → two cells, line cycle')} {single} → {pair} s　{tr(pair===single?'增加焊接工位无法缩短当前瓶颈节拍。|Adding a weld cell does not improve this bottleneck.':'按连续运行估算，未计停机和等待。|Steady-state estimate, excluding downtime and queues.')}</p>
+      <p>{tr('单工位 → 双工位，整线出件间隔|One → two cells, line cycle')} {single} → {pair} s　{tr(pair===single?'增加焊接工位后，最慢工序的耗时仍然不变。|Adding a weld cell does not improve this bottleneck.':'按连续运行估算，未计停机和等待。|Steady-state estimate, excluding downtime and queues.')}</p>
     </>
   }
   return <>
     <Row name={tr('作业对象|Study')} value={tr(r.row.label)+' · '+tr('焊枪空行程|Torch traverse')}/>
+    <Row name={tr('工装压块偏移|Clamp offsets')} value={[0,1,2,3].map(i=>clampShift(p,i)).join(' / ')+' mm'}/>
+    <Row name={tr('最小预留净距 · 估算|Min clearance · est.')} value={Math.min(...[0,1,2,3].map(i=>clearance(p,i)))+' mm'}/>
     <Choices tr={tr} label="焊枪路径|Torch path" values={['直达路径|Direct path','抬升避让|Lift clear']} value={+p.safe} select={i=>{patch({safe:!!i});player.seek(.5)}}/>
     <div className={'torchResult'+(p.safe?'':' blocked')}>{p.safe?<IconCheck/>:<IconAlertTriangle/>}
       <b>{tr(p.safe?'越过压块，路径无干涉|Clear of the central clamp':'直达路径与夹具干涉，请抬升避让|Path intersects the clamp. Lift clear.')}</b>
@@ -89,7 +93,7 @@ function Portfolio({tr,ctx:{engineering:e,s},r,open,openHistory}){
         p.returned!=null?tr('退回|Returned')+' · '+tr(gates[p.returned]):
         deps.length?tr('等待|Waiting')+' · '+deps.filter(i=>!dependencies(p,i).length).map(i=>tr(gates[i])).join(' / '):tr('可评审|Ready')
       return <div key={item.key}><button className="rdTaskButton" onClick={()=>open(r.model,p.job,'review')}>
-        <span><strong>{jobName(item,tr)}</strong><small>{item.part?.id||item.key} · {rev(p.version)} · {tr(sources[p.source])}</small></span>
+        <span><strong>{jobName(item,tr)}</strong><small>{item.part?.id||item.key} · {revisionTag(p)} · {tr(sources[p.source])}</small></span>
         <b className={done(p,4)?'released':''}>{text}</b><IconChevronRight/></button></div>
     })}</div></div>
     {openHistory&&<button className="prJump" onClick={openHistory}>{tr('在楼层回看交接记录|Replay handoffs on the floor')}<IconArrowUpRight/></button>}
@@ -112,7 +116,7 @@ function Review({tr,r,ctx:{engineering:e},review,edit,sendBack,inspect}){
           <Row name={tr('套料结果|Nesting')} value={p.ncReport.width+' × '+p.ncReport.height+' mm · '+p.ncReport.sheets+tr(' 张| sheets')+' · '+p.ncReport.yield.toFixed(1)+'%'}/>
           <Row name={tr('下料程序|Sheet program')} value={p.ncReport.blocks+tr(' 段| blocks')+' · '+r.feed+' mm/min · '+Math.round(p.ncReport.seconds)+' s'}/>
         </>:<Row name={tr('单件估时|Part estimate')} value={r.feed+' mm/min · '+r.cut+' s'}/>}
-        <Row name={tr('机器人与瓶颈|Robot and bottleneck')} value={tr(p.safe?'抬升避让|Lift clear':'路径干涉|Conflict')+' · '+tr(stages[r.bottleneck])+' '+r.peak+' s'}/>
+        {needed(p).includes(3)?<Row name={tr('机器人与瓶颈|Robot and bottleneck')} value={tr(p.safe?'抬升避让|Lift clear':'路径干涉|Conflict')+' · '+tr(stages[r.bottleneck])+' '+r.peak+' s'}/>:<Row name={tr('机器人验证|Robot verification')} value={tr('本次变更不涉及焊接轨迹|No weld path changes')}/>}
       </>:<Row name={tr('验收资料|Acceptance')} value={tr(source===3?'加工尺寸检验记录|Dimensional checks':'材料证明与尺寸报告|Material and dimensional reports')}/>}
     </>}
     <h3>{tr('评审清单|Review checklist')}<small>{tr('仅列所需环节|Required steps only')}</small></h3>
@@ -133,7 +137,7 @@ function Review({tr,r,ctx:{engineering:e},review,edit,sendBack,inspect}){
       <button onClick={()=>edit({returnTo:null})}>{tr('取消|Cancel')}</button>
       <button onClick={()=>sendBack(returning)}>{tr('确认退回|Confirm return')}</button>
     </div>}
-    {receipt&&<Row name={tr('工厂存档|Plant copy')+' · '+rev(receipt.version)} value={tr(receipt.ack?'已签收|Accepted':'待签收|Awaiting receipt')}/>}
+    {receipt&&<Row name={tr('工厂存档|Plant copy')+' · '+revisionTag(receipt)} value={tr(receipt.ack?'已签收|Accepted':'待签收|Awaiting receipt')}/>}
     {receipt&&receipt.version!==p.version&&<p>{tr('新版本待评审，工厂保留上次发布的工程文件。|The previous release stays at the plant until this revision is approved.')}</p>}
   </>
 }

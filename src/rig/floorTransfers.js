@@ -3,7 +3,7 @@ import {boardNo} from './engineeringBatch.js'
 
 export const stops=[...departments,'制造办公室|Plant office']
 export const transferDuration=4000
-const names={assessment:'产能与交期预评估|Capacity forecast',adopt:'试排回执|Trial receipt',send:'制造方案|Release',return:'评审退回|Rework',schedule:'排产回执|Schedule',stock:'板幅变更|Stock change',program:'刀路方案|Cut plan',accept:'接收回执|Receipt'}
+const names={assessment:'产能与交期预评估|Capacity forecast',adopt:'排样反馈|Trial receipt',send:'制造方案|Release',return:'评审退回|Rework',schedule:'排产反馈|Schedule',stock:'板幅变更|Stock change',program:'刀路方案|Cut plan',accept:'接收确认|Receipt'}
 function leg(event){
   if(event.action==='engineering'){
     const {from,to,back,code,number}=event

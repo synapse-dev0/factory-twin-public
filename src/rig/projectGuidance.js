@@ -24,7 +24,7 @@ export function projectGuide(r,inbox){
     ready.length>1?'两项验证可并行|Two parallel checks':
     ready[0]===0?(row?'待确认设计|Design pending':'待确认接口|Check interfaces'):
     ready[0]===1?'设计已签发|Design signed':
-    ready[0]===4?(source===2?'外购要求已核对|Purchase spec checked':source===3?'加工要求已确认|Machining approved':source?'配套要求已确认|Supply spec ready':'两项验证已通过|Both checks passed'):
-    ready[0]===2?'工位已验证|Cell verified':'程序已校验|NC verified'
+    ready[0]===4?(source===2?'外购要求已核对|Purchase spec checked':source===3?'加工要求已确认|Machining approved':source?'配套要求已确认|Supply spec ready':steps.includes(3)?'两项验证已通过|Both checks passed':'程序已校验|NC verified'):
+    ready[0]===2&&!steps.includes(3)?'待校验程序|NC pending':ready[0]===2?'工位已验证|Cell verified':'程序已校验|NC verified'
   return {steps,signed,ready,accepted,sent,returned,actions,context}
 }

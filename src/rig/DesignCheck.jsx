@@ -1,3 +1,4 @@
+import {revisionTag,techText,technicalFields} from './designPolicy'
 import React from 'react'
 import {IconArrowRight,IconCheck,IconAlertTriangle} from '@tabler/icons-react'
 import {parameters} from './partParameters'
@@ -105,6 +106,9 @@ export function purchasingRows(r,tr,engineering){
     const value=spec.original[i],suffix=unit?' '+unit:''
     return [tr(name),value+suffix]
   })
+  if(/马达/.test(part.label))for(const [i,[label,options]] of technicalFields(part).entries()){
+    rows.push([tr(label),tr(options[r.p.tech?.[i]||0])])
+  }
   if(part.id==='EX-S-UP07')rows.push([tr('回转功能|Rotation'),tr('双向回转|Reversible')])
   if(part.id==='EX-M-TR16')rows.push([tr('行走功能|Travel'),tr('高低速切换|Two speeds')])
   rows.push([tr('每台用量|Per machine'),part.qty+tr(' 件| pcs')])
@@ -141,9 +145,10 @@ export function DesignCheck({ctx,r,issue,goNext}){
   const label=tr(supply?'确认外购要求并提交联合评审|Confirm specifications and submit for joint review':r.row?'确认图纸并签发至工艺工装部|Approve drawing and send to Process':'确认尺寸并签发至工艺工装部|Approve dimensions and send to Process')
   return <div className="rdInspect" id="rdActiveCheck">
     <div className="rdInspectMeta">
-      <span>{tr(r.product)}　·　{tr(supply?'外购要求|Supply spec':'图纸版本|Drawing')} R{String(r.p.version).padStart(2,'0')}{r.part&&!supply&&'　·　'+tr('每台|Per machine ')+r.part.qty+tr(' 件| pcs')}</span>
+      <span>{tr(r.product)}　·　{tr(supply?'外购要求|Supply spec':'图纸版本|Drawing')} {revisionTag(r.p)}{r.part&&!supply&&'　·　'+tr('每台|Per machine ')+r.part.qty+tr(' 件| pcs')}</span>
       <small>{tr('模拟数据|Simulation')}</small>
     </div>
+    {r.base&&r.p.tech&&!(supply&&/马达/.test(r.base.label))&&<div className="rdRequirement">{techText(r.base,r.p.tech,tr)}</div>}
     {supply?<OfferCheck {...{rows,tr,option,pick,match,sent}}/>:<DrawingCheck {...{r,tr,option,pick}}/>}
     {r.part&&r.base!==r.part&&<div className="rdDeltas">{after.fields.map(({name,unit},i)=>{
       const a=before.original[i],b=after.original[i]

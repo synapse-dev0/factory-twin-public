@@ -1,5 +1,4 @@
 /* The plan, material and dispatch consoles remain in the same room. */
-.rigapp .officeTargets .pin[aria-pressed=true]{border-color:var(--mint);background:#123a40f5}
 .rigapp .officeTargets .pin.tablePin{
   --signal:#ffd097;transform:translate(-50%,calc(-100% - 15px));
   background:linear-gradient(110deg,#30281cf7,#151e22f5);border:1px solid #ffbd7277;
@@ -10,8 +9,23 @@
 .rigapp .officeTargets .pin.tablePin:before{top:100%;height:15px;background:var(--signal)}
 .rigapp .officeTargets .pin.tablePin:after{top:calc(100% + 12px);background:var(--signal);box-shadow:0 0 0 4px #ffd6ab3d;border-color:#ffead2}
 .rigapp .tablePin small{color:#e2d9c6;font-size:11px;line-height:1.25}
-.rigapp .coordBack{position:absolute;top:clamp(81px,12vh,123px);left:var(--pad);height:34px;pointer-events:auto;padding:5px 12px;font-size:13px;color:var(--mint)}
-.rigapp .coordBack svg{width:15px}
+.rigapp .officeTargets .pin:not(.tablePin){transform:translate(-50%,calc(-100% - 16px));border-top:0;border-bottom:1px solid var(--mint)}
+.rigapp .officeTargets .pin:not(.tablePin):before{top:100%;height:16px}
+.rigapp .officeTargets .pin:not(.tablePin):after{top:calc(100% + 13px)}
+.rigapp .officeSwitch{
+  position:absolute;left:calc((100% - var(--panel))/2);bottom:22px;transform:translateX(-50%);
+  display:flex;gap:3px;padding:4px;background:#102029ed;pointer-events:auto;z-index:3
+}
+.rigapp .officeSwitch.wide{left:50%}
+.rigapp .officeSwitch button{padding:6px 12px;min-height:30px;font-size:13px;line-height:1.35;white-space:nowrap;color:#cadae1}
+.rigapp .officeSwitch button:is(:hover,:focus-visible){color:white;background:#92dacc22}
+.rigapp .officeSwitch button[aria-pressed=true]{color:var(--mint);background:#82f3da1c;box-shadow:inset 0 -2px var(--mint)}
+@media(max-width:1380px){.rigapp .officeSwitch{bottom:70px}}
+@media(max-width:789px){
+  .rigapp .officeSwitch:not(.wide){display:none}
+  .rigapp .officeSwitch.wide{width:max-content;max-width:96vw}
+  .rigapp .officeSwitch button{font-size:11px;white-space:normal;padding:4px}
+}
 /* Use the same frosted graphite and task hierarchy as the R&D departments.
    Keep the existing scene's panel width and mobile cutaway. */
 .rigapp .desk.coordDesk{
@@ -76,7 +90,17 @@
 .rigapp .coordEntry{margin:12px 0;border:1px solid #74b7b552;background:linear-gradient(105deg,#35787038,#39698614);color:#c6f9ef}
 .rigapp .coordEntry.active{border-color:#f0ba7063;background:#ffbd6811;color:#ffcf89}
 .coordEntry.active>svg:first-child{color:#ffcf89}
-.coordMenu{border-bottom:1px solid var(--line);margin-bottom:12px}
+.coordMenu{display:grid;gap:10px;margin:8px 0}
+.rigapp .coordMenu button{padding:15px 12px;gap:11px;align-items:flex-start;border:1px solid #a9cbda38;border-radius:5px;background:linear-gradient(112deg,#457e8626,#50707e0c)}
+.rigapp .coordMenu button:is(:hover,:focus-visible){border-color:var(--mint);background:#8adfd411}
+.coordMenu button>span{gap:5px}
+.coordMenu b{font-size:16px;line-height:1.4;font-weight:500}
+.coordMenu strong,.coordMenu em{color:var(--mint);font-style:normal;font-size:13px;line-height:1.5;font-weight:500}
+.coordMenu em,.coordMenu button:last-child>svg:first-child,.coordMenu button:last-child strong{color:var(--risk)}
+.coordMenu button>svg{margin-top:2px;flex:none}
+.coordMenu button>svg:last-child{align-self:center;margin-top:0;color:#bed5dc}
+@media(max-height:800px){.rigapp .coordMenu button{padding:10px}.coordMenu button>span{gap:2px}}
+
 .coordCaption,.coordLink,.coordPicker,.coordKicker{display:flex;align-items:center;justify-content:space-between;gap:7px}
 .coordKicker small{font-size:12px;padding:3px 7px;background:#65c7a712;color:var(--mint);flex:none}
 .coordWarning,.coordBody .late code,.coordBody .fall{color:var(--risk,#ffc27a)}
@@ -197,7 +221,6 @@
 .coordVerdict p{margin:3px 0 0}
 .coordVerdict svg{margin-top:2px}
 @media(max-width:790px){
-  .rigapp .coordBack{top:62px;padding:3px 6px;font-size:11px;height:25px}
   .rigapp .coordDesk .deskFoot{padding:5px 14px}
   .coordBody .coordSteps{margin-top:6px}
   .rigapp .officeTargets .pin.tablePin{transform:translate(-50%,calc(-100% - 8px))}
@@ -210,3 +233,32 @@
   .rigapp .officeTargets .pin:not(.tablePin) span{font-size:10px;white-space:normal;line-height:1.35}
   .coordMatrix code,.coordOptions code{font-size:12px}
 }
+
+/* One dispatch record follows the rig from the office to the shop. */
+.rigapp .jobAlert,.rigapp .jobHud{
+  font-size:13px;line-height:1.55;padding:12px 14px;text-align:left;
+  border-radius:5px;background:#ffc1790a;border:1px solid #ffc17954;color:#e1edf0
+}
+.rigapp .jobAlert{margin:12px 0}
+.rigapp .jobAlert.stable{background:#72ddda0a;border-color:#72ddda40}
+.rigapp .jobAlert b{font-weight:500;color:#ffcd93}
+.rigapp .jobAlert.stable b,.jobHud>div span{color:var(--mint)}
+.rigapp .jobAlert button,.rigapp .jobHud .jobFail{justify-content:space-between;width:100%;color:var(--mint);font-size:13px;margin-top:7px;padding:5px 0;white-space:normal}
+.rigapp .jobAlert button:hover,.rigapp .jobHud .jobFail:hover{background:#72e4f013}
+.jobAlert p,.jobHud p{font-size:12px;color:#bcd0d7;margin:6px 0}
+.jobSheet{border-bottom:1px solid var(--thin);padding-bottom:15px}
+.jobSheet .coordPicker{margin:9px 0}
+.jobStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0}
+.jobStages span{display:grid;gap:2px;border-left:2px solid #a6bfd847;background:#a6bfd80a;padding:4px 8px;line-height:1.4;font-size:12px;color:var(--muted)}
+.jobStages small{font-size:12px}
+.jobStages span.ok{color:var(--mint);border-color:currentColor}
+.jobStages span.now{color:#ffce98;border-color:currentColor;background:#f3be730c}
+.jobSheet details,.coordBody .supplyTrial{margin:10px 0;font-size:12px}
+.jobSheet summary,.coordBody .supplyTrial summary{color:var(--mint);cursor:pointer;padding:6px 0}
+.rigapp .jobLaunch{width:100%;min-height:35px;border:1px solid #7ce6df61;border-radius:4px;background:#6ee7df18;color:var(--mint);font-weight:500;white-space:normal;padding:6px 9px;font-size:13px}
+.rigapp .jobLaunch:enabled:hover{background:#83f9ed34}
+.rigapp .jobHud{display:block;position:absolute;top:clamp(120px,16vh,172px);left:var(--pad);width:min(315px,84vw);height:auto;background:linear-gradient(132deg,#263139ed,#111c24f2);border-color:#97cfd14d;z-index:5;pointer-events:auto;white-space:normal;backdrop-filter:blur(18px)}
+.jobHud>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jobHud>div b{font-weight:500;font-size:15px}
+.rigapp .jobHud .jobFail{color:#ffcf96;justify-content:center}
+@media(max-height:700px){.rigapp .jobHud{top:93px;padding:8px 12px}.jobHud p{margin:4px 0}}

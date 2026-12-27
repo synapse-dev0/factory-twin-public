@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {syncComparison} from './designOverlay.js'
 import {shapeOf,syncGeometry} from './partView.js'
 import {partMaterial,finishGeometry} from './productFinish.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -141,6 +142,7 @@ export function excavatorView(scene,book,palette){
           mesh.setMatrixAt(j,scratch.setPosition(vec))
           mesh.setColorAt(j,!one&&active&&s.occurrence===n?highlight:neutral)
         }
+        syncComparison(mesh,s.designBook,palette,drawingGeometry,'z')
         mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
         mesh.computeBoundingSphere()
       }

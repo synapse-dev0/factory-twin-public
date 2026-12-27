@@ -1,5 +1,3 @@
-import {FlowEntry} from './FactoryLink'
-import {PilotInbox} from './ProjectHub'
 import {decisionStudy,recoveryStudy} from './decisions'
 import {limits,serialRanges} from './priority'
 import {DecisionEntry,DecisionHud,ResourceControls,SignalSummary} from './DecisionHud'
@@ -10,7 +8,7 @@ import {MaterialHud} from './MaterialHud'
 import {HudTitle,AssemblyGroups} from './Hud'
 import {ApplyTrial,ReceiptDesk,ReceiptSummary} from './Receipts'
 import React,{useState} from 'react'
-import {IconArrowRight,IconArrowUpRight,IconChevronRight,IconX,IconSend,IconSparkles,IconPlayerPlayFilled,IconAlertTriangle,IconCheck,IconRoute,IconClock,IconChartLine,IconTimeline} from '@tabler/icons-react'
+import {IconArrowRight,IconChevronRight,IconX,IconSend,IconSparkles,IconPlayerPlayFilled,IconAlertTriangle,IconCheck,IconRoute,IconClock,IconChartLine} from '@tabler/icons-react'
 import {parts,stages,welds,WHOLE} from './simulation'
 import {evaluateWeek,dateOf,codeOf,history,caseNames,alternative,lotInfo,model,ops,statusLabels} from './horizon'
 import {Field} from './Desk'
@@ -31,7 +29,7 @@ export function DayRail({s,tr,set,go,tour}){
           <span><i style={{height:Math.min(20,2+q.done*1.3)}}/>{q.done}</span><small>{dayText(d,tr)}</small></button>})}</div>
     </div>
     <button className="weekLink" onClick={()=>go(2,3)}><span>{tr('七日预计签收|7-day receipts')} <b>{w.promise.received}<small> / {w.total}</small></b></span><IconChevronRight/></button>
-    <button className="timelineBack" onClick={()=>set({rail:false})} title={tr('返回工序导航|Back to processes')}><IconX/></button>
+    <button className="timelineBack" onClick={()=>set({rail:false})} aria-label={tr('关闭时间轴并返回厂区总览|Close timeline and return to overview')} title={tr('关闭时间轴并返回厂区总览|Close timeline and return to overview')}><IconX/><span>{tr('关闭时间轴|Close')}</span></button>
   </footer>
 }
 export function DateNote({s,tr,go,trace,set}){
@@ -66,13 +64,13 @@ function Graph({s,tr,set}){
 function Compare({s,tr,set}){
   const {week:w,option:o}=s
   return <>
-    <div className="sub">{tr('调整资源 · 七日试算|Compare 7-day scenarios')}</div>
+    <div className="sub">{tr('调整资源 · 七日模拟|Compare 7-day scenarios')}</div>
     <div className="caseRows">{w.choices.map((v,i)=>{
       const a=alternative(i,o),active=a.early===o.early&&a.extra===o.extra&&a.vehicle===o.vehicle
       return <button className={active?'on':''} key={i} onClick={()=>set({option:a,day:7})}>
         <span>{tr(caseNames[i])}</span><span className="caseBar"><i style={{width:100*v.output/v.total+'%'}}/></span><code>{v.output}</code>{active?<IconCheck/>:<IconChevronRight/>}
       </button>})}</div>
-    <p className="footnote">{tr('当前配置采用单日试算的资源。班组与车辆各上限 4。提前备料将首日供料上限提高至 14 套，并将动力头延迟减少一天。|Uses shift resources, capped at 4 teams and 4 AGVs. Early supply allows 14 first-day kits and reduces drive delay by one day.')}</p>
+    <p className="footnote">{tr('当前配置沿用单日模拟的资源。班组与车辆各上限 4。提前备料将首日供料上限提高至 14 套，并将动力头延迟减少一天。|Uses shift resources, capped at 4 teams and 4 AGVs. Early supply allows 14 first-day kits and reduces drive delay by one day.')}</p>
   </>
 }
 function Outlook({ctx}){
@@ -90,27 +88,27 @@ function Outlook({ctx}){
     <DecisionEntry ctx={ctx}/>
     <Readiness ctx={ctx}/>
     <Graph s={s} tr={tr} set={set}/>
-    <div className="lineText"><b>{dayText(day,tr)}　{tr(day>0?'预测|Forecast':'历史样例|Sample')}</b><span>{tr('班组有效工时|Hours/team')} <code>{(r.hours??r.h).toFixed(2)} h</code></span></div>
+    <div className="lineText"><b>{dayText(day,tr)}　{tr(day>0?'预测|Forecast':'历史样例|Sample')}</b><span>{tr('每组可用工时|Hours/team')} <code>{(r.hours??r.h).toFixed(2)} h</code></span></div>
     {day>0&&<>
-      <div className="lineText"><span>{tr('累计齐套 / 累计装机|Kits / fitted')}</span><code>{r.kits} / {r.assembled}</code></div>
-      <div className="lineText"><span>{tr('中桅杆待焊 / 动力头累计到货|Waiting / drives in')}</span><code>{r.waiting} / {r.delivery}</code></div>
+      <div className="lineText"><span>{tr('累计备齐 / 累计完成装配|Ready / built')}</span><code>{r.kits} / {r.assembled}</code></div>
+      <div className="lineText"><span>{tr('中桅杆排队待焊 / 动力头累计到货|Waiting / drives in')}</span><code>{r.waiting} / {r.delivery}</code></div>
       <div className="lineText"><span>{tr('按进度次日还需备料|Next day supply need')}</span><code>{day===7?0:r.need} {tr('套|sets')}</code></div>
     </>}
     <button className="wide" onClick={()=>{set({unit:w.firstRisk??Math.min(w.output+1,w.total),day:7});trace(w.gap?w.issue:WHOLE)}}>
-      {w.gap?tr('追查首台未完工|First unfinished')+' · '+issueName(w,tr):tr('核对末台齐套|Check last rig')} <IconArrowRight/></button>
+      {w.gap?tr('追查首台未完工|First unfinished')+' · '+issueName(w,tr):tr('核对末台备料|Check last rig')} <IconArrowRight/></button>
     <SignalSummary ctx={ctx}/>
     <ResourceControls ctx={ctx}/>
     <LoadPanel ctx={ctx}/>
     <Compare s={s} tr={tr} set={set}/>
     <Field caption={tr('七日订单量|Weekly order')} min={28} max={98} p={o} field="order" unit={tr('台|rigs')} edit={change}/>
     <Field caption={tr('动力头首批延迟|Drive delay')} min={0} max={7} p={o} field="late" unit={tr('天|d')} edit={change}/>
-    <details><summary>{tr('时序模型依据与回测|Model & backtest')}</summary>
-      <p className="context">{tr('用 70 天模拟记录滚动拟合岭回归，根据前一天、上周同期和近五日平均有效工时，递推未来七天单个焊接班组的有效工时，再按工艺时长、班组、供料与装调上限逐日试算。|Ridge autoregression on 70 synthetic days. Lag 1, lag 7 and a trailing five-day mean forecast team hours. Routes, supply and shift constraints convert hours into daily output.')}</p>
-      <p className="footnote">{tr('14 次滚动回测 · 未来 1–7 日平均绝对误差|14 rolling tests · 1–7 day MAE')} {model.mae.toFixed(2)} h　·　{tr('上周同期基线|Seasonal baseline')} {model.weekly.toFixed(2)} h</p>
-      <p className="footnote">{tr('工时按回测绝对误差第 80 百分位上下浮动|80th percentile absolute error shock')} ±{model.delta.toFixed(2)} h。{tr('范围仅反映工时扰动，未接入现场模型。|Sensitivity only. No live model.')}</p>
+    <details><summary>{tr('预测原理与误差范围|Forecast method & range')}</summary>
+      <p className="context">{tr('按近 70 天模拟工时记录推算未来 7 天每组可用工时，并结合加工耗时、班组、供料与装调上限逐日模拟。|Ridge autoregression on 70 synthetic days. Lag 1, lag 7 and a trailing five-day mean forecast team hours. Routes, supply and shift constraints convert hours into daily output.')}</p>
+      <p className="footnote">{tr('14 次历史验证 · 未来 1–7 日平均误差|14 rolling tests · 1–7 day MAE')} {model.mae.toFixed(2)} h　·　{tr('上周同期基线|Seasonal baseline')} {model.weekly.toFixed(2)} h</p>
+      <p className="footnote">{tr('工时按历史波动区间上下浮动|80th percentile absolute error shock')} ±{model.delta.toFixed(2)} h。{tr('范围仅反映工时扰动，未接入现场模型。|Sensitivity only. No live model.')}</p>
       {w.days.map((d,i)=><div className="lineText" key={i}>{dateOf(i+1)}<code>{d.h.toFixed(2)} h × {w.teams} → {d.weldCap} {tr('件|pcs')}</code></div>)}
     </details>
-    <button className="wide" onClick={()=>exportDays(s,tr)}>{tr('导出七日预测与齐套清单|Export forecast & kit list')}</button>
+    <button className="wide" onClick={()=>exportDays(s,tr)}>{tr('导出七日预测与备料清单|Export forecast & kit list')}</button>
   </>
 }
 function exportDays(s,tr){
@@ -133,14 +131,14 @@ export function Route({ctx}){
   return <>
     <div className="sub">{tr('整机工单|Rig order')} <code>{s.revision}　{label(s.day>0?s.day:0)}</code></div>
     <div className="lineText"><select value={unit} aria-label={tr('选择工单|Rig order')} onChange={e=>set({unit:+e.target.value})}>
-      {Array.from({length:w.total},(_,i)=><option value={i+1} key={i}>{codeOf(i+1)} · {tr(!w.promise.rows[i].finish?'未完工|Unfinished':w.promise.rows[i].onTime?'按期签收|On time':'已完工 · 签收风险|Built · Late receipt')}</option>)}
+      {Array.from({length:w.total},(_,i)=><option value={i+1} key={i}>{codeOf(i+1)} · {tr(!w.promise.rows[i].finish?'未完工|Unfinished':w.promise.rows[i].onTime?'按期签收|On time':'已完工 · 可能延期|Built · Late receipt')}</option>)}
     </select><select aria-label={tr('追踪日期|Trace day')} value={Math.max(0,s.day)} onChange={e=>set({day:+e.target.value})}>{Array.from({length:8},(_,i)=><option key={i} value={i}>{label(i)}</option>)}</select></div>
-    <div className="sub">{tr('部件齐套|Kit status')} <code>{s.lots.filter(a=>a.state>=2).length}/{parts.length}</code>
+    <div className="sub">{tr('零件备齐|Parts ready')} <code>{s.lots.filter(a=>a.state>=2).length}/{parts.length}</code>
       {lot&&<button className="backRig" onClick={()=>pick(WHOLE)}>{tr('返回整机|Whole rig')}<IconChevronRight/></button>}
     </div>
     {!lot?<><AssemblyGroups s={s} tr={tr} choose={pick} status={l=>
       <small className={l.risk?'caution':l.state>=2?'mint':''}>{l.state>=2?statusOf(l,tr):label(l.ready)}</small>}/>
-      <div className="lineText">{tr('预计齐套|Kit ready')}<code>{label(Math.max(...s.lots.map(l=>l.ready)))}</code>
+      <div className="lineText">{tr('预计备齐|Parts ready')}<code>{label(Math.max(...s.lots.map(l=>l.ready)))}</code>
       {tr('预计完工|Finish')}<code>{label(s.lots[0].finish)}</code></div>
       <button className="wide" onClick={()=>ctx.start(5)}>{tr('演示主机装调|Play rig assembly')}<IconArrowRight/></button>
     </>:<>
@@ -148,8 +146,8 @@ export function Route({ctx}){
       {tr(parts[i])}<small className={l.risk?'caution':l.state>=2?'mint':''}>{statusOf(l,tr)}</small>
     </button>)}</div>
     <div className="sub">{tr(parts[j])}<code>{lot.lot} · {label(lot.ready)}</code></div>
-    {j>=3&&j<=6&&<button className="traceLaunch" onClick={()=>ctx.openLine()}>{tr('并行工艺与齐套|Lines & kit readiness')} <IconArrowRight/></button>}
-    <button className="traceLaunch" onClick={()=>ctx.material(j,s.drawing,s.occurrence)}>{tr('物料追溯与模拟报工|Material trace & reporting')} <IconArrowRight/></button>
+    {j>=3&&j<=6&&<button className="traceLaunch" onClick={()=>ctx.openLine()}>{tr('产线进度与备料|Lines & parts')} <IconArrowRight/></button>}
+    <button className="traceLaunch" onClick={()=>ctx.material(j,s.drawing,s.occurrence)}>{tr('零件进度追踪与登记|Part tracking & logging')} <IconArrowRight/></button>
     {s.p.hold?.index===j&&s.p.hold.unit===s.unit&&<button className="traceLaunch caution" onClick={()=>ctx.material(j,s.p.hold.drawing,s.p.hold.i,s.p.hold.first)}>{tr('定位缺件|Locate missing part')} · {s.p.hold.serial}</button>}
     <div className="routeList">{lot.list.map((step,i)=><button key={i} onClick={()=>set({node:i,journey:false})} className={(idx===i?'on ':'')+(lot.eta[i]<=s.day?'passed':'')}>
       <i/>{tr(ops[step]||stages[step])}<code>{label(lot.eta[i])}</code></button>)}</div>
@@ -161,67 +159,30 @@ export function Route({ctx}){
     <p className="footnote">{tr('示意路线。各日期为按台序分配的日末估算。同日内仅表示工艺先后。|Illustrative routes. Day-end estimates by FIFO. Same-day steps indicate sequence only.')}</p>
   </>
 }
-import {CutOffice} from './ShopCut'
-import {WeldOffice} from './PlantWeld'
-import {OfficeMenu,TableEntry,OfficeWorkspace,MeetingAction,OfficeNavigation} from './Coordination'
+import {OfficeMenu,OfficeWorkspace,MeetingAction,OfficeNavigation} from './Coordination'
 import {desks} from './coordination'
-import {PlantInbox} from './EngineeringExchange'
-import {OfficeLink,ShiftStudy} from './EngineeringFloor'
+import {ShiftStudy} from './EngineeringFloor'
 function Office({ctx}){
-  const {s,tr,set,go,trace,receipts}=ctx,{week}=s
+  const {s}=ctx
   if(s.dispatchBatch&&ctx.engineering.release)return <ShiftStudy ctx={ctx}/>
-  if(s.officeDesk>=0)return <OfficeWorkspace ctx={ctx}/>
-  const {promise,days}=week
-  const ready=days.at(-1).kits
-
-  return <>
-    <div className="plantMission"><span>{tr('七日生产协调|Weekly coordination')}</span>
-      <b className={s.changed?'trial':''}>{tr(s.changed?'试排方案|Trial plan':'当前排产|Active plan')}</b></div>
-    <div className="plantSummary">
-      {[
-        ['整机齐套|Kits',ready,()=>trace(WHOLE)],
-        ['预计完工|Output',week.output,()=>go(2,3)],
-        ['按期签收|On time',promise.received,()=>receipts()]
-      ].map(([title,n,action])=><button key={title} onClick={action}><small>{tr(title)}</small>
-        <span><b>{n}</b> / {week.total}</span></button>)}
-    </div>
-    <button className={'plantException'+(promise.gap?' risk':'')} onClick={()=>receipts(promise.first||week.total)}>
-      {promise.gap?<IconAlertTriangle/>:<IconCheck/>}
-      <span>{promise.gap?promise.gap+tr(' 台预计无法按期签收| units at risk'):tr('预计全部按期签收|All on time')}
-        <small>{promise.gap?tr('首台待协调工单|First at risk')+' · '+codeOf(promise.first):tr('查看签收计划|Review receipt plan')}</small></span><IconChevronRight/>
-    </button>
-    <button className="officeTimeline" onClick={()=>{go(0);set({rail:true,fold:false})}}>
-      <IconTimeline/>
-      <span><b>{tr('产量时间轴 · 全厂按日演进|Output timeline · Daily plant view')}</b>
-        <small>{tr('在全厂鸟瞰中对比历史实绩与未来七日待焊堆垛及发运|Inspect past & 7-day queues and staged rigs on the factory map')}</small></span>
-      <IconArrowUpRight/>
-    </button>
-    <FlowEntry ctx={ctx}/>
-    <PilotInbox ctx={ctx} compact/>
-    <TableEntry ctx={ctx}/>
-    <CutOffice ctx={ctx} compact/>
-    <WeldOffice ctx={ctx} compact/>
-    <OfficeMenu ctx={ctx}/>
-    <OfficeLink ctx={ctx}/>
-    <PlantInbox ctx={ctx}/>
-  </>
+  return s.officeDesk>=0?<OfficeWorkspace ctx={ctx}/>:<OfficeMenu ctx={ctx}/>
 }
 export function BusinessDesk(ctx){
   const {s,set,go,tr,apply,restore,choose,start}=ctx,route=s.tab===4,office=s.tab===2
   const workspace=office&&!s.dispatchBatch&&s.officeDesk>=0
   const table=workspace&&s.officeDesk===3,task=workspace&&s.officeTask
-  const deskTitle=task==='cut'?'下料工单|Plate orders':task==='weld'?'滑轮架焊接改善|Frame welding':desks[s.officeDesk]
-  const showActions=!workspace||(!task&&(table?!!s.meeting:s.changed))
-  return <aside className={'desk business'+(workspace?' coordDesk':'')} hidden={!!s.fold}>
-    <HudTitle s={s} set={set} tr={tr} title={tr(s.consignment?'签收核验|Receipt review':s.audit?'方案核验|Verify decisions':s.routing?'产线执行|Line execution':s.passport?'物料在线|Material trace':route?'工单追踪|Order trace':office?s.dispatchBatch?'混单排产|Batch scheduling':workspace?deskTitle:'制造办公室|Plant office':'计划与仿真|Planning')}/>
+  const deskTitle=task==='impact'?'异常影响 · 备料核查|Incident parts check':task==='cut'?'下料工单|Plate orders':task==='weld'?'滑轮架焊接改善|Frame welding':desks[s.officeDesk]
+  const showActions=!office||workspace&&!task&&(table?!!s.meeting:s.changed)
+  return <aside className={'desk business'+(office&&!s.dispatchBatch?' coordDesk':'')} hidden={!!s.fold}>
+    <HudTitle s={s} set={set} tr={tr} title={tr(s.consignment?'交付签收检查|Delivery check':s.audit?'方案效果对比|Compare options':s.routing?'产线进度|Line progress':s.passport?'零件追踪|Part trace':route?'工单追踪|Order trace':office?s.dispatchBatch?'多订单合并排产|Mixed orders':workspace?deskTitle:'制造办公室|Plant office':'计划与仿真|Planning')}/>
     {workspace&&<OfficeNavigation ctx={ctx}/>}
     <div className="scroll" key={workspace?"desk"+s.officeDesk+(task||(table?s.meeting?.phase??"start":"")):s.dispatchBatch?"batch":s.consignment?s.confirmation?"receiptOutcome":"receipt":s.audit?"audit":s.routing||(s.passport?"passport":s.tab)}>{s.consignment?<ReceiptDesk ctx={ctx}/>:s.audit?<DecisionHud ctx={ctx}/>:s.routing?<LineHud ctx={ctx}/>:s.passport?<MaterialHud ctx={ctx}/>:route?<Route ctx={ctx}/>:office?<Office ctx={ctx}/>:<Outlook ctx={ctx}/>}</div>
-    <div className="deskFoot" hidden={!!s.dispatchBatch||!showActions}>
+    {!s.dispatchBatch&&showActions&&<div className="deskFoot">
       {table&&!task&&<MeetingAction ctx={ctx}/>}
       {s.consignment&&s.proposal&&<ApplyTrial ctx={ctx}/>}
       {!table&&!route&&!s.audit&&!(s.consignment&&s.proposal)&&<div className="choices"><button disabled={!s.changed} onClick={restore}>{tr('撤销试改|Revert')}</button><button disabled={!s.changed} onClick={apply}>{tr(s.changed?office?'应用正式排产|Apply schedule':'应用到本次模拟|Apply locally':'方案已应用|Applied')}<IconCheck/></button></div>}
-      {!workspace&&!s.dispatchBatch&&!(s.consignment&&s.proposal)&&<button className="cta" onClick={()=>s.consignment?set({consignment:false,dispatchView:false,routePlay:false,routeU:0}):s.audit?set({audit:null}):s.routing?go(2,2):s.passport?ctx.trace(s.selected):route?choose(s.selected):office?go(2,3):go(0)}>{tr(s.consignment||s.audit?'返回七日预测|Back to forecast':s.routing?'返回制造办公室|Back to office':s.passport?'返回工单追踪|Back to order':route?'查看产品设计|Design model':office?'查看排产与交付预测|Review delivery forecast':'返回工厂查看|View factory')}<IconArrowRight/></button>}
-    </div>
+      {!office&&!(s.consignment&&s.proposal)&&<button className="cta" onClick={()=>s.consignment?set({consignment:false,dispatchView:false,routePlay:false,routeU:0}):s.audit?set({audit:null}):s.routing?go(2,2):s.passport?ctx.trace(s.selected):route?choose(s.selected):go(0)}>{tr(s.consignment||s.audit?'返回七日预测|Back to forecast':s.routing?'返回制造办公室|Back to office':s.passport?'返回工单追踪|Back to order':route?'查看产品设计|Design model':'返回工厂查看|View factory')}<IconArrowRight/></button>}
+    </div>}
   </aside>
 }
 export function answer(question,s,tr){
@@ -234,7 +195,7 @@ export function answer(question,s,tr){
     const best=s.p.priority?null:recoveryStudy(s.p,s.option,w,s.limits||limits).best
     const plan=best?.w.promise||w.promise,a=plan.allocation
     const unserved=plan.rows.filter(r=>!r.onTime&&r.finish&&r.finish<plan.due).map(r=>r.unit)
-    return {msg:tr(best?.title||'已带入试算|Applied simulation')+' · ¥'+a.spend.toLocaleString('en-US')+
+    return {msg:tr(best?.title||'已带入模拟|Applied simulation')+' · ¥'+a.spend.toLocaleString('en-US')+
       '\n'+tr('按期签收|On time')+' '+w.promise.received+' → '+plan.received+' / '+w.total+
       '\n'+tr('加急|Express')+' '+a.units.length+'　'+serialRanges(a.units)+
       (unserved.length?'\n'+tr(a.capped?.includes('slots')?'车位不足|Slots exhausted':'预算或方案限制|Budget or policy limit')+' · '+serialRanges(unserved):'')+
@@ -300,7 +261,7 @@ export function Engineer({ctx,close}){
     <div className="scroll"><p className="footnote">{tr('本地规则问答 · 调用同一预测和仿真结果|Local rules · shared forecast and simulation')}　{s.revision}</p>
       <h3>{request||tr('未来七天能签收多少台？|How many receipts in seven days?')}</h3>
       <p className="reply">{r.msg}</p>
-      {r.action&&<button className="wide" onClick={act}>{tr(r.action==='receipts'?'打开签收核验|Check receipts':r.action==='trace'?'追踪这台整机|Trace rig':r.action==='compare'?'预览该方案|Preview scenario':'查看七日推演|Open forecast')}<IconArrowRight/></button>}
+      {r.action&&<button className="wide" onClick={act}>{tr(r.action==='receipts'?'打开交付签收检查|Check receipts':r.action==='trace'?'追踪这台整机|Trace rig':r.action==='compare'?'预览该方案|Preview scenario':'查看七日推演|Open forecast')}<IconArrowRight/></button>}
       <div className="prompts">{['七日交付情况|Forecast delivery','哪些工单值得加急？|Which orders need express?','瓶颈在哪里？|Where is the bottleneck?','比较调整方案|Compare options','预测误差多大？|Forecast error?',codeOf(s.unit)].map(name=><button key={name} onClick={()=>ask(tr(name))}>{tr(name)}</button>)}</div>
     </div>
     <form onSubmit={e=>{e.preventDefault();if(q.trim()){ask(q.trim());input('')}}}><input value={q} maxLength={160} placeholder={tr('输入问题或工单号|Ask or enter rig ID')} onChange={e=>input(e.target.value)}/><button aria-label={tr('发送|Send')}><IconSend/></button></form>

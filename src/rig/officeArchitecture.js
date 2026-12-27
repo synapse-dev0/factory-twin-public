@@ -26,7 +26,18 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
     return mesh
   }
   const rug=(mat,x,z,w,d)=>floorCover(box(p,mat,x,-.011,z,w,.022,d))
-  const stripe=(a,b,mat=brass)=>band(mat,a,b,.002,.003,.027)
+  const stripMat=c=>{
+    const m=material(c).clone()
+    m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1
+    finish.owned.add(m)
+    return m
+  }
+  const brassStrip=stripMat(brass),jointStrip=stripMat(0x96a1a5)
+  const stripe=(a,b,mat=brassStrip)=>{
+    const m=band(mat,a,b,.0035,.003,.034)
+    m.castShadow=false
+    return m
+  }
   const textile=(i,tint)=>{
     const m=weave[i].clone();m.color.setHex(tint);return m
   }
@@ -70,7 +81,10 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
   rug(tile,4.47,-4.70,2.25,9.40)
   for(let j=-17;j<=17;j++){
     const x=j*1.5
-    if(x< -6.3||x>3.4)box(p,0x8a979b,x,.001,1.3,.014,.002,2.36)
+    if(x< -6.3||x>3.4){
+      const seam=box(p,jointStrip,x,.0025,1.3,.024,.002,2.36)
+      seam.castShadow=false
+    }
   }
   for(const z of [.12,2.48]){
     stripe([-25.94,z],[-6.6,z]);stripe([3.36,z],[25.94,z])
@@ -89,8 +103,29 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
   rug(slateBlue,19.18,6.72,7.65,8.14)
   rug(slateBlue,24.36,4.91,2.67,4.53)
   for(const [x,z,w,d] of [[-7.47,-10.86,8.96,5.97],[1.5,-11.68,8.85,4.54],[9.4,-11.46,6.8,4.6]])rug(weave[1],x,z,w,d)
-  for(let j=0;j<9;j++)stripe([15.55+j*.85,2.83],[15.55+j*.85,10.6],0x506670)
-  for(let j=0;j<10;j++)stripe([15.56,2.85+j*.86],[22.9,2.85+j*.86],0x506670)
+  // Single mipmapped raised-floor grid overlay to avoid coplanar strip Z-fighting.
+  const gridTex=texture(256,256,g=>{
+    g.clearRect(0,0,256,256)
+    g.strokeStyle='rgba(96,128,140,0.48)'
+    g.lineWidth=8
+    g.strokeRect(4,4,248,248)
+  })
+  gridTex.wrapS=gridTex.wrapT=T.RepeatWrapping
+  gridTex.repeat.set(8.68,9.03)
+  gridTex.minFilter=T.LinearMipmapLinearFilter
+  gridTex.generateMipmaps=true
+  gridTex.anisotropy=8
+  const gridMat=new T.MeshStandardMaterial({
+    map:gridTex,transparent:true,depthWrite:false,roughness:.85,metalness:.04,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+  })
+  finish.owned.add(gridTex);finish.owned.add(gridMat)
+  const raisedGrid=new T.Mesh(new T.PlaneGeometry(7.38,7.77),gridMat)
+  raisedGrid.name='Raised floor grid'
+  raisedGrid.rotation.x=-pi/2
+  raisedGrid.position.set(19.23,.0035,6.72)
+  raisedGrid.receiveShadow=true;raisedGrid.castShadow=false
+  p.add(raisedGrid)
   for(const [x,z] of [[-9.39,.06],[-9.39,-7.7],[5.83,-8.7],[5.83,.1],[8.24,10.61],[-8.32,13.55],[-25.61,2.7],[25.57,2.54],[15.42,-8.6]]){
     box(p,0xbdc6c4,x,1.7,z,.48,3.4,.48)
     box(p,trim,x,.136,z,.51,.27,.51)
@@ -109,9 +144,13 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
     for(let i=0;i<=n;i++)box(p,trim,a[0]+(b[0]-a[0])*i/n,h/2,a[1]+(b[1]-a[1])*i/n,.057,h,.057)
   }
   function battens(x,z,w,h=3.14){
-    const n=Math.ceil(w/.154)
-    box(p,ink,x,h/2,z,w,h,.102)
-    for(let i=0;i<n;i++)box(p,oak,x-w/2+(i+.5)*w/n,h/2,z+.077,.084,h,.097)
+    const n=Math.max(2,Math.round(w/.28))
+    const bw=(w/n)*.64
+    box(p,0x3a4950,x,h/2,z,w,h,.102)
+    for(let i=0;i<n;i++){
+      const s=box(p,oak,x-w/2+(i+.5)*w/n,h/2,z+.077,bw,h,.097)
+      s.castShadow=false
+    }
     box(p,warm,x,h-.074,z+.138,w,.024,.033)
   }
   function credenza(x,z,w,colour=slate){
@@ -267,7 +306,10 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
   partition([11.23,.06],[15.41,.06],1.6)
   // Quiet backing for the freestanding review display.
   box(p,ink,10.68,1.595,-8.66,3.91,3.19,.114)
-  for(let j=-14;j<=14;j++)box(p,slate,10.68+j*.133,1.595,-8.585,.115,3.19,.049)
+  for(let j=-7;j<=7;j++){
+    const s=box(p,slate,10.68+j*.255,1.595,-8.585,.215,3.19,.049)
+    s.castShadow=false
+  }
   credenza(10.68,-8.25,3.85)
   credenza(7.53,-8.47,2.12,ivory)
   binders(6.63,-8.43,9)
@@ -348,9 +390,11 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
       band(steel,start,end,2.94,.11,.142)
       band(warm,polar(a,4.55),polar(b,4.55),2.882,.035,.032)
       if(j<6){
-        for(let k=0;k<3;k++){
-          const angle=a+s*k*.029,[x,z]=polar(angle,4.555)
-          box(p,oak,x,1.43,z,.064,2.855,.104).rotation.y=-angle
+        for(let k=0;k<2;k++){
+          const angle=a+s*(k+.5)*.0435,[x,z]=polar(angle,4.555)
+          const slat=box(p,oak,x,1.43,z,.115,2.855,.104)
+          slat.rotation.y=-angle
+          slat.castShadow=false
         }
       }else if(j%3===0)box(p,graphite,start[0],1.48,start[1],.082,2.97,.082)
     }
@@ -381,7 +425,26 @@ export function* furnishOffice({parent,finish,box,cyl,pod,link,glass,warm,ice,sc
   planter(-2.42,-6.95,.408)
   // Coffee counter overlooking a recessed timber sky terrace. The parapet
   // follows the open edge instead of enclosing the entire foreground.
-  for(let n=0;n<23;n++)box(p,oak,0,-.064,7.04+n*.157,15.94,.121,.153)
+  const deckTex=texture(512,512,g=>{
+    g.fillStyle='#c4a27b';g.fillRect(0,0,512,512)
+    const rows=8,h=512/rows
+    for(let r=0;r<rows;r++){
+      g.fillStyle=r%2?'#bf9c75':'#c9a984'
+      g.fillRect(0,r*h,512,h)
+      g.fillStyle='rgba(88,60,38,0.28)'
+      g.fillRect(0,r*h,512,3)
+      g.fillStyle='rgba(240,224,200,0.14)'
+      g.fillRect(0,r*h+3,512,2)
+    }
+  })
+  deckTex.wrapS=deckTex.wrapT=T.RepeatWrapping
+  deckTex.repeat.set(4,3)
+  deckTex.minFilter=T.LinearMipmapLinearFilter
+  deckTex.generateMipmaps=true
+  deckTex.anisotropy=8
+  const deckMat=new T.MeshStandardMaterial({map:deckTex,roughness:.48,metalness:.025})
+  finish.owned.add(deckTex);finish.owned.add(deckMat)
+  box(p,deckMat,0,-.064,8.767,15.94,.121,3.608)
   box(p,graphite,0,-.25,8.72,16.1,.23,3.8)
   box(p,steel,0,-.184,10.59,16.17,.084,.106)
   partition([-7.97,10.49],[7.97,10.49],1.12)

@@ -1,5 +1,7 @@
+import {DraftLink,structureOf} from './ManufacturingPanel'
 import {TrialAction} from './TrialHandoff'
-import React from 'react'
+import {revisionTag,techText} from './designPolicy'
+import React,{useMemo} from 'react'
 import {IconFileDescription,IconPlus,IconMinus,IconChevronLeft,IconChevronRight,IconChevronDown,IconSearch,IconBox,IconFocus2,IconHierarchy2,IconRulerMeasure,IconArrowRight,IconLayersIntersect,IconCheck,IconListCheck,IconCurrentLocation} from '@tabler/icons-react'
 import {models} from './engineeringBatch'
 import {done,dependencies} from './engineeringProjects'
@@ -7,7 +9,7 @@ import {processBranches} from './processCatalog'
 import {mm} from './processPlan'
 import {inspectionSize,finishNames,measureName,processAudit} from './processReview'
 import {Modes,ProcessInspector} from './ProcessInspector'
-import {Choices,rev} from './TeamStudies'
+import {Choices} from './TeamStudies'
 import {PlateAnnotations} from './PlateAnnotations'
 import {HudOpen,HudTitle,WorkbenchBack} from './Hud'
 import {PlateView} from './DesignCheck'
@@ -66,7 +68,7 @@ function StockSection({plan,tr}){
   </div>
 }
 
-function Settings({plan,r,tr,patch,bore,pickBore,seek}){
+function Settings({plan,r,tr,patch,lockStep,bore,pickBore,seek}){
   const {op,settings:p,beforeHoles,stockSize,radial,drawing}=plan
   const {part,row}=r
   const holeRow=(label,[x,y,a],i)=><button key={i} className="pwRow pwHole" aria-pressed={i===bore} onClick={()=>pickBore(i)}>
@@ -136,8 +138,8 @@ function Settings({plan,r,tr,patch,bore,pickBore,seek}){
     <h4>{tr('定位基准|Locating datums')}</h4>
     <Choices tr={tr} label="定位基准|Locating datums" values={[row.holes.length>1?'底面与两孔|Face & two bores':'单孔和侧边|Bore & edge','底面与两边|Face & edges']} value={+p.edgeDatum} select={v=>patch({edgeDatum:!!v})}/>
     {p.edgeDatum?<p>{tr('底面支承，长边设两个挡块，端边设一个挡块。|Support the underside, with two stops on the long edge and one on the end.')}</p>:
-      row.holes.slice(0,2).map((h,i)=>holeRow('定位孔|Datum bore',h,i))}
-    <h4>{tr('装夹要求|Clamp setting')}<span>{p.clamped?4:0} / 4</span></h4>
+      drawing.holes.slice(0,2).map((h,i)=>holeRow('定位孔|Datum bore',h,i))}
+    <h4>{tr('装夹要求|Clamp setting')}<span>{lockStep??(p.clamped?4:0)} / 4</span></h4>
     <Choices tr={tr} label="装夹状态|Clamp state" values={['打开夹具|Open fixture','锁紧夹具|Lock fixture']} value={+p.clamped} select={v=>patch({clamped:!!v})}/>
     <h4>{tr('施焊方式|Welding method')}</h4>
     <Choices tr={tr} label="施焊方式|Welding method" values={['单侧施焊|One side','双侧协同|Two sides']} value={+p.paired} select={v=>patch({paired:!!v})}/>
@@ -184,10 +186,11 @@ function DrawingTree({branches,filtered,review,edit,part,select,tr,locate}){
           {items.map((item,j)=>{
             const row=item.part
             return <React.Fragment key={row.id}>
-              {row.section!==items[j-1]?.part.section&&<h4>{tr(row.section)}</h4>}
-              <button className="pwPart bomRow" aria-pressed={part.id===row.id} onClick={()=>select(item)}>
+              {(item.groupName||row.section)!==(items[j-1]?.groupName||items[j-1]?.part.section)&&<h4>{tr(item.groupName||row.section)}</h4>}
+              <button className="pwPart bomRow" disabled={!!item.bought} aria-pressed={part.id===row.id} onClick={()=>select(item)}>
                 <span>{tr(row.label)}<code>{row.id}</code></span>
-                {!item.reference&&(done(item.p,1)?<IconCheck aria-label={tr('已确认|Confirmed')}/>:
+                {item.bought&&<small>{tr('外购引用|Purchased')} × {row.qty||1}</small>}
+                {!item.reference&&!item.bought&&(done(item.p,1)?<IconCheck aria-label={tr('已确认|Confirmed')}/>:
                   <small>{tr(item.p.returned===1?'退回修订|Returned':dependencies(item.p,1).length?'待设计签发|Awaiting issue':'待办|Ready')}</small>)}
               </button>
             </React.Fragment>
@@ -268,6 +271,7 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
   const seek=(id,tab=null)=>seekProcess(steps.findIndex(step=>step.id===id),false,tab)
   const checks=processAudit(r,plan)
   const verify=()=>{
+    ctx.learn?.('done',1)
     const conflict=checks.find(a=>a.issue&&a.id===op.id)||checks.find(a=>a.issue)
     if(conflict)seek(conflict.id,'verify')
     else edit({tab:'verify',card:false})
@@ -276,8 +280,9 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
   const query=review.filter?.trim().toLowerCase()
   const linked=catalog.filter(item=>!item.reference)
   const filtered=!!(query||review.tasksOnly)
-  const branches=processBranches(review.tasksOnly?linked:catalog,query)
-  const parts=branches.flatMap(branch=>branch.items)
+  const structured=useMemo(()=>structureOf(r,ctx.s.p,catalog,review.designTree),[model,ctx.s.p,catalog,review.designTree,r.source,part.id])
+  const branches=processBranches(review.tasksOnly?structured.filter(a=>!a.reference&&!a.bought):structured,query)
+  const parts=branches.flatMap(branch=>branch.items).filter(a=>!a.bought)
   const assembly=catalog.find(item=>item.part.id===part.id)?.assembly
   const jobIndex=parts.findIndex(a=>a.part.id===part.id)
   const page=dir=>choose(model,parts[jobIndex<0?(dir>0?0:parts.length-1):(jobIndex+dir+parts.length)%parts.length])
@@ -286,7 +291,7 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
   const locate=()=>filterBy({filter:'',tasksOnly:false,expandedAssembly:part.index,locate:(review.locate||0)+1})
   const choose=(m,item)=>{
     if(m===model&&item?.part.id===part.id)return edit({treeOpen:false})
-    const next={model:m,job:item?.p?.job,top:0,op:op.id,inspectorClosed:review.inspectorClosed,filter:m===model?review.filter:'',tasksOnly:review.tasksOnly}
+    const next={model:m,designTree:review.designTree,job:item?.p?.job,top:0,op:op.id,inspectorClosed:review.inspectorClosed,filter:m===model?review.filter:'',tasksOnly:review.tasksOnly}
     if(m===model&&filtered)next.collapsed=review.collapsed?.filter(index=>index!==item.part.index)
     if(item?.reference)next.reference=item.part
     const canFit=!item||(item.reference?!!(item.part.holes?.length||item.part.bores?.length):!item.p.source)
@@ -296,7 +301,7 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
   const bore=marks&&showHoles?review.bore:null
   const pickBore=i=>edit({bore:i===bore?null:i,dimension:'bores'})
   const setInspector=({fold})=>edit({inspectorClosed:fold})
-  const count=(filtered?parts.length+' / ':'')+catalog.length
+  const count=(filtered?parts.length+' / ':'')+structured.length
   return <>
     <div className="pwLeft" ref={teamData.panel}>
       <WorkbenchBack label={backLabel} caption={ctx.s.en&&backLabel==='Back to Process & Tooling'?'Back to Process':backLabel}
@@ -317,6 +322,8 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
             {models.map((name,i)=><option key={i} value={i}>{tr(name)}</option>)}
           </select><IconChevronDown/><small>{count} {tr('种|types')}</small>
         </label>
+        <div className="mpGates mpTree">{['制造清单|Manufacturing','设计清单|Design BOM'].map((label,i)=>
+          <button key={label} aria-pressed={!!review.designTree===!!i} onClick={()=>filterBy({designTree:!!i})}>{tr(label)}</button>)}</div>
         <DrawingTree key={[model,query,review.tasksOnly].join(':')} {...{branches,filtered,review,edit,part,tr,locate}} select={item=>choose(model,item)}/>
         <div className="bomTools">
           <button className="bomModified" aria-pressed={!!review.tasksOnly} onClick={()=>filterBy({tasksOnly:!review.tasksOnly})}
@@ -348,7 +355,7 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
         </svg>}
         {(plan.activeIssue||op.id==='fixture'||plan.sampling||review.tab==='verify'||['finish','size'].includes(op.id))&&
           <div className="pwSceneNote" data-alert={!!plan.activeIssue}>{tr(plan.activeIssue?
-            op.id==='fixture'?'夹具未锁紧|Fixture open':'加工余量不足|Insufficient stock':
+            op.id==='fixture'?(p.clamped?plan.activeIssue:'夹具未锁紧|Fixture open'):'加工余量不足|Insufficient stock':
             op.id==='fixture'?(p.paired?'双侧协同 · 两侧焊缝示意|Two sides · Both seams':'单侧施焊 · 单面焊缝示意|One side · Single seam'):
             plan.sampling?measureName(plan.method):review.tab==='verify'?'工序尺寸对照|Check operation size':finishNames(r,plan)[plan.settings.finishMethod])}
             {review.tab==='verify'&&!plan.activeIssue&&op.id!=='fixture'&&<b>{op.id==='stock'?drawing.L+' × '+drawing.W+' mm':
@@ -369,28 +376,32 @@ export function ProcessWorkbench({ctx,r,review,edit,patch,visit,teamData,backPan
     {review.inspectorClosed&&<HudOpen tr={tr} set={setInspector}/>}
     <aside className="desk pieceDesk designInspector pwRight" hidden={!!review.inspectorClosed} aria-label={tr('工艺与工装参数|Process and tooling parameters')}>
       <HudTitle tr={tr} title={tr('工艺与工装参数|Process & tooling')} set={setInspector}/>
-      <Modes {...{tr,review,edit,r,verify}}/>
+      <Modes {...{tr,review,edit,r,verify,seek}}/>
       <div className="scroll pwParams" key={r.key+(review.tab||'params')+(review.tab==='route'?'':op.id)}>
         <div className="changeTitle"><strong>{tr(part.label)}</strong><code>{part.id}</code></div>
-        <div className="partContext"><span>{tr(assembly)}</span><span>{tr(part.section)}</span><span>{rev(p.version)}</span></div>
+        <div className="partContext"><span>{tr(assembly)}</span><span>{tr(part.section)}</span><span>{revisionTag(p)}</span></div>
         <div className="pwBlueprint">
           <button aria-expanded={!!review.blueprint} onClick={()=>edit({blueprint:!review.blueprint})}>
             <IconFileDescription/>{tr('成品图纸|Design drawing')}<small>{tr('只读|Read only')}</small><IconChevronDown/>
           </button>
           {review.blueprint&&<>
+            {p.tech&&<p>{techText(r.base||part,p.tech,tr)}</p>}
             {r.row?<PlateView r={{...r,holes:r.row.holes}} tr={tr} bores/>:<PartComparison item={{current:part,preview:part}} tr={tr} readOnly/>}
             <div className="partMaterial"><span>{part.material}</span><span>{part.size} mm</span></div>
             {r.row&&<Row label={tr('成品孔径|Finished bores')}>{r.row.holes.map(h=>'Ø'+mm(2*h[2])).join(' · ')} mm</Row>}
           </>}
         </div>
-        <TrialAction ctx={ctx} from={1} r={r} visit={visit}/>
-        <ProcessInspector {...{ctx,r,plan,teamData,review,edit,visit,seek,verify,checks}}>
-          <Settings {...{r,tr,plan,patch,bore,pickBore,seek}}/>
+        <DraftLink {...{ctx,r,review,edit}}/>
+        {review.issue&&<div className="diContext">{review.issue} · {tr('现场暂停 · 修订并重新评审后回厂复验|Held · Revise and review before reinspection')}</div>}
+        {r.p.processFeedback&&<div className="diContext">{tr(r.p.processFeedback)}</div>}
+        {!['fixture','quality'].includes(review.tab)&&<TrialAction ctx={ctx} from={1} r={r} visit={visit}/>}
+        <ProcessInspector {...{ctx,r,plan,teamData,review,edit,visit,seek,verify,checks,patch,Adjustment}}>
+          <Settings {...{r,tr,plan,patch,bore,pickBore,seek}} lockStep={review.lockStep}/>
         </ProcessInspector>
       </div>
       <div className="deskFoot pwApproval">
         {review.reference?<><strong className="pwCyan">{tr('仅预览 · 未关联工程任务|Preview only · No linked task')}</strong>
-          <p>{tr('切换零件或退出后恢复原设置。|Leaving or changing parts restores the original settings.')}</p>
+          <p>{tr('本次会话内暂存，关联正式任务后需重新核对。|Session draft only. Recheck when assigned.')}</p>
           {review.tab!=='verify'&&r.block[1]&&<p role="status" className="prAlert">{tr(r.block[1])}</p>}
           {review.draft&&<button className="pwRestore" onClick={()=>edit({draft:null})}>{tr('恢复原设置|Reset')}</button>}</>:children}
         {r.source===0&&review.tab==='verify'&&<BlankingRequirements {...{tr,plan,r}}/>}

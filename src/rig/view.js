@@ -52,7 +52,7 @@ const cellGrade=[.82,.91,1,.97,.67,.72]
 const shadowSpan=[6.4,5.8,5.2,5.8,9.8,14]
 const framePosition=[-31,-16.1]
 const framePass=s=>!s.mxJob&&s.stage===2&&s.selected===6&&operation(2,6,s.u).op===1
-export const showsProjection=page=>page===1||page===3
+export const showsProjection=page=>page===1
 
 const tap=(el,click)=>{
   let start=null
@@ -490,8 +490,8 @@ export async function createWorld(host,zone,platePin,pins,read,actions,Renderer=
     if(s.office){
       if(s.officeDesk===3)return
       // Intersect the rear displays before the horizontal work surface.
-      for(const [i,x] of [.55,9,17.45].entries()){
-        if(hitBox(office[0]+x,5.17,office[1]-5.12,i===1?6:5,2.6,.56)){
+      for(const [i,[x,width]] of terminals.entries()){
+        if(hitBox(office[0]+x,5.16,office[1]-4.96,width,2.46,.22)){
           actions.desk?.(i)
           return
         }
@@ -611,6 +611,14 @@ export async function createWorld(host,zone,platePin,pins,read,actions,Renderer=
       const windowH=mobile&&s.panel?h*.48:h*.81
       const span=Math.max(station.span*h/windowH,(station.width||8.75)*h/width)
       return {look:focused.position.clone().add(vec(...station.look)),span,direction:vec(...station.eye).normalize(),fov:36,x:.5-center,y:mobile&&s.panel?.21:-.024,cover:0}
+    }
+    if(s.office&&terminals[s.officeDesk]){
+      // Frame the whole live board and the consoles below it, using only
+      // the part of the viewport not covered by controls.
+      const [x,breadth]=terminals[s.officeDesk],stack=mobile&&s.panel
+      const span=Math.max(stack?11.8:5.5,(breadth+1.6)*h/width)
+      return {look:vec(office[0]+x,5.94,office[1]-3.36),span,
+        direction:vec(0,s.officeDesk===1?.55:.39,1).normalize(),fov:35,x:.5-center,y:stack?.237:-.021,cover:0}
     }
     if(s.office&&s.officeDesk===3){
       // Look over the near row of seats, keeping the whole coordination
@@ -906,7 +914,7 @@ export async function createWorld(host,zone,platePin,pins,read,actions,Renderer=
     if((s.stage===2&&s.selected!==6||s.routing==='MM')&&!extra)requestBed()
     const zoom=s.stage>=0||!!s.work
     const key=[s.mxJob?.id,s.mxJob?.revision,s.stage,s.selected,s.work?.line,s.work?.b,s.work?.j,s.dispatchView,s.traveler?.serial,s.work?.parallel,s.work?.parallel&&[s.p.frameStop,s.p.weld],s.cutJob?.id,s.stage>=0?[s.p.length,s.p.hole,s.p.compact,s.p.slot,s.p.gap,s.p.edge,s.p.passes,s.p.feed].join('.'):''].join('/')
-    const view=[s.stage,k,s.page,s.top,s.page===0?false:s.flow,s.panel,s.tab,s.office&&s.officeDesk===3?'table':'',s.route?s.node:'',s.routing,s.branch,s.work?.j,s.parallel,s.dispatchView,s.viewed?.where,s.locate,s.chapter,s.selected===6&&zoom,s.stage===2&&s.selected===6&&!s.mxJob?operation(2,6,s.u).op:-1,zoom&&s.stage===2&&k===4?s.shot:'',s.mxJob?.id].join('/')
+    const view=[s.stage,k,s.page,s.top,s.page===0?false:s.flow,s.panel,s.tab,s.office?s.officeDesk??-1:'',s.route?s.node:'',s.routing,s.branch,s.work?.j,s.parallel,s.dispatchView,s.viewed?.where,s.locate,s.chapter,s.selected===6&&zoom,s.stage===2&&s.selected===6&&!s.mxJob?operation(2,6,s.u).op:-1,zoom&&s.stage===2&&k===4?s.shot:'',s.mxJob?.id].join('/')
     if(oldKey!==key){
       drop()
       if(s.dispatchView){
@@ -1244,10 +1252,6 @@ export async function createWorld(host,zone,platePin,pins,read,actions,Renderer=
     floors.flow((s.flow||layer===2)&&!s.dispatchView&&!zoom&&!s.office&&!s.route)
     floors.schedule(shiftView)
     const cargo=fleet(studying||layer===2,s)
-    if(pins[21]){
-      if(cargo)projectPin(pins[21],vec(cargo.x,1.7,cargo.z),camera)
-      else pins[21].style.visibility='hidden'
-    }
     floors.inside(controls.target,zoom?ease(55-camera.position.distanceTo(controls.target),0,42):0)
     floors(shiftView?s.hours*3600:clock,camera,1,work,clock)
     inside(camera.position)
@@ -1290,6 +1294,10 @@ export async function createWorld(host,zone,platePin,pins,read,actions,Renderer=
       const anchor=aerial?vec(...bayMarkers[i]):vec(x,6,z)
       projectPin(pins[i],s.route?vec(...point):anchor,camera)
     }
+    if(pins[21]){
+      if(cargo)projectPin(pins[21],vec(cargo.x,1.7,cargo.z),camera)
+      else pins[21].style.visibility='hidden'
+    }
     if(s.work?.parallel)station.anchors.forEach((v,j)=>{
       const el=pins[22+j]
       if(!el)return
@@ -1300,7 +1308,7 @@ export async function createWorld(host,zone,platePin,pins,read,actions,Renderer=
     projectPin(pins[6],vec(...officePoint),camera)
     if(s.office&&s.chapter==null){
       const [x,z]=office
-      terminals.forEach(([dx,y,dz],i)=>projectPin(pins[16+i],vec(x+dx,y,z+dz),camera))
+      terminals.forEach(([dx],i)=>projectPin(pins[16+i],vec(x+dx,7.79,z-4.90),camera))
       projectPin(pins[27],vec(x+9,5.84,z+1.12),camera)
     }
     if(aerial&&!trip)updateLabels(pins,w,h,s.en)

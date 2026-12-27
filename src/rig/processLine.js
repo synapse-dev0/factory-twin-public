@@ -2,6 +2,7 @@ import * as T from 'three'
 import {group,box,shaft,tube,decal,mesh,side,bolts,lamp} from '../workshop'
 import {robot} from '../manipulator'
 import {cuttingSpindle} from './machineTools'
+import {shopSequence} from './manufacturing'
 import {stationOf} from './departmentTasks'
 import {plateBlank} from './processTooling'
 import {partMaterial} from './productFinish'
@@ -10,7 +11,7 @@ const titles=['Profile cutter','Deburring head','Weld positioner','Machining cen
 const pitch=.764
 export function stationX(r,i){
   const live=r.cycle.filter(Boolean).length
-  return (r.cycle.slice(0,i).filter(Boolean).length-(live-1)*.5)*pitch
+  return (shopSequence(r.p).filter(j=>r.cycle[j]).indexOf(i)-(live-1)*.5)*pitch
 }
 
 function baseFrame(p,m){
@@ -320,7 +321,8 @@ function station(bay,m,id,compact){
   status.name='Station light '+id
   const badge=n=>decal(bay,'0'+n,0,.093,.517,.099,.053,'#e2edef','front','#223443')
   const number=badge(id+1),short=id>3?badge(id):null
-  return {bay,status,part,number,short,updates}
+  const alternate=(id===2||id===3)?badge(id===2?4:3):null
+  return {bay,status,part,number,short,alternate,updates}
 }
 
 function vehicle(line,m,compact){
@@ -392,6 +394,10 @@ export function processLine(line,m,compact,contact,paint){
       if(!b.bay.visible)continue
       b.bay.position.x=stationX(r,id)
       if(b.short){b.short.visible=!r.cycle[3];b.number.visible=!b.short.visible}
+      if(b.alternate){
+        b.alternate.visible=!r.p.afterWeld&&!!r.cycle[3]
+        b.number.visible=!b.alternate.visible
+      }
       b.status.material=id===r.bottleneck?m.glow:id===focus?m.green:m.base
       for(const move of b.updates)move(t+(extra?2.8:0),stock,r.p.paired)
     }

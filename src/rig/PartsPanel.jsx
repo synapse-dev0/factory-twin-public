@@ -8,6 +8,7 @@ import {codeOf} from './horizon'
 import {projectCodes} from './engineeringBatch'
 import {profileStats} from './blankPlan'
 import {PartActions,DesignChange,DesignList,DesignInspector,OccurrencePicker} from './ProductWorkbench'
+import {revisionTag} from './designPolicy'
 import {designSize,designSpec} from './workbench'
 export function download(name,rows){
   const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
@@ -38,7 +39,7 @@ export function ProfileDrawing({row,tr}){
 }
 function detailRoute(row,tr){
   if(row.outline)return tr('下料图 → 套料 → 切割 → 组焊|Drawing → Nest → Cut → Weld')
-  if(row.process===standard||row.process===sourced)return tr('配套采购 → 到货检验 → 齐套装配|Supply → Inspect → Kit & fit')
+  if(row.process===standard||row.process===sourced)return tr('配套采购 → 到货检验 → 零件备齐后装配|Supply → Inspect → Kit & fit')
   return tr('毛坯准备 → 机加工 → 尺寸复核 → 装配|Blank → Machine → Inspect → Fit')
 }
 export function exportProductBook(s,tr){
@@ -47,11 +48,11 @@ export function exportProductBook(s,tr){
   const revision=v=>{
     if(!s.productDesk)return s.revision
     const study=s.designBook.changes.get(v.id)?.study
-    return study?'R'+String(study.p.version).padStart(2,'0'):''
+    return study?revisionTag(study.p):''
   }
   download(code+'-'+(s.productDesk?'Design':s.revision)+'-BOM',[
     [s.productDesk||machine?'Model':'Order','Revision','Assembly','Group','Part','Description','Qty','Material','Dimensions mm','Design parameters','Route','Simulation'],
-    ...names.flatMap((label,j)=>(machine?.groups[j]||assemblyBook(j,s.p)).map(v=>[code,revision(v),tr(label),tr(v.section),v.id,tr(v.label),v.qty,v.material,designSize(v,s.designBook),designSpec(v,s.designBook,tr),tr(v.process),tr('示例|Sample')]))])
+    ...names.flatMap((label,j)=>(machine?.groups[j]||assemblyBook(j,s.p)).map(v=>[code,revision(v),tr(label),tr(v.section),v.id,tr(v.label),v.qty,s.designBook?.changes.get(v.id)?.current.material||v.material,designSize(v,s.designBook),designSpec(v,s.designBook,tr),tr(v.process),tr('示例|Sample')]))])
 }
 export function PartsPanel(ctx){
   const {s,tr,set,edit,choose,inspectPart,pickPiece,prepare,trace}=ctx

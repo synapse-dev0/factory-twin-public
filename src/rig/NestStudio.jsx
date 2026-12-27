@@ -238,7 +238,7 @@ export function BlankDesk(ctx){
         <div className="choices">{['按排版顺序|Placement','就近切割|Nearest'].map((label,i)=><button key={i} className={+c.nearest===i?'on':''} onClick={()=>configure({nearest:!!i})}>{tr(label)}</button>)}</div>
         <Field p={s.p} edit={edit} field="feed" caption={tr('切割速度|Cut speed')} min={1.6} max={3.6} step={.1} unit="m/min"/>
         <div className="lineText">{tr('切割 / 空移|Cut / rapid')} <code>{one(board.cut/1000)} / {one(board.path.travel/1000)} m</code></div>
-        <p className="footnote">{tr('单件先内孔后外轮廓，点选工步定位刀路。按名义轮廓试算，不生成机床代码。|Holes before perimeter. Select a step to seek. Nominal paths only, no NC output.')}</p>
+        <p className="footnote">{tr('单件先内孔后外轮廓，点选工步定位刀路。按名义轮廓模拟，不生成机床代码。|Holes before perimeter. Select a step to seek. Nominal paths only, no NC output.')}</p>
         <div className="stepLog">{board.path.steps.map((v,j)=><button key={j} onClick={()=>set({nestPlay:false,scrub:v.end/board.path.seconds})}><code>{j+1}　{v.id}</code>{stepName(tr,v.idx)}<small>{one(v.length)} mm</small></button>)}</div>
       </details>}
       <details>
@@ -252,7 +252,7 @@ export function BlankDesk(ctx){
       <button className="wide" disabled={!changes} onClick={()=>configure({moves:{}})}><IconRotateClockwise/>{tr('恢复自动排版|Reset positions')} ({changes})</button>
       <button className="wide" disabled={!b.valid} onClick={()=>writeList(s,tr)}><IconDownload/>{tr('导出排版与刀路清单|Export layout & paths')}</button>
       {!s.ncDesk&&<button className="wide" onClick={()=>set({reference:true,selected:4,nestPlay:false})}>{tr('查看中桅杆单班参考方案|Mast shift reference')} <IconArrowRight/></button>}
-      <p className="footnote">{tr('试算使用共享切割机，未关联板件按已备齐处理。实际产能还受设备、物流和焊接限制。|Linked jobs share a bed. Unlinked blanks are assumed ready. Other stations and transport may constrain output.')}</p>
+      <p className="footnote">{tr('模拟使用共享切割机，未关联板件按已备齐处理。实际产能还受设备、物流和焊接限制。|Linked jobs share a bed. Unlinked blanks are assumed ready. Other stations and transport may constrain output.')}</p>
     </div>
     <div className="deskFoot">
       <div className="choices">

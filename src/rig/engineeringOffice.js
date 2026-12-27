@@ -11,7 +11,8 @@ import {officeDisplays} from './officeDisplays'
 
 // Local metres on the second floor of the front building. The model is
 // never swapped for a room image; the same fit-out is visible from the yard.
-export const terminals=[[.58,4.76,5.65],[9,4.76,5.65],[17.42,4.76,5.65]]
+// Share the real wall extents with hit testing, labels and camera framing.
+export const terminals=[[.52,6.68,'kits'],[9,8.05,'schedule'],[17.48,6.68,'shift']]
 export function engineeringOffice(fit,plant){
   // Keep the office shader off the campus and workshop material library.
   const m={alloy:plant.alloy.clone(),iron:plant.iron.clone(),amber:plant.amber.clone()}
@@ -59,7 +60,7 @@ export function engineeringOffice(fit,plant){
   // Each wing has its own live board. The schedule is readable across the
   // meeting table. Leave a clear sightline through both ends of the aisle.
   const seats=[],briefing=[]
-  for(const [x,w,kind] of [[.52,6.68,'kits'],[9,8.05,'schedule'],[17.48,6.68,'shift']]){
+  for(const [x,w,kind] of terminals){
     const central=kind==='schedule',h=central?2.4:2.16
     const trim=central?ice:lamp(0x99bed1,1.06)
     // Recessed return-air slots above the screen, below the cut line.

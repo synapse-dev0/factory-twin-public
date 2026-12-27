@@ -8,9 +8,9 @@ import {decisionStudy} from './decisions'
 import './factoryMap.css'
 
 const chain=[
- ['制造准备|Engineering',IconPencilRuler],
+ ['计划排产|Planning',IconPencilRuler],
  ['备料配送|Materials',IconTruckDelivery],
- ['生产执行|Production',IconTools],
+ ['车间生产|Shop floor',IconTools],
  ['整机装调|Assembly',IconAssembly],
  ['交付验证|Verification',IconChartLine]
 ]
@@ -20,10 +20,10 @@ function position(s){
   if(s.page===1)return [0,s.drill?'零件拆解|Parts':'产品设计|Design','design']
   if(s.page===3)return s.stage<0?[2,'生产车间|Shop floor','shop']:[s.stage===5?3:2,stages[s.stage],'step'+s.stage]
   if(s.routing)return [2,routesByLine[s.routing].name,'lines']
-  if(s.passport)return [1,'物料追溯|Trace','trace']
-  if(s.consignment)return [4,s.dispatchView?'主机出厂|Dispatch':'客户签收核验|Customer receipts','consignment']
-  if(s.audit)return [4,'方案核验|Compare','audit']
-  return [[0,'套料编程|Nesting','nest'],[0,'单日排产|Schedule','plan'],[0,'制造办公室|Office','office'],[4,'七日预测|Forecast','forecast'],[3,'工单追踪|Orders','kits']][s.tab]
+  if(s.passport)return [1,'零件追踪|Part trace','trace']
+  if(s.consignment)return [4,s.dispatchView?'主机出厂|Dispatch':'交付签收检查|Delivery check','consignment']
+  if(s.audit)return [4,'方案效果对比|Compare options','audit']
+  return [[0,'钢板下料|Plate stock','nest'],[0,'单日排产|Schedule','plan'],[0,'制造办公室|Office','office'],[4,'七日预测|Forecast','forecast'],[3,'工单追踪|Orders','kits']][s.tab]
 }
 // Preserve only location and selection on a return. Do not rewind the
 // production journal, applied configuration, language or order quantity.
@@ -49,7 +49,7 @@ export function MapControl({ctx}){
   </div>
 }
 export function FactoryMap({ctx,closeReview}){
-  const {tr,s,set,go,choose,trace,start,openLine,material,inspectPart}=ctx
+  const {tr,s,set,go,trace,start,openLine,material}=ctx
   const [here,place,key]=position(s)
   const w=s.sceneWeek||s.week,unit=s.unit,last=w.days.at(-1),code=codeOf(unit)
   const piece=s.passport
@@ -71,38 +71,36 @@ export function FactoryMap({ctx,closeReview}){
   }
   const risk=()=>{go(2,4);set({unit:w.firstRisk,selected:w.issue,day:7})}
   const openStage=n=>s.traveler&&paths[j].includes(n)?ctx.playPiece(s.traveler,n):start(n,0,true,n===5?WHOLE:paths[j].includes(n)&&!s.excavator&&s.selected!==WHOLE?j:stationPart[n])
-  const nest=()=>{go(2,0);if(piece?.row.outline)set({unit:piece.first});if(s.traveler)set({unit:s.traveler.first,occurrence:s.traveler.i})}
-  const design=()=>s.selected===WHOLE?choose(WHOLE):inspectPart(s.selected,s.traveler?.row||piece?.row||s.rows?.find(r=>r.id===s.drawing)||(s.blank?.index===s.selected?s.blank:undefined),s.occurrence)
   const route=()=>openLine(s.routing||lineOf(s.excavator?WHOLE:s.selected))
   const areas=[
     [
-      ['office','制造办公室|Office',()=>go(2,2)],['design','研发 · 产品与拆解|R&D · Design & parts',design],
-      ['nest','研发 · 套料编程|R&D · Nesting',s.traveler||piece?.row.outline||!ctx.visitCut?nest:()=>ctx.visitCut(true)],['plan','单日排产|Shift plan',()=>go(2,1)]
+      ['office','制造办公室|Office',()=>go(2,2)],
+      ['plan','单日排产|Shift plan',()=>go(2,1)]
     ],[
-      ['trace','追溯与报工|Trace & report',tracePiece],
+      ['trace','进度追踪与登记|Track & log',tracePiece],
       ['flow','AGV 配送|AGV trips',()=>{if(pending&&!pending.queued)ctx.showTrip(pending);else{go(0);set({layer:2})}}],
       ...(pending?[['receive','定位待签收件|Awaiting receipt',()=>material(pending.index,pending.drawing,pending.i,pending.first,null,pending)]]:[])
     ],[
       ['lines','并行产线|Parallel lines',route],...stages.slice(0,5).map((label,n)=>['step'+n,label,()=>openStage(n)])
     ],[
-      ['kits','工单与齐套|Order & kits',()=>{trace(WHOLE);set({day:7})}],
+      ['kits','工单与备料|Orders & parts',()=>{trace(WHOLE);set({day:7})}],
       ['step5','主机装调|Fit rig',()=>openStage(5)],['test','整机检查|Final check',()=>start(5,4,true,WHOLE)]
     ],[
       ['forecast','七日预测|Forecast',()=>go(2,3)],
       ...(w.gap?[['risk','首台未完工|First unfinished',risk]]:[]),
-      ['consignment','客户签收核验|Customer receipts',()=>ctx.receipts(unit)],['audit','措施对比与核验|Compare & verify',audit]
+      ['consignment','交付签收检查|Delivery check',()=>ctx.receipts(unit)],['audit','方案效果对比|Compare options',audit]
     ]
   ]
   const programs=Object.keys(s.p.programs||{}).length
   const detail=[
-    programs?tr(`已关联 ${programs} 组套料任务|${programs} nesting jobs linked`):tr('图纸与排版决定切割工时|Layouts set cutting time'),
-    tickets.length?tr(`${tickets.length} 件待签收，影响齐套|${tickets.length} pending receipts`):tr('领料、分拣、配送至线边|Stock to line buffer'),
-    tr(`七日末待焊 ${last.waiting} 套|${last.waiting} kits waiting for weld`),
-    tr(`${code} 预计齐套 ${kits} / 10|${code} · ${kits} / 10 ready`),
-    w.promise.gap?tr(`签收缺 ${w.promise.gap} 台 · ${codeOf(w.promise.first)}|Receipt gap ${w.promise.gap} · ${codeOf(w.promise.first)}`):tr('预计全批按期签收|Batch on time')
+    programs?tr(`已关联 ${programs} 组下料任务|${programs} cut jobs linked`):tr('统筹整批排程、班组负荷与交期|Coordinates batch plan, load & delivery'),
+    tickets.length?tr(`${tickets.length} 件待收料，影响备齐|${tickets.length} pending receipts`):tr('领料、分拣、配送至线边|Stock to line buffer'),
+    tr(`第 7 天仍积压待焊 ${last.waiting} 套|${last.waiting} kits waiting for weld`),
+    tr(`${code} 预计备齐 ${kits} / 10|${code} · ${kits} / 10 ready`),
+    w.promise.gap?tr(`可能延期 ${w.promise.gap} 台 · ${codeOf(w.promise.first)}|Receipt gap ${w.promise.gap} · ${codeOf(w.promise.first)}`):tr('预计全批按期签收|Batch on time')
   ]
-  const focus=key==='trace'&&pending?areas[1].at(-1):key==='office'?areas[0][1]:key==='design'?areas[0][2]:
-    key==='nest'?areas[0][3]:key==='plan'?areas[1][0]:key==='lines'||here===2?areas[3][0]:
+  const focus=key==='trace'&&pending?areas[1].at(-1):key==='office'?areas[0][1]:
+    key==='plan'?areas[1][0]:key==='lines'||here===2?areas[3][0]:
     here===1?areas[2][0]:here===3?areas[4][0]:key==='forecast'||key==='review'?areas[4].at(-2):
     key==='audit'?areas[4].at(-2):key==='consignment'?areas[3][0]:areas[0][0]
   return <dialog ref={el=>{if(el&&!el.open)el.showModal()}} className="factoryAtlas" aria-label={tr('全厂导航|Factory map')}
@@ -110,7 +108,7 @@ export function FactoryMap({ctx,closeReview}){
     <section>
       <div className="atlasHeader">
         <div><small>{tr('当前位置|Current view')}　/　{tr(place)}</small>
-          <h2>{tr('从制造准备到客户签收|From design to receipt')}</h2>
+          <h2>{tr('从计划排产到客户签收|From planning to receipt')}</h2>
         </div>
         <button className="mapHome" onClick={()=>jump(()=>go(0))}><IconBuildingFactory2/>{tr('回到厂区|Overview')}</button>
         <button aria-label={tr('收起全厂导航|Close factory map')} onClick={close}><IconX/></button>
@@ -137,7 +135,7 @@ export function FactoryMap({ctx,closeReview}){
       </div>
       </div>
       <div className="atlasFoot">
-        <span>{tr(s.compare?s.previewFloor?'当前显示试算结果|Showing trial':'当前显示原方案|Showing baseline':'模拟工单 · 可自由跳转|Simulation · Explore in any order')}</span>
+        <span>{tr(s.compare?s.previewFloor?'当前显示模拟结果|Showing trial':'当前显示原方案|Showing baseline':'模拟工单 · 可自由跳转|Simulation · Explore in any order')}</span>
         <button onClick={()=>jump(focus[2])}>{tr('接着看|Explore next')}　{tr(focus[1])}<IconChevronRight/></button>
       </div>
     </section>

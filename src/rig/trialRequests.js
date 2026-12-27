@@ -5,7 +5,7 @@ import {ncLayout} from './ncPlan.js'
 
 export const referencePlate=(model,base,params)=>studyProject(drawingTask(model,-1,base),params)
 export const trialEligible=r=>r?.source===0&&!!r.row?.outline?.length
-const identity=(r,from)=>JSON.stringify([r.model,r.part.id,r.p.version,r.source,r.part.material,
+const identity=(r,from)=>JSON.stringify([r.model,r.part.id,r.p.version,r.p.iteration||0,r.source,r.part.material,
   r.row?.dims,r.row?.outline,r.row?.holes,...(from?[r.p.allowance,r.p.margin,r.p.roughTol,r.p.edgeDatum]:[])])
 function official(e,params,r){
   const model=r.model
@@ -21,7 +21,7 @@ export const ticketFor=(e,r,from)=>e.trials?.find(t=>t.from===from&&t.input===id
 function event(t,reply){
   return {action:'engineering',code:t.id,from:reply?2:t.from,to:reply?t.from:2,
     number:t.study.p.version,detail:t.study.part.label,
-    label:reply?'试排结果反馈|Trial result':t.from?'工艺试排申请|Process trial':'图纸试排申请|Drawing trial'}
+    label:reply?'排样结果反馈|Trial result':t.from?'工艺排样申请|Process trial':'图纸排样申请|Drawing trial'}
 }
 export function requestTrial(e,r,from,params){
   if(![0,1].includes(from)||!trialEligible(r)||from===1&&r.block[1])return e
@@ -53,4 +53,10 @@ export function returnTrial(e,id,draft,params){
     cut:layout.cut,remnants:layout.boards.map(b=>b.remnant)}
   const updated={...t,report}
   return {...e,trials:e.trials.map(a=>a===t?updated:a),log:[event(t,true),...e.log||[]].slice(0,24)}
+}
+
+export function acknowledgeTrial(e,id,from,params){
+  const t=e.trials?.find(t=>t.id===id)
+  if(!t?.report||t.from!==from||t.reviewed||outdated(t,e,params))return e
+  return {...e,trials:e.trials.map(a=>a===t?{...a,reviewed:true}:a)}
 }

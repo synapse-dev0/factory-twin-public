@@ -107,3 +107,15 @@
   .mixOrders .mixRow :is(code,small){font-size:10px}
   .mixOrders .mixSource{gap:4px;font-size:11px}
 }
+
+.ncJog[inert]{opacity:.45}
+.rigapp .ncChecks{display:grid;gap:6px;padding:10px 12px;background:#69eed009;border-left:2px solid #6de6ca9e;margin:12px 0;font:12px/1.55 var(--ui);color:#bed2dc}
+.ncChecks b{font-weight:500;color:var(--mint)}
+.rigapp .ncWindow{background:#142f40;border:1px solid #92bbc636;color:#d9eeef;font:12px var(--serial);padding:3px;border-radius:4px}
+.ncGoals{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.rigapp .ncGoals button{padding:8px 4px;background:#9abbd811;color:#bdceda;border:1px solid #91b0cc38;border-radius:4px;font:13px var(--ui);justify-content:center}
+.rigapp .ncGoals button[aria-pressed=true],.rigapp .ncGoals button:hover{color:var(--mint);border-color:#76ead078;background:#63e9c41c}
+.rigapp .ncReportLine{display:flex;align-items:center;gap:8px;font-size:13px;color:#dce9ee;cursor:pointer;padding:6px 0}
+.ncReportLine input{accent-color:#efb264}
+.rigapp .ncReject{color:#ffbc80;font-size:12px}
+.mixCutList button[data-scrap=true]{border-left:2px solid #efb264;background:#e4985720}

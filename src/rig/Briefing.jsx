@@ -5,7 +5,7 @@ import {checkOrder,segmentBounds} from './delivery'
 import {parts,steps,activeStep} from './simulation'
 import {caseNames,dateOf,codeOf} from './horizon'
 
-const titles=[null,'交付预警|Delivery risk','工单齐套|Order readiness','结构件焊接|Structural welding','资源调配|Resource allocation','方案核验|Trial results']
+const titles=[null,'交付预警|Delivery risk','工单备料|Order readiness','结构件焊接|Structural welding','资源调配|Resource allocation','方案效果对比|Trial results']
 
 function Curve({week,tr,baseline,verify=false}){
   const x=i=>18+i*50,y=n=>89-78*n/week.total
@@ -81,13 +81,13 @@ export function Briefing({receipts,s,tr,set,visit,close,preview,openPlan,traceRi
           <RiskGroups plan={base.promise} tr={tr} select={(id,type)=>type==='shop'&&welding?visit(2):receipts(id)}/>
           <details className="factoryCurve"><summary>{tr('查看完工曲线|Show output curve')}</summary><Curve week={base} tr={tr}/></details>
           <div className="reviewRow"><span>{tr(base.gap?'首台未完工|First unfinished':'末台已完工|Last finished')}</span><code>{orderCode}</code></div>
-          <div className="reviewRow"><span>{tr('部件齐套|Parts ready')}</span><strong>{before.ready} / {parts.length}</strong></div>
+          <div className="reviewRow"><span>{tr('零件备齐|Parts ready')}</span><strong>{before.ready} / {parts.length}</strong></div>
           {base.hold&&<div className="reviewRow">{tr(base.hold.vehicle?'待签收|In transit':'缺料模拟|Held part')}<code>{base.hold.serial}</code></div>}
           <button className="reviewLink" onClick={welding?()=>visit(2):traceRisk}>{orderLink}<IconArrowRight/></button>
           <button className="reviewLink" onClick={openPlan}>{tr('查看七日计划|Open weekly plan')}</button>
         </>}
         {n===2&&<>
-          <h3>{tr(parts[base.issue])} · {tr('尚未齐套|Pending')}</h3>
+          <h3>{tr(parts[base.issue])} · {tr('尚未备齐|Pending')}</h3>
           <Readiness before={before} tr={tr}/>
           <p>{tr(`截至 ${dateOf(due)}，该批次有 ${end.waiting} 套结构件预计仍在排队等待焊接。|By ${dateOf(due)}, ${end.waiting} sets in this batch are still expected to be waiting for welding.`)}</p>
           {action(tr('定位焊接工位|Locate welding cell'),()=>visit(3))}
@@ -98,7 +98,7 @@ export function Briefing({receipts,s,tr,set,visit,close,preview,openPlan,traceRi
           <div className="stepCounts">{[
             ['已切割|Cut',end.cut],['已焊接|Welded',end.welded],['待焊接|Waiting',end.waiting]
           ].map(([label,count])=><div key={label}>{tr(label)}<strong>{count}</strong></div>)}</div>
-          <p>{tr(`按近 70 天模拟记录预测班组有效工时。现有 ${base.teams} 个焊接班组，七天内预计只能完成 ${end.welded} 套。|Team hours are forecast from 70 simulated days. With ${base.teams} welding teams, ${end.welded} sets are expected in seven days.`)}</p>
+          <p>{tr(`按近 70 天记录估算每组可用工时。现有 ${base.teams} 个焊接班组，七天内预计只能完成 ${end.welded} 套。|Team hours are forecast from 70 simulated days. With ${base.teams} welding teams, ${end.welded} sets are expected in seven days.`)}</p>
           {action(tr('对比资源方案|Compare resources'),()=>visit(4))}
         </>}
         {n===4&&<>
@@ -113,8 +113,8 @@ export function Briefing({receipts,s,tr,set,visit,close,preview,openPlan,traceRi
         {n===5&&<>
           <div className="reviewRow"><span>{tr(caseNames[choice])}</span><b className={w.gap?'missing':'met'}>{w.gap?tr(`仍差 ${w.gap} 台|${w.gap} short`):tr('厂内完成|Shop complete')}</b></div>
           <Curve week={w} tr={tr} verify baseline={base}/>
-          <div className="reviewRow"><span>{tr('七日末待焊|Pending welds')}</span><strong>{before.end.waiting} → {after.end.waiting} {tr('套|sets')}</strong></div>
-          <div className="reviewRow"><span>{orderCode} · {tr('齐套|Ready')}</span><strong>{before.ready}/{parts.length} → {after.ready}/{parts.length}</strong></div>
+          <div className="reviewRow"><span>{tr('第 7 天积压待焊|Pending welds')}</span><strong>{before.end.waiting} → {after.end.waiting} {tr('套|sets')}</strong></div>
+          <div className="reviewRow"><span>{orderCode} · {tr('备齐|Ready')}</span><strong>{before.ready}/{parts.length} → {after.ready}/{parts.length}</strong></div>
           <div className="reviewRow"><span>{tr('预计装调完成|Rig completion')}</span><strong>{after.fitted<=due?dateOf(after.fitted):tr('超出七日|Beyond 7 days')}</strong></div>
           <div className="reviewRow"><span>{tr('整批完工|Batch completion')}</span><strong>{after.clearedOn?dateOf(after.clearedOn):tr('超出七日|Beyond 7 days')}</strong></div>
           <div className="reviewRow"><span>{tr('客户按期签收|On-time receipts')}</span><strong>{base.promise.received} → {w.promise.received} / {w.total}</strong></div>

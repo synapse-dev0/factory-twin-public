@@ -19,7 +19,7 @@ export function TeamMarker({tag,tr,mode,tool,r,u,review,study,tally,drawing}){
     const i=stationOf(r,review?.station)
     title=tr(stages[i])
     warn=i===r.bottleneck
-    value=r.cycle[i]+' s · '+tr(warn?'瓶颈工位|Bottleneck':'工位节拍|Station cycle')
+    value=r.cycle[i]+' s · '+tr(warn?'瓶颈工位|Bottleneck':'工位耗时|Station cycle')
   }else if(mode==='fixture'){
     title=tr(p.clamped?'四点压紧|Clamps locked':'夹具已打开|Clamps open')
     value=tr('板厚|Plate')+' '+r.thick+' mm · '+(p.clamped?4:0)+' / 4'

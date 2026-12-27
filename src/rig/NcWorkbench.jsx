@@ -1,3 +1,4 @@
+import {revisionTag} from './designPolicy'
 import React from 'react'
 import {NestSources} from './NestSources'
 import {NestSearch,OrderSearch} from './NestSearch'
@@ -7,7 +8,7 @@ import {models} from './engineeringBatch'
 import {mm} from './processPlan'
 import {mixedLayout} from './mixedCut'
 import {BatchOptions,CutOptions,CutOrders,CutDrawing,CheckCut} from './CutDrawing'
-import {Choices,rev} from './TeamStudies'
+import {Choices} from './TeamStudies'
 import {Adjustment} from './ProcessWorkbench'
 import {departments} from './engineeringFlow'
 import {done} from './engineeringProjects'
@@ -33,15 +34,15 @@ function Drawings({ctx,r,teamData,backPanel,edit,review,choose}){
     <button className="openBom" aria-expanded={!!review.treeOpen} onClick={()=>edit({treeOpen:!review.treeOpen})}><IconCut/>{tr('下料任务|Plate jobs')}<IconChevronDown/></button>
     <aside className={'rigTree designTree pwTree ncTree'+(review.treeOpen?' showTree':'')} aria-label={tr('下料任务|Plate jobs')}>
       {t?<div className="mixOrders">
-        <div className="bomTitle"><strong>{tr('部门试排申请|Trial request')}</strong><code>{t.id}</code></div>
+        <div className="bomTitle"><strong>{tr('部门排样申请|Trial request')}</strong><code>{t.id}</code></div>
         <div className="mixMeta">{tr('申请部门|Requested by')}　{tr(departments[t.from])}</div>
-        <div className="mixMeta">{tr(r.product)} · {tr(r.part.label)}<br/>{r.part.id} · {rev(r.p.version)} · {r.part.material} / {r.thick} mm</div>
-        <div className="mixMeta">{tr(t.from?'工艺试排 · 单边余量 |Process · Bore allowance ':'图纸试排 · 按设计孔径|Drawing · Nominal holes')}{!!t.from&&r.p.allowance+' mm'}<br/>{pilotLabel(r.row)}</div>
+        <div className="mixMeta">{tr(r.product)} · {tr(r.part.label)}<br/>{r.part.id} · {revisionTag(r.p)} · {r.part.material} / {r.thick} mm</div>
+        <div className="mixMeta">{tr(t.from?'工艺排样 · 单边余量 |Process · Bore allowance ':'图纸排样 · 按设计孔径|Drawing · Nominal holes')}{!!t.from&&r.p.allowance+' mm'}<br/>{pilotLabel(r.row)}</div>
         <div className="mixMeta">{tr(t.report?'只读回看 · 已反馈的排样方案|Read-only · Returned trial':'结果仅反馈申请部门，不签发、不派工。|For the requesting department only. No production release.')}</div>
       </div>:<>
       <NestSources ctx={ctx} sources={teamData} source={mixed?'orders':'drawing'}/>
       {mixed?<CutOrders {...{ctx,nc,edit,review}}/>:<><div className="bomTitle"><strong>{tr('下料任务|Plate jobs')}</strong><code>{list.length} / {records.size}</code></div>
-      <div className="mixMeta">{tr('研发图纸可提前试排，无需工单。工艺确认后，校验结果交项目管理部。|Trial R&D drawings without orders. Submit verified results for review once the process is approved.')}</div>
+      <div className="mixMeta">{tr('研发图纸可提前模拟排样，无需工单。工艺确认后，校验结果交项目管理部。|Trial R&D drawings without orders. Submit verified results for review once the process is approved.')}</div>
       <label className="bomFind"><IconSearch/><input type="search" value={review.filter||''}
         placeholder={tr('机型、图号、零件或材料|Product, ID, part, material')} aria-label={tr('搜索下料任务|Find plate job')}
         onChange={e=>edit({filter:e.target.value})}/></label>
@@ -63,7 +64,7 @@ function Drawings({ctx,r,teamData,backPanel,edit,review,choose}){
       </div>
       </>}
       {weekly&&<button className="ncWeekly" onClick={()=>ctx.openNesting(weekly)} title={tr('独立周计划，使用钻机原图|Separate weekly plan using original rig drawings')}>
-        {tr('钻机周计划试排 · 原图|Weekly rig plan · Originals')}<IconArrowUpRight/></button>}
+        {tr('钻机周计划排样 · 原图|Weekly rig plan · Originals')}<IconArrowUpRight/></button>}
       </>}
     </aside>
   </div>
@@ -123,6 +124,7 @@ function Nest({tr,nc,update,move,select,review,edit,search}){
     <Metrics pairs={[[tr('整批利用率|Batch yield'),layout.valid?layout.yield.toFixed(1)+'%':'—'],
       [tr('用板数量|Sheets'),layout.boards.length],[tr('本板件数|On sheet'),board.items.length]]}/>
     <button className="nsStart" onClick={search}><IconLayersIntersect/>{tr(layout.batch?'组合寻优|Optimize layout':'自动套料|Auto nest')}<IconArrowRight/></button>
+    {layout.batch&&<button className="mixLink" onClick={()=>{search();edit({attempt:Infinity})}}>{tr('直接比较方案 · 节材、交付、备料与效率|Compare yield, delivery, kits and speed')}<IconArrowRight/></button>}
     {layout.batch?<BatchOptions {...{tr,nc,update}}/>:<><h4>{tr('母板规格|Stock sheet')}<span>mm</span></h4>
     <select className="ncStock" aria-label={tr('母板规格|Stock sheet')} value={cfg.stock} onChange={e=>update({stock:+e.target.value})}>
       {[3,2,1,0,4,5].map(i=><option key={i} value={i}>{stockOptions[i].join(' × ')}{i===5&&tr(' · 特宽板示例| · Wide stock study')}</option>)}
@@ -136,7 +138,8 @@ function Nest({tr,nc,update,move,select,review,edit,search}){
       <h4>{tr('单件微调|Adjust part')}<span>#{tag(item.i)}　{item.angle}°</span></h4>
       {!layout.batch&&<SheetMap {...{nc,tr,move,select}}/>}
       <div className="ncCaption"><span>{tr(layout.batch?'板件左下角|Lower left':'拖动小图微调|Drag to adjust')}</span><code>{ncPoint([item.x,item.y])}</code></div>
-      <div className="ncJog">
+      {cfg.pins?.[item.i]&&<p>{tr('位置已锁定 · 解除后可拖动和旋转|Pinned · release to move or rotate')}</p>}
+      <div className="ncJog" inert={!!cfg.pins?.[item.i]}>
         <select aria-label={tr('微调步长|Move by')} value={step} onChange={e=>edit({jog:+e.target.value})}>
           {[1,5,10,25].map(n=><option key={n} value={n}>{n} mm</option>)}
         </select>
@@ -145,6 +148,7 @@ function Nest({tr,nc,update,move,select,review,edit,search}){
         <button onClick={()=>move(item,0,0,cfg.lock?180:90)}><IconRotateClockwise/>{cfg.lock?180:90}°</button>
       </div>
       <div className="ncCaption"><span>{tr('可用矩形余料|Rectangular remnant')}</span><code>{!board.invalid&&board.remnant.every(Boolean)?board.remnant.join(' × ')+' mm':'—'}</code></div>
+      {layout.batch&&<button className="pwCardLink" onClick={()=>update({pins:{...cfg.pins,[item.i]:cfg.pins?.[item.i]?null:{x:item.x,y:item.y,angle:item.angle,page:board.n}}})}>{tr(cfg.pins?.[item.i]?'解除位置锁定|Unpin blank':'锁定此件位置|Pin this blank')}</button>}
       {Object.keys(cfg.moves).length>0&&<button className="pwCardLink" onClick={()=>update({moves:{}})}>{tr('恢复自动排版|Reset positions')}</button>}
     </>}
   </>
@@ -172,6 +176,7 @@ export function ProgramRows({nc,tr}){
         <code>G02　I{mm(active.hole[0]-active.points[1][0])}　J0</code><code>G01　{ncPoint(active.points.at(-1))}</code></>:active.hole?<code>G02　I−{mm(active.hole[2])}　J0　F{board.feed}</code>:
         active.radius?<code>G03　I−{mm(active.radius)}　J0　F{board.feed}</code>:
         active.points.slice(1).map((pt,i)=><code key={i}>G01　{ncPoint(pt)}{i?'':'　F'+board.feed}</code>)}
+      {!!active.bridge&&<code>{tr('停弧留桥|Stop · bridge')} {active.bridge} mm</code>}
       {active.pickup&&<code>{tr('停弧抬头 · 模拟取件后继续|Arc off · lift and remove disc before resuming')}</code>}
     </div></>
 }
@@ -181,6 +186,7 @@ function Program({nc,r,tr,update,change}){
     <Metrics pairs={[[tr('进给 mm/min|Feed mm/min'),r.feed],[tr('空移 mm|Travel mm'),Math.round(nc.board.travel)],[tr('本板估时|Sheet time'),clock(nc.board.seconds)]]}/>
     <h4>{tr('零件切割顺序|Part order')}</h4>
     <Choices tr={tr} label="零件切割顺序|Part order" values={['按件号|By ID','逆序|Reverse','就近优先|Nearest']} value={cfg.order} select={order=>update({order})}/>
+    {cfg.priority&&<p>{tr(cfg.priority==='due'?'当前按需料日优先，手动改序后取消。|Due first · override to clear.':'当前优先备齐小批零件，手动调整顺序后取消。|Small kits first · override to clear.')}</p>}
     {r.holes.length>1&&<>
       <h4>{tr('切孔顺序|Bore order')}<span>{tr('先孔后外形|Bores before profile')}</span></h4>
       <Choices tr={tr} label="切孔顺序|Bore order" values={!nc.layout.batch&&r.holes.length===2&&r.row.holes[0][0]<r.row.holes[1][0]?['左孔优先|Left first','右孔优先|Right first']:['图纸孔序|Drawing order','反向孔序|Reverse order']} value={+r.p.reverse} select={i=>change({reverse:!!i})}/>
@@ -195,6 +201,12 @@ function Simulation({nc,tr,select}){
   const {board,pose,layout}=nc
   return <>
     <Metrics pairs={[[tr('切割长度|Cut length'),(board.cut/1000).toFixed(2)+' m'],[tr('空移距离|Traverse'),(board.travel/1000).toFixed(2)+' m'],[tr('本板估时|Sheet time'),clock(board.seconds)]]}/>
+    {layout.batch&&<section className="ncChecks">
+      <b>{tr('模拟校验范围|Simulation checks')} · CT-01</b>
+      <span>{tr('轮廓与孔位|Contours & bores')}　{layout.boards.reduce((sum,b)=>sum+b.blocks.length,0)} {tr('段|blocks')}</span>
+      <span>{tr('边距 · 轧向 · 引线 · 重切与漏切 · 库存|Margins · Grain · Leads · Coverage · Stock')}</span>
+      <span>{tr('工单与版次在提交和派工时复核|Revision and demand rechecked at dispatch')}</span>
+    </section>}
     <h4>{tr('仿真监视|Cut monitor')}<span>{pose&&tr(ncPhase[pose.phase])}</span></h4>
     <SheetMap {...{nc,tr,select}}/>
     <div className="ncCaption"><span>{tr('切割头坐标|Head XY')}</span><code>{pose?ncPoint([pose.x,pose.y]):'—'}</code></div>
@@ -210,7 +222,7 @@ export function NcWorkbench({ctx,review,r,edit,teamData,visit,backPanel,children
   const {tr}=ctx,{nc,reset,anchor}=teamData
   const {layout,board,pose,tab,blocked,seek,playing,u,item}=nc
   const {cfg}=layout
-  const readOnly=!!teamData.trialTicket?.report
+  const readOnly=!!teamData.trialTicket?.report||!!(layout.batch&&ctx.engineering.cutting?.started)
   const mix=layout.batch,flat=mix&&tab!=='sim'
   const plotted=item||board.items[0],draw=mix&&plotted?{...r,feed:board.feed,part:plotted.line.part,row:plotted.row,holes:plotted.holes,p:{...cfg,version:plotted.line.version}}:r
   const issue=layout.issues[0]
@@ -233,7 +245,7 @@ export function NcWorkbench({ctx,review,r,edit,teamData,visit,backPanel,children
     const settings={...cfg,...values,...(pack?{moves:{}}:{})}
     const view=pack?{sheet:0,slot:null}:{}
     if(!mix)return change({nc:settings},view)
-    if('order' in values)settings.first=null
+    if('order' in values){settings.first=null;settings.priority=null}
     const next=mixedLayout(mix,settings).boards[view.sheet??board.n]
     const selected=focus==null?null:next.blocks.find(b=>b.item.i===focus&&!b.hole)
     seek(selected?selected.start/next.seconds:0)
@@ -242,7 +254,7 @@ export function NcWorkbench({ctx,review,r,edit,teamData,visit,backPanel,children
   const move=(a,x,y,angle=0)=>{
     const point={x:mm(a.x+x),y:mm(a.y+y),angle:(a.angle+angle)%360}
     const moves={...cfg.moves,[a.i]:point}
-    if(mix){update({moves});edit({slot:a.i})}
+    if(mix){if(!cfg.pins?.[a.i]){update({moves});edit({slot:a.i})}}
     else change({nc:{...cfg,moves}},{slot:a.i})
   }
   const page=n=>{seek(0);edit({sheet:n,slot:layout.boards[n].items[0]?.i})}
@@ -266,7 +278,7 @@ export function NcWorkbench({ctx,review,r,edit,teamData,visit,backPanel,children
   }
   const toggle=({fold})=>edit({inspectorClosed:fold})
   const sheets=layout.boards.length
-  const search=()=>{seek(0);edit({search:true,treeOpen:false,attempt:ctx.s.reducedMotion||!ctx.s.autoMotion?Infinity:0,paused:false,proposal:null,highlightOrder:null})}
+  const search=()=>{ctx.learn?.('done',2);seek(0);edit({search:true,treeOpen:false,attempt:ctx.s.reducedMotion||!ctx.s.autoMotion?Infinity:0,paused:false,proposal:null,highlightOrder:null})}
   const drawings=<Drawings {...{ctx,r,teamData,backPanel,edit,review,choose}}/>
   if(review.search&&mix&&teamData.proposals)return <>{drawings}<OrderSearch {...{layout,tr,review,edit}} data={teamData.proposals}/></>
   if(review.search&&!mix&&!readOnly)return <NestSearch {...{layout,r,tr}} reduced={ctx.s.reducedMotion}
@@ -320,17 +332,17 @@ export function NcWorkbench({ctx,review,r,edit,teamData,visit,backPanel,children
       <HudTitle tr={tr} title={tr('下料与编程|Nesting & NC')} set={toggle}/>
       <div className="pwModes">{tabs.map((id,i)=><button key={id} aria-pressed={tab===id} onClick={()=>show(id)}>{tr(mix?['智能套料|Nesting','切割编程|Toolpaths','仿真校验|Simulation'][i]:captions[i])}</button>)}</div>
       <div className="scroll pwParams" key={r.key+tab}>
-        <div className="changeTitle"><strong>{tr(draw.part.label)}</strong><code>{draw.part.id} · {rev(draw.p.version)}</code></div>
+        <div className="changeTitle"><strong>{tr(draw.part.label)}</strong><code>{draw.part.id} · {revisionTag(draw.p)}</code></div>
         <div className="partContext"><span>{draw.part.material} · {draw.part.size} mm</span></div>
-        <div className="ncSpec">{tr(teamData.trialTicket?.from===0?'图纸尺寸|Drawing':'工艺卡|Process card')} · {draw.holes.length?tr(teamData.trialTicket?.from===0?'孔径|Bores':'预孔|Pilot')+' '+pilotLabel(draw.row):tr('仅切外形|Profile only')}</div>
-        {readOnly&&tab!=='sim'?<><Metrics pairs={[[tr('利用率|Yield'),layout.yield.toFixed(1)+'%'],[tr('件数|Quantity'),cfg.qty],[tr('用板|Sheets'),layout.boards.length]]}/><p>{tr('已反馈 · 试排结果只读|Returned · Read only')}</p><ProgramRows {...controls}/></>:tab==='nest'?<Nest {...controls}/>:tab==='code'?<Program {...controls}/>:<Simulation {...controls}/>}
+        <div className="ncSpec">{tr(teamData.trialTicket?.from===0?'图纸尺寸|Drawing':mix&&!plotted?.line.accepted?'示例下料图|Sample drawing':'工艺卡|Process card')} · {draw.holes.length?tr(teamData.trialTicket?.from===0?'孔径|Bores':'预孔|Pilot')+' '+pilotLabel(draw.row):tr('仅切外形|Profile only')}</div>
+        {readOnly&&tab!=='sim'?<><Metrics pairs={[[tr('利用率|Yield'),layout.yield.toFixed(1)+'%'],[tr('件数|Quantity'),cfg.qty],[tr('用板|Sheets'),layout.boards.length]]}/><p>{tr('已提交 · 只读回看|Submitted · Read only')}</p><ProgramRows {...controls}/></>:tab==='nest'?<Nest {...controls}/>:tab==='code'?<Program {...controls}/>:<Simulation {...controls}/>}
         {tab!=='sim'&&!blocked&&<button className="pwSummary" onClick={()=>show(tab==='nest'?'code':'sim')}>
           <span>{tr(tab==='nest'?'查看数控程序|View program':'查看加工仿真|View simulation')}</span>
           <span>{board.blocks.length} {tr('段|blocks')} · {clock(board.seconds)}<IconArrowRight/></span></button>}
       </div>
       <div className="deskFoot pwApproval">
         {blocked&&<button className="pwFix" onClick={()=>{
-          if(issue){seek(0);edit({tab:'nest',sheet:issue.page,slot:issue.id})}else show('code')
+          if(issue){seek(0);edit({tab:issue.tab||'nest',sheet:issue.page,slot:issue.id})}else show('code')
         }}><IconAlertTriangle/><span>{issue&&tr('钢板|Sheet')+' '+tag(issue.page)+' · '}{tr(issue?.error||r.block[2])}</span><IconChevronRight/></button>}
         {mix?<CheckCut {...{ctx,nc,review,edit,show}}/>:children}
         <small>{tr('刀路与估时仅供仿真，程序不可上机。|Nominal paths and times only. Not machine-ready.')}</small>

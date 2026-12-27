@@ -8,6 +8,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {tourCamera} from './floorCamera'
 import {phaseMs,overviewSteps} from './floorOrientation'
 import {floorCutPreview} from './floorCutPreview'
+import {bindContextGuard} from './webglGuard.js'
+import {rdPixelBudget} from './frames.js'
 import {floorCues,workSamples} from './floorCues'
 import {buildTransferPaths,terminals} from './transferPaths'
 import {transferDuration} from './floorTransfers'
@@ -43,7 +45,7 @@ function texture(w,h,paint){
   const c=document.createElement('canvas')
   c.width=w;c.height=h
   paint(c.getContext('2d'))
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8
   return t
 }
 // Build in bounded batches. The controller owns the canvas, even between visits.
@@ -59,7 +61,7 @@ export function* buildFloor(snapshot){
   sun.position.set(...officeSun);scene.add(sun)
   sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-33,right:33,top:31,bottom:-31,near:1,far:92})
-  sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.004;sun.shadow.bias=-.00024;sun.shadow.radius=4
+  sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.014;sun.shadow.bias=-.00028;sun.shadow.radius=3
   const fill=new T.DirectionalLight(0xddeeff,.98);fill.position.set(1,3,-4);scene.add(fill)
   const taskLight=localLighting(scene)
   scene.background=new T.Color(0x11161b);scene.fog=new T.FogExp2(0x222d36,.0056)
@@ -218,7 +220,7 @@ export function* buildFloor(snapshot){
         pod(bench,coal,px,.616,1.04,.064,.044,.28)
         link(bench,metal,[px,.402,1.19],[seat+side*.17,.88,1.352],.026)
       }
-      for(let l=0;l<9;l++)box(bench,coal,seat,.54+.048*l,1.37+l*.006,.381,.012,.018)
+      for(let l=0;l<4;l++){const slat=box(bench,coal,seat,.56+.098*l,1.372+l*.012,.381,.026,.018);slat.castShadow=false}
       box(bench,metal,seat,1.097,1.36,.066,.13,.02)
       pod(bench,coal,seat,1.166,1.36,.3,.13,.1).rotation.x=.12
       box(bench,coal,seat+.41,.742,.342,.218,.004,.234)
@@ -231,7 +233,7 @@ export function* buildFloor(snapshot){
       box(bench,coal,pc,.429,.182,.208,.452,.438)
       box(bench,metal,pc,.188,.182,.244,.03,.44)
       for(const side of [-1,1])box(bench,metal,pc+side*.112,.438,.127,.016,.503,.103)
-      for(let j=0;j<8;j++)box(bench,metal,pc,.264+j*.027,.404,.147,.009,.006)
+      const vent=box(bench,0x3a4a54,pc,.358,.404,.147,.21,.006);vent.castShadow=false
       box(bench,ice,pc+.043,.598,.406,.045,.009,.009)
     }
     // Shelf screen and a thin acoustic fin at the back of each row.
@@ -419,7 +421,11 @@ export function* buildFloor(snapshot){
   const orbit=new OrbitControls(cam,renderer.domElement)
   orbit.screenSpacePanning=false;orbit.enableDamping=true;orbit.dampingFactor=.14
   orbit.minPolarAngle=.19;orbit.maxPolarAngle=1.43
-  let current,aspect,w,h,last=0,anim=0,frame,prevPlan,prevRow,prevCut,lastLight=-600,lastPose=''
+  let current,aspect,w,h,last=0,anim=0,frame,prevPlan,prevRow,prevCut,lastLight=-600,lastPose='',lost=false
+  const unbindContext=bindContextGuard(renderer.domElement,{
+    onLost:()=>{lost=true},
+    onRestored:()=>{lost=false;renderer.shadowMap.needsUpdate=true;lastPose='';if(host)resize()}
+  })
   const from=v(),to=v(),aim=v(),startAim=v(),delta=v()
   let ease=1,drag=false,separation=0,selection=-1,rest=0
   const viewStart=new T.Vector2(),viewEnd=new T.Vector2(),limited=v()
@@ -539,9 +545,9 @@ export function* buildFloor(snapshot){
     current=i;drag=false;adjusted=false
     if(instant)orbit.update()
   }
-  let pixelBudget=3600000,steadyFrames=0,frameTime=0
+  const resBudget=rdPixelBudget()
   function sizeBuffer(force=false){
-    const ratio=Math.min(window.devicePixelRatio,1.45,Math.sqrt(pixelBudget/(w*h)))
+    const ratio=resBudget.ratio(window.devicePixelRatio,w,h)
     if(!force&&renderer.getPixelRatio()===ratio)return
     renderer.setDrawingBufferSize(w,h,ratio)
     Object.assign(renderer.domElement.style,{width:w+'px',height:h+'px'})
@@ -549,7 +555,7 @@ export function* buildFloor(snapshot){
   function resize(){
     const sameSize=host.clientWidth===w&&host.clientHeight===h
     w=host.clientWidth||1;h=host.clientHeight||1;aspect=w/h
-    steadyFrames=frameTime=0
+    resBudget.reset()
     sizeBuffer(!sameSize)
     cam.aspect=aspect;cam.updateProjectionMatrix()
     fit(true)
@@ -669,24 +675,17 @@ export function* buildFloor(snapshot){
   function draw(now){
     if(!host)return
     frame=requestAnimationFrame(draw)
-    if(document.hidden||(!inputs.current.travel&&now-last<32))return
+    const active=!!inputs.current.travel||drag||ease<1||!!stageMode||inspection.active||!!director
+    if(lost||document.hidden||(!active&&now-last<32))return
     const dt=Math.min(.085,(now-last)/1000);last=now
     const state=inputs.current
     const travel=state.travel
     if(!state.overviewClock&&!state.orderPick&&renderer.domElement.style.cursor)renderer.domElement.style.cursor=''
     if(travel?.covered)return
-    // Ignore transitions and isolated stalls. Downshift only after sustained
-    // pressure, never resize back and forth during a visit.
-    if(!travel&&!stageMode&&ease>=1&&pixelBudget>1900000){
-      frameTime+=dt
-      if(++steadyFrames===45){
-        const pixels=w*h*renderer.getPixelRatio()**2
-        if(frameTime>2.25&&pixels>1900000){
-          pixelBudget=Math.max(1900000,pixels*.72)
-          sizeBuffer()
-        }
-        steadyFrames=frameTime=0
-      }
+    // Ignore transitions, drags and isolated stalls. Downshift only after
+    // sustained slow windows under the idle throttle, and recover when fast.
+    if(!travel&&!stageMode&&ease>=1&&!drag&&resBudget.sample(dt,w,h,renderer.getPixelRatio())){
+      sizeBuffer()
     }
     // At altitude maintain the same visibility across portrait and landscape.
     const climb=travel?T.MathUtils.smoothstep(travel.lift,.66,1):0
@@ -796,7 +795,7 @@ export function* buildFloor(snapshot){
     // ten metres clear for the models, team, controls and raised camera.
     const near=inspection.active||inspectionMove?
       T.MathUtils.clamp(cam.position.distanceTo(orbit.target)*.12,.004,.18):Math.max(.18,(cam.position.y-10)*.46)
-    const far=960*range
+    const far=travel?960*range:Math.max(180,cam.position.distanceTo(orbit.target)*5.5)
     if(cam.near!==near||cam.far!==far){
       cam.near=near;cam.far=far;cam.updateProjectionMatrix()
     }
@@ -848,7 +847,7 @@ export function* buildFloor(snapshot){
     else if(current===1||ease>.45)focusDesk=current
     updateStaff(anim,current>=0||cam.position.distanceTo(orbit.target)<39,false,focusDesk)
     const shape=[state.model,state.open,state.split,focusDesk].join('/')
-    if(lastPose!==shape||now-lastLight>300&&state.motion){
+    if(lastPose!==shape||now-lastLight>650&&state.motion){
       lastLight=now;lastPose=shape;renderer.shadowMap.needsUpdate=true
     }
     const d=state.batch&&current===1?0:fixture.update(state,anim,pose.fixture)
@@ -1084,7 +1083,7 @@ export function* buildFloor(snapshot){
     host=inputs=pins=select=pause=down=null
   }
   return {compile,prime,mount,suspend,reset:()=>fit(true),dispose(){
-    suspend();orbit.dispose()
+    suspend();unbindContext();orbit.dispose()
     const dispose=new Set()
     scene.traverse(o=>{
       if(o.geometry)dispose.add(o.geometry)
