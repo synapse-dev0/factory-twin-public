@@ -1,9 +1,10 @@
+import {fixtureRisk} from './manufacturing.js'
 import {parameters,revisePart} from './partParameters.js'
 
 // Illustrative routing rules, in mm. Keep the design drawing immutable.
 // The prep size is a rectangular allowance envelope, not a nesting pitch.
-export const processFields=['source','paired','clamped','margin','allowance','roughTol','edgeDatum','finishMethod','inspection','semi','semiPercent','gateAfter','gateMethod']
-export const processDefaults={margin:6,allowance:1,roughTol:.3,edgeDatum:false,finishMethod:0,inspection:0,semi:false,semiPercent:50,gateAfter:"",gateMethod:0}
+export const processFields=['source','paired','clamped','margin','allowance','roughTol','edgeDatum','finishMethod','inspection','semi','semiPercent','gateAfter','gateMethod','afterWeld','device','first','jaws','diagonal','support','prepOp','coating','fitCheck','holdRef']
+export const processDefaults={margin:6,allowance:1,roughTol:.3,edgeDatum:false,finishMethod:0,inspection:0,semi:false,semiPercent:50,gateAfter:"",gateMethod:0,afterWeld:false,device:0,first:false,diagonal:false,support:0,prepOp:0,coating:0,fitCheck:0}
 export const mm=n=>Math.round(n*100)/100
 const steps={
   stock:['毛坯备料|Stock preparation','矩形备料尺寸|Stock envelope'],
@@ -31,6 +32,7 @@ export function inspectionSlots(r){
 export function processSteps(r){
   const ids=r.source===1?['contract','receive']:r.source===3?['raw','machine','size','check']:
     ['stock','profile','rough','finish','fixture','check']
+  if(!r.source&&r.p?.afterWeld){ids.splice(ids.indexOf('fixture'),1);ids.splice(3,0,'fixture')}
   const gate=r.p?.gateAfter
   if(r.source!==1&&r.p?.semi)ids.splice(ids.indexOf(r.source===3?'size':'finish'),0,'semi')
   if(gate&&inspectionSlots(r).includes(gate))ids.splice(ids.indexOf(gate)+1,0,'gate')
@@ -62,6 +64,7 @@ export function blankForNC(r){
 const semiStock=p=>mm(p.allowance*p.semiPercent/100)
 export function processCheck(row,p){
   if(p.source!==3&&(p.source||!row))return null
+  if(!p.source&&fixtureRisk(p))return fixtureRisk(p)
   const settings={...processDefaults,...p}
   const {allowance,roughTol}=settings
   if(row?.holes.some(h=>2*(h[2]-allowance)<=roughTol))
@@ -85,8 +88,8 @@ export function processPlan(r,review={},tool='route'){
   const stage=op.id==='gate'?settings.gateAfter:op.id
   // A routing error blocks submission of the whole plan, but only the
   // affected operation and its own inspection should show a red witness.
-  const stockIssue=processCheck(r.row,settings)
-  const clampIssue=r.source===0&&!settings.clamped?'请先锁紧定位夹具|Lock the fixture first':null
+  const stockIssue=processCheck(r.row,{...settings,jaws:null,afterWeld:false})
+  const clampIssue=r.source===0&&!settings.clamped?'请先锁紧定位夹具|Lock the fixture first':r.source===0?fixtureRisk(settings):null
   const activeIssue=stage==='fixture'?clampIssue:['rough','machine','semi'].includes(stage)?stockIssue:null
   const sampling=op.id==='gate'||op.id==='check'||op.id==='receive'
   const method=op.id==='gate'?settings.gateMethod:settings.inspection
@@ -102,7 +105,8 @@ export function processPlan(r,review={},tool='route'){
   }else if((stage==='rough'||stage==='semi')&&pilot.every(h=>h[2]>0)){
     const holes=stage==='rough'?pilot:semiHoles
     drawing={...r,holes,row:{...r.row,holes}}
-  }else if(r.row) drawing={...r,holes:r.row.holes}
+  }else if(stage==='fixture'&&settings.afterWeld&&!stockIssue){drawing={...r,holes:pilot,row:{...r.row,holes:pilot}}}
+  else if(r.row) drawing={...r,holes:r.row.holes}
   const showHoles=!!drawing.holes.length&&(review?.dimension?review.dimension==='bores':['rough','semi','finish','gate'].includes(op.id))
   const radial=r.source===3&&!['box','hex','profile'].includes(r.part.shape)
   const stockSize=r.source===3?mm(r.part.dims[0]+allowance*2):null

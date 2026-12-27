@@ -15,7 +15,7 @@ export function Dispatch({ctx,compact=false}){
       <IconTruckDelivery/><span><b>{j.serial}</b><small>AGV {j.vehicle}　{tr(j.queued?'排队|Queued':j.step==='PREP'?'送焊接线边|To welding':'送装配线边|To assembly')} · {clock(j.start)} → {clock(j.end)}</small></span><IconArrowRight/>
     </button>)}
     {jobs.some(j=>!j.queued)&&<button onClick={()=>ctx.showTrip(jobs.find(j=>!j.queued&&j.unit===s.unit)||jobs.find(j=>!j.queued))}>{tr('在厂区回放本趟配送|Follow AGV on site')}<IconArrowRight/></button>}
-    {!compact&&<p className="footnote">{tr('按报工顺序派给最早空闲的车，时间从首单起算。未签收按七日内持续缺件试算，签收后重新预测。|Earliest free vehicle, offsets from first release. Unconfirmed receipts block the kit for the week until signed.')}</p>}
+    {!compact&&<p className="footnote">{tr('按登记顺序派给最早空闲的车，时间从首单起算。未收料按七日内持续缺件模拟，确认后重新预测。|Earliest free vehicle, offsets from first release. Unconfirmed receipts block the kit for the week until signed.')}</p>}
   </div>
 }
 export function StockPanel({ctx}){
@@ -42,14 +42,14 @@ export function Readiness({ctx}){
   const lead=s.p.transit??2
   return <>
     <Dispatch ctx={ctx}/>
-    <details className="stockPanel"><summary>{tr('装机顺序与交期口径|Sequencing & milestones')} · {tr(s.p.skip?'齐套先装|Ready first':'按台序|FIFO')}</summary>
-      <div className="choices">{[false,true].map(v=><button key={String(v)} aria-pressed={!!s.p.skip===v} onClick={()=>edit({skip:v})}>{tr(v?'齐套先装|Ready first':'按台序等待|Wait in order')}</button>)}</div>
+    <details className="stockPanel"><summary>{tr('装机顺序与交期口径|Sequencing & milestones')} · {tr(s.p.skip?'备齐先装|Ready first':'按台序|FIFO')}</summary>
+      <div className="choices">{[false,true].map(v=><button key={String(v)} aria-pressed={!!s.p.skip===v} onClick={()=>edit({skip:v})}>{tr(v?'备齐先装|Ready first':'按台序等待|Wait in order')}</button>)}</div>
       <p className="footnote">{tr('签收日期计入发运等待与在途时间。三者均为模拟日期。|Receipt includes dispatch lag and transit. Simulated dates only.')}</p>
       <Field field="transit" caption={tr('发运至签收|Transit')} p={{transit:lead}} min={1} max={7} step={1} edit={edit} unit={tr('天|d')}/>
       <div className="lineText">{codeOf(s.unit)} <code>{tr('完工 / 发运 / 签收|Finish / ship / receive')}</code></div>
       <div className="lineText"><code>{day?[day,shipment.ship,shipment.receipt].map(dateOf).join('   /   '):tr('七日内未完工，后续日期待定|Beyond 7 days, dates pending')}</code></div>
     </details>
-    <details className="stockPanel"><summary>{tr('设备停机与返工试算|Downtime & rework')} · {s.p.lossModel?tr('时序预测|Forecast'):(s.p.repairs||0)+' min / '+(s.p.rework||0)+'%'}</summary>
+    <details className="stockPanel"><summary>{tr('设备停机与返工模拟|Downtime & rework')} · {s.p.lossModel?tr('时序预测|Forecast'):(s.p.repairs||0)+' min / '+(s.p.rework||0)+'%'}</summary>
       <div className="choices">
         <button aria-pressed={!s.p.lossModel} onClick={()=>edit({lossModel:false})}>{tr('手动设置|Manual')}</button>
         <button aria-pressed={!!s.p.lossModel} onClick={()=>edit({lossModel:true})}>{tr('采用时序预测|Use forecasts')}</button>

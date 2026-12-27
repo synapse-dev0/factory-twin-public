@@ -24,7 +24,7 @@ test('Three pilot routes honour approval dependencies and isolate the pilot vers
     assert.equal(o.doc,['SF-SG','EX-S-UP07','EX-M-BM07'][i])
     assert.equal(o.thick,[16,0,50][i])
     assert.equal(o.route.some(s=>s.code==='CUT'),i!==1)
-    assert.equal(o.route.some(s=>s.code==='MILL'),i===2)
+    assert.equal(o.route.some(s=>s.code==='MILL'),i!==1)
     assert.equal(o.route.some(s=>s.code==='GATE'),i===1)
     assert.equal(o.route.at(-1).code,'FIT')
     assert.equal(e.programs[i].phase,'trial')
@@ -138,7 +138,7 @@ test('Shared station slots never overlap. Policy changes and the accepted weld t
     }
   }
   assert.equal(act(e,'','adopt'),e)
-  e=act({...e,weldCase:{report:516,revision:2}},'','adopt')
+  e=act({...e,weldCase:{report:516,revision:2,dispatched:true,packet:{share:45,overlap:true,clearance:90,interlock:true}}},'','adopt',{revision:2})
   const withTrial=attachLoad(defaults,scheduleLoad(e.factory))
   assert.equal(run(defaults).seconds[2]-run(withTrial).seconds[2],84)
   assert.ok(week(withTrial).days.every(d=>Number.isFinite(d.assembled)))

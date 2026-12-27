@@ -1,0 +1,14 @@
+.chainBox{margin:.7em 0;padding:.8em .9em;border:1px solid #74d8cd36;background:#0c252e80;border-radius:7px;line-height:1.55;color:#d7e7ea;overflow-wrap:anywhere}
+.chainBox strong,.chainBox summary{color:#89edda;font-weight:550}
+.chainBox summary,.chainFloat summary{cursor:pointer}
+.chainBox small{display:block;margin:.32em 0;color:#a8c3ce}
+.chainBox p{margin:.45em 0;font-size:.94em}
+.chainBox [data-alert=true],.pm [data-alert=true],.pmWindows [data-alert=true]{color:#ffbc73}
+.chainBox button,.chainActions button,.chainBox .chainPrimary{border:1px solid #79cdbc55;background:#20424c8c;color:#cceeea;border-radius:5px;padding:.5em .72em;cursor:pointer;font:inherit;font-size:.95em;margin-top:.4em;line-height:1.4}
+.chainBox button:hover,.chainActions button:hover,.chainBox button[aria-pressed=true],.chainBox .chainPrimary{border-color:#84e8cf99;color:#8cf3da;background:#21524c94}
+.chainActions{display:flex;flex-wrap:wrap;gap:.35em}
+.chainBox button:disabled{opacity:.48;cursor:default}
+.chainFloat{position:absolute;z-index:75;top:var(--chain-top,5.7em);left:50%;transform:translateX(-50%);max-width:min(30vw,410px);font-size:clamp(12px,.82vw,16px);color:#bdece4;background:#09202be8;border:1px solid #74d8cd42;border-radius:6px;pointer-events:auto;box-shadow:0 5px 20px #030b1380}
+.chainFloat summary{padding:.48em .85em}
+.chainFloat .chainBox{margin:0;border:0;background:none}
+@media(max-width:1100px){.chainFloat{max-width:28vw}.chainFloat:not([open]) summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

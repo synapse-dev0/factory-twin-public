@@ -1,3 +1,5 @@
+import {heldFor,beginChange,taskIntro,ComparisonBar,ImpactReport} from './DesignImpact'
+import {techText} from './designPolicy'
 import {pilotDrawing} from './batchOrders'
 import {FrameBill} from './DepartmentDesk'
 import {referencePlate} from './trialRequests'
@@ -29,6 +31,8 @@ export function OccurrencePicker({s,tr,pickPiece}){
 export function ProductTree({s,tr,set,inspectPart,choose,locateDrawing,pickPiece,download}){
   const {names,groups,order,name,changes,modified}=s.designBook
   const filtered=s.productDesk&&s.bomChangedOnly
+  const drafts=s.productDesk&&s.designHolds&&!filtered&&!s.bomFilter
+    ?[...changes.values()].filter(c=>c.base.id!==s.designDraft?.id&&heldFor(s,c)):[]
   const showAll=()=>set({bomFilter:'',bomChangedOnly:false})
   const query=(s.bomFilter||'').trim().toLowerCase()
   const matches=text=>text.toLowerCase().includes(query)
@@ -66,6 +70,7 @@ export function ProductTree({s,tr,set,inspectPart,choose,locateDrawing,pickPiece
               title={tr(row.label)+' · '+row.id+' · '+designSize(row,s.designBook)+' mm'}
               onClick={()=>locateDrawing(row)}>
               <span>{tr(row.label)}<code>{row.id}</code></span>
+              {s.productDesk&&heldFor(s,change)&&<small className="diDraft">{tr('草稿|Draft')}</small>}
               {change?.modified&&<IconAdjustmentsHorizontal aria-label={tr('已变更|Modified')}/>}
               <small>×{row.qty}</small>
             </button>
@@ -89,6 +94,12 @@ export function ProductTree({s,tr,set,inspectPart,choose,locateDrawing,pickPiece
         <IconBox/>{tr(name)}<small>{query||filtered?hits+' / ':''}{total} {tr('种|types')}</small>
       </button>
       <div className="bomScroll">
+        {!!drafts.length&&<div className="diContext">
+          <small>{tr('暂存的设计草稿|Saved design drafts')}</small>
+          {drafts.map(({base})=><button className="diAsk" key={base.id} onClick={()=>locateDrawing(base)}>
+            {tr(base.label)} · {base.id}<IconChevronRight size={14}/>
+          </button>)}
+        </div>}
         {s.productDesk?.orderExploded&&!query&&!filtered&&<FrameBill i={s.designModel} tr={tr} reveal active={s.selected===0&&s.piece?.label?.startsWith('履带梁')?s.occurrence:null} selected={s.productDesk.kitPlate}
           focus={(j,k)=>{
             const beam=groups[0].find(row=>row.label.startsWith('履带梁'))
@@ -164,6 +175,7 @@ export function DesignInspector(ctx){
       {pilot&&<p className="footnote">{tr('三维模型定位标准外购履带梁。MX-03 仅试制其中的箱形梁段，单独核对板件图。|The model locates the standard purchased frame. MX-03 trials only its box section, with separate blank drawings.')}</p>}
       <div className="changeTitle"><strong>{tr(piece.label)}</strong><code>{piece.id}</code></div>
       <div className="partContext"><span>{tr(designBook.names[s.selected])}</span><span>{tr(piece.section)}</span></div>
+      {!drawing&&taskIntro(s,item,tr)}
       {!drawing&&(plate?<PlateView r={plate} tr={tr} bores/>:<PartComparison item={item} tr={tr} readOnly/>)}
       <div className="choices" role="group" aria-label={tr('模型视图|Model view')}>
         {['全景|All','分组|Group','单件|Part','总成|Unit'].map((label,j)=>
@@ -171,7 +183,7 @@ export function DesignInspector(ctx){
             onClick={()=>j===0?choose(-1):set({scope:j,sequence:0,pausedDir:0,freeze:true,orbitActive:false})}>{tr(label)}</button>)}
       </div>
       <div className="partMaterial">
-        <span>{piece.material} · {tr(piece.process)}</span><span>× {piece.qty}</span>
+        <span>{current.material} · {tr(piece.process)}</span><span>× {piece.qty}</span>
         {plate&&<span>{tr('单件|Each')} {plate.weight.toFixed(1)} kg</span>}
       </div>
       {!drawing&&<PartActions {...ctx}/>}
@@ -223,11 +235,8 @@ export function PartActions({s,set,tr,issueDrawing}){
   const action=task?.source===2?'核对外购要求|Check purchasing spec':
     !s.productDesk?'签发至工艺工装部|Send to Process':
     task?.row?'核对图纸|Check drawing':'核对加工尺寸|Check dimensions'
-  const start=()=>{
-    const values=saved.map((n,i)=>stock&&i===2&&!modified?n+2:n)
-    set({scope:2,freeze:true,orbitActive:false,sequence:0,pausedDir:0,
-      designDraft:{id:piece.id,values,scope:s.scope}})
-  }
+  const held=heldFor(s,item)
+  const start=()=>beginChange(s,item,set,held)
   return <div className="partActions">
     <div className="actionMeta">
       <span>{tr(kind)} · {selection?tr('规格选型|Selection'):tr('设计参数|Dimensions')}</span>
@@ -235,8 +244,9 @@ export function PartActions({s,set,tr,issueDrawing}){
     </div>
     {s.productDesk?<SavedParameters {...{item,tr}}/>:<div className="specChips">{fields.map(({name},i)=><span key={name} className={saved[i]!==original[i]?'altered':''}>
       {tr(name)} <b>{saved[i]}</b>{fields[i].unit&&<small> mm</small>}</span>)}</div>}
-    <button className="changeStart" onClick={start}>
-      <IconAdjustmentsHorizontal/>{tr('发起设计变更|Start design change')}<IconChevronRight/></button>
+    {s.productDesk&&<p className="diSpec">{techText(item.base,item.savedTech,tr)}</p>}
+    <button className="changeStart"  onClick={start}>
+      <IconAdjustmentsHorizontal/>{tr(held?'继续编辑草稿|Resume draft':'发起设计变更|Start design change')}<IconChevronRight/></button>
     {supply&&<p>{tr('总成配套方式|Assembly supply')} · {tr(supply.name)} · {tr(sources[supply.source])}</p>}
     {task&&!done(task.p,0)&&<button className="issueDrawing" onClick={()=>issueDrawing(task)}>{s.productDesk&&<small>{tr('产品研发部|Product R&D')}</small>}{tr(action)}<IconArrowRight/></button>}
   </div>
@@ -320,13 +330,13 @@ export function DesignChange({s,tr,set,confirmDesign}){
   const item=s.designBook.changes.get(s.drawing)
   const {base,metrics:study,proposed,fields,kind,stock,selection,saved,original,values,changed,error}=item
   const draft=s.designDraft
-  const cancel=()=>set({designDraft:null,scope:draft.scope})
-  const apply=next=>set({designDraft:{...draft,values:next}})
+  const cancel=()=>set({designDraft:null,discardDraft:true,scope:draft.scope})
+  const apply=next=>set({designDraft:{...draft,dirty:true,values:next}})
   const replace=(i,v)=>apply(values.map((n,j)=>j===i?v:n))
   const same=arr=>arr.every((n,i)=>n===values[i])
   const thicker=original.map((n,i)=>i===2?n+2:n)
   const delta=stock?(proposed.weight-study.weight)*base.qty:0
-  const count=values.filter((n,i)=>n!==saved[i]).length
+  const count=values.filter((n,i)=>n!==saved[i]).length+item.tech.filter((v,i)=>v!==item.savedTech[i]).length
   const impact=teethOf(base)?'复核齿距、啮合间隙和安装孔位。|Review pitch, meshing clearance and mounting holes.':
     base.shape==='hose'?'复核接头规格、弯曲半径和运动余量。|Check fittings, bend radius and travel.':
     base.shape==='rope'?'复核卷筒容绳量和滑轮绳槽。|Check drum capacity and sheave grooves.':
@@ -341,6 +351,7 @@ export function DesignChange({s,tr,set,confirmDesign}){
       <div className="specMeta"><span>{tr(kind)} · {tr(selection?'规格选型|Selection':'尺寸设计|Dimensions')}</span>
         <span>{tr('同号件|Copies')} × {base.qty}</span></div>
       {stock?<PlateComparison {...{tr,study,proposed}}/>:<PartComparison {...{item,tr}}/>}
+      <ComparisonBar {...{s,tr,set,item}}/>
       <div className="specEditor">
         <div className="specLine specHeader"><span>{tr('参数|Parameter')}</span><span>{tr('当前|Current')}</span><span>{tr('方案|Trial')}</span></div>
         {fields.map(({name,min,max,step,unit},i)=>{
@@ -362,7 +373,7 @@ export function DesignChange({s,tr,set,confirmDesign}){
       <div className="specTools">
         <button onClick={()=>apply(original)} aria-pressed={same(original)}>{tr('原设计|Original')}</button>
         {stock&&<button onClick={()=>replace(2,thicker[2])} aria-pressed={values[2]===thicker[2]}>{tr('加厚 2 mm|Add 2 mm')}</button>}
-        <button disabled={same(saved)} onClick={()=>apply(saved)}>{tr('重置本次调整|Reset trial')}</button>
+        <button disabled={same(saved)&&!changed} onClick={()=>set({designDraft:{...draft,values:saved,tech:item.savedTech,dirty:false}})}>{tr('重置本次调整|Reset trial')}</button>
       </div>
       {error?<p className="specError" role="alert">{tr(error)}</p>:
         <div className="specStatus" role="status">{changed?<>{tr('已调整|Changed')} {count} {tr('项 · 将同步更新|fields · updates')} {base.qty} {tr('件|copies')}</>:tr('输入数值或点击 ± 调整参数|Enter a value or use ± to adjust')}</div>}
@@ -377,9 +388,11 @@ export function DesignChange({s,tr,set,confirmDesign}){
         {stock&&!error?<p><b>{tr('装配影响|Assembly')}</b>{delta>0?'+':''}{delta.toFixed(1)} kg · {tr('复核孔位、套料和装配间隙。|Check bores, nesting and clearance.')}</p>:
           !stock&&<p><b>{tr(selection?'选型复核|Selection':'装配复核|Fit check')}</b>{tr(impact)}</p>}
       </div>
+      {!error&&<ImpactReport {...{item,s,tr}}/>}
       <p className="footnote">{tr('参数范围仅用于模拟。确认后更新设计清单，并在工程任务中核对。|Illustrative ranges. Confirmation updates the BOM for engineering checks.')}</p>
     </div>
     <div className="deskFoot"><button onClick={cancel}><IconX/>{tr('取消|Cancel')}</button>
+      <button disabled={!draft.dirty} onClick={()=>set({designDraft:null,scope:draft.scope})}>{tr('暂存|Save draft')}</button>
       <button className="cta" disabled={!changed||!!error} onClick={confirmDesign}><IconCheck/>{tr('确认变更|Confirm change')}</button></div>
   </aside>
 }

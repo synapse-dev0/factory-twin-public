@@ -15,7 +15,7 @@ export function FleetPick({s,tr,set,pins,material}){
     const a=s.ticket,finish=s.hours*3600>=a.end-.01
     const follow=()=>material(a.index,a.drawing,a.i,a.first,null,a)
     return <>
-      <button ref={el=>pins.current[21]=el} className="payloadPin" style={{visibility:'hidden'}} onClick={follow}>
+      <button ref={el=>pins.current[21]=el} className="payloadPin" onClick={follow}>
         <IconTruckDelivery/>AGV {a.vehicle} · {a.serial}<IconArrowRight/>
       </button>
       <div className="fleetSelect">
@@ -32,7 +32,7 @@ export function FleetPick({s,tr,set,pins,material}){
     return job?material(job.index,job.drawing,job.i,job.first,null,job):material(4,'MM-SP',0,load?.id||trip.id,load||{vehicle:trip.unit+1,op:trip.op,id:trip.id})
   }
   return <>
-    {load&&<button ref={el=>pins.current[21]=el} className="payloadPin" style={{visibility:'hidden'}} onClick={inspect}>
+    {load&&<button ref={el=>pins.current[21]=el} className="payloadPin" onClick={inspect}>
       <IconTruckDelivery/>AGV {load.vehicle}　{codeOf(load.id)} <IconArrowRight/></button>}
     {home&&<div className="fleetSelect">
       <button onClick={()=>set({linePlay:!s.linePlay,hours:s.hours>=8?0:s.hours})}>{tr(s.linePlay?'暂停|Pause':'回放|Play')}</button>
@@ -69,7 +69,7 @@ export function MaterialHud({ctx}){
   }
   return <section className="traceHud">
     <div className="traceBack"><button onClick={()=>{trace(row.index);set({unit:Math.min(b.unit,s.week.total),material:null})}}><IconChevronLeft/>{tr('工单追踪|Order trace')}</button>
-      <button onClick={exportTrace} title={tr('导出报工记录|Export trial log')}><IconDownload/>CSV</button></div>
+      <button onClick={exportTrace} title={tr('导出进度记录|Export trial log')}><IconDownload/>CSV</button></div>
     <div className="traceHero">
       <div><b>{tr(row.label)}</b><code>{b.id}</code></div>
       {s.material.snapshot&&<small>{tr('按派车时的排版核对|Layout at dispatch')}</small>}
@@ -86,9 +86,9 @@ export function MaterialHud({ctx}){
     </div>
     {load&&<div className="dispatchLine"><IconTruckDelivery/>AGV {load.vehicle} · {tr(load.op===6?'下料加工 → 焊接|Prep → Weld':'焊接 → 机加|Weld → Mill')} · {tr('班次回放|Shift')}</div>}
     {b.valid&&!b.linked&&<div className="pieceHold">
-      <p className="footnote">{tr('加工或拣选报工后自动派车。待签收件暂缓齐套，确认配送后解除。|Prep or picking dispatches an AGV. Confirm receipt to clear the kit hold.')}</p>
+      <p className="footnote">{tr('加工或拣选登记后自动派车。待收料件暂缓备齐，确认配送后解除。|Prep or picking dispatches an AGV. Confirm receipt to clear the kit hold.')}</p>
       <div className="lineText">{tr('七日预计完工|7-day output')}<code>{s.week.output} / {s.week.total}</code></div>
-      {hold&&<p className="footnote">{tr(s.p.skip?'缺料 · 齐套先装|Missing · ready first':'缺料模拟 · 按台序等待|Missing · FIFO wait')}　{hold.serial}</p>}
+      {hold&&<p className="footnote">{tr(s.p.skip?'缺料 · 备齐先装|Missing · ready first':'缺料模拟 · 按台序等待|Missing · FIFO wait')}　{hold.serial}</p>}
       <div className="choices">
         <button disabled={!hold&&done===events.length} onClick={()=>ctx.edit({hold:hold?null:{serial:b.serial,unit:b.unit,index:row.index,source:b.source,first:b.first,drawing:row.id,i:s.occurrence}})}>
           {tr(hold?'补齐缺件|Release held part':'模拟本件缺料|Hold this part')}</button>
@@ -112,9 +112,9 @@ export function MaterialHud({ctx}){
       <div className="traceSiblings">{board.items.map(a=><button key={a.id} aria-pressed={part.id===a.id} onClick={()=>material(row.index,a.row.id,a.i,first)}>{a.id}{b.progress(a).issued&&<IconCheck/>}</button>)}</div>
       <p className="footnote">{b.program}　·　{tr('同板共用领料和切割记录|Shared sheet issue and cut')}</p>
     </details>}
-    <div className="sub">{tr('模拟报工|Trial log')}<code>{done} / {events.length}</code></div>
+    <div className="sub">{tr('模拟进度登记|Trial log')}<code>{done} / {events.length}</code></div>
     {!b.valid?<p className="notice warn">{tr('超出工单范围或排版不完整，请检查首台和原板。|Check order range and stock size.')}</p>:<>
-      <div className="traceNext"><button disabled={!b.undoable} onClick={()=>move(true)} title={tr('撤回上次报工|Undo report')}><IconArrowBackUp/></button>
+      <div className="traceNext"><button disabled={!b.undoable} onClick={()=>move(true)} title={tr('撤回上次登记|Undo log')}><IconArrowBackUp/></button>
         <button disabled={queue||blocked||b.blocked||done===events.length} onClick={()=>move(false)}>{b.blocked?tr('请查看关联工单|See linked order'):queue?tr('请先签收前一趟|Receive previous trip first'):blocked?tr('等待补料|Waiting for part'):done<events.length?tr('确认|Log')+' · '+tr(b.current.label):tr('已绑定|Fitted')+' '+b.order}<IconCheck/></button></div>
       <div className="eventTrail">{events.map((v,i)=><button key={v.where} className={i<done?'recorded':i===done?'next':''} aria-pressed={s.viewed===v} onClick={()=>set({material:{...s.material,event:i},node:b.indexFor(v.step),locate:!s.locate})}>
         <i/>{tr(v.label)}<small>{v.where} · {v.owner}</small></button>)}</div>

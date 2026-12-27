@@ -9,8 +9,11 @@ import {lotInfo,codeOf,dateOf} from './horizon.js'
 
 export const sheetStock=[
   {id:'PL-16A',stock:3,qty:6},{id:'PL-16B',stock:2,qty:2},
-  {id:'RM-16C',stock:6,qty:1,offcut:true}
+  {id:'RM-16C',stock:6,qty:1,offcut:true},
+  {id:'PL-16L',stock:1,qty:2}
 ]
+export const availablePlates=batch=>batch.inventory?.[batch.material+'/'+batch.thick]||sheetStock
+export const plateDims=s=>s.dims||stockOptions[s.stock]
 export const baseSettings={stock:3,edge:16,gap:9,kerf:3,lock:true,compact:true,order:2,
   moves:{},lead:5,reverse:false,rapid:false,ccw:false,edges:{},first:null,separate:false}
 // Use the same model families as MX-03. Shades distinguish orders on a sheet.
@@ -57,7 +60,7 @@ export function plantRequest(eng,params,week,units=[1,2,3],seq=1){
     const [order,due,source,demand]=orderSource(eng,unit)
     const r=blankForNC(studyProject(source,params))
     const day=due??(week?lotInfo(week,unit,r.part.index,7).ready:1)
-    return {unit,file:source,order,qty:r.part.qty,...demand,row:r.row,part:r.part,version:r.p.version,
+    return {unit,file:source,order,qty:r.part.qty,...demand,...(unit===4?{replenish:true}:{}),row:r.row,part:r.part,version:r.p.version,
       source:r.source,accepted:!!source.ack,due:day,need:day>7?'7+':dateOf(Math.max(1,day)),color:colors[unit-1]}
   })
   return {seq,id:requestId(seq),lines,material:lines[0]?.part.material||'Q355B',thick:lines[0]?.row?.dims[2]||16}
@@ -131,11 +134,17 @@ function paths(cfg){
     const entry=add(start,normals[j],cfg.lead)
     const profile=[...contour.slice(j+1),...contour.slice(0,j+1)]
     if(cfg.ccw!==(winding>0))profile.reverse()
+    if(cfg.tabs?.[a.i]){
+      // Retain a bridge on the entry edge and lift before closing the profile.
+      const width=cfg.tabs[a.i]+cfg.kerf
+      const end=add(start,unit(sub(profile.at(-1),start)),width)
+      return {points:[entry,start,...profile,end],open:true,bridge:cfg.tabs[a.i],lead:cfg.lead,offset:k}
+    }
     return {points:[entry,start,...profile,start,entry],lead:cfg.lead,offset:k}
   }
 }
 function pack(batch,cfg,onCandidate){
-  const [w,h]=stockOptions[cfg.stock],edge=cfg.edge+Math.ceil(cfg.kerf/2),gap=cfg.gap+cfg.kerf
+  const [w,h]=plateDims(availablePlates(batch).find(p=>p.stock===cfg.stock)||sheetStock[0]),edge=cfg.edge+Math.ceil(cfg.kerf/2),gap=cfg.gap+cfg.kerf
   const rows=batch.lines.flatMap(line=>Array.from({length:line.qty},(_,copy)=>({line,copy})))
   const parts=rows.map(({line,copy},i)=>({i,line,copy,row:line.row}))
   const issues=[]
@@ -166,7 +175,7 @@ function pack(batch,cfg,onCandidate){
       if(!placed)missed++
     }
     const used=pages.reduce((sum,items)=>sum+Math.max(...items.map(a=>a.x+a.w))*Math.max(...items.map(a=>a.y+a.h)),0)
-    if(!missed&&pages.length&&onCandidate)onCandidate(pages)
+    if(!missed&&pages.length&&onCandidate&&!Object.values(cfg.pins||{}).some(Boolean))onCandidate(pages)
     const cost=missed*100+pages.length+used/(w*h*100)
     if(cost<score){best={pages,missed};score=cost}
   }
@@ -177,29 +186,44 @@ function pack(batch,cfg,onCandidate){
 export function mixedLayout(batch,settings={},onCandidate){
   const cfg={...baseSettings,...settings}
   if(!('stock' in settings)&&batch.lines.some(l=>l.row.dims.slice(0,2).some((d,i)=>d+40>stockOptions[cfg.stock][i])))cfg.stock=2
+  const plates=availablePlates(batch)
+  if(!('stock' in settings)){
+    const fits=p=>p.qty>0&&batch.lines.every(l=>l.row.dims.slice(0,2).every((d,i)=>d+2*(cfg.edge+Math.ceil(cfg.kerf/2))<=plateDims(p)[i]))
+    const spare=batch.lines.every(l=>l.repair)&&plates.filter(p=>p.offcut&&fits(p)).sort((a,b)=>Number(!a.dims)-Number(!b.dims))[0]
+    cfg.stock=(spare||plates.find(p=>p.stock===cfg.stock&&fits(p))||plates.find(fits))?.stock??cfg.stock
+  }
   const rush=batch.lines.findIndex(l=>l.unit===4)
   if(!('first' in settings)&&rush>=0)cfg.first=batch.lines.slice(0,rush).reduce((n,l)=>n+l.qty,0)
   const {pages,edge,gap,w,h,issues}=pack(batch,cfg,onCandidate)
-  const plate=sheetStock.find(s=>s.stock===cfg.stock)
-  const stock=plate&&{...plate,id:(batch.material==='Q355B'?'':batch.material+'-')+plate.id.replace('16',String(batch.thick))}
+  const plate=plates.find(s=>s.stock===cfg.stock)
+  const stock=!plate?{id:'—',qty:0}:plate.dims?plate:{...plate,id:(batch.material==='Q355B'?'':batch.material+'-')+plate.id.replace('16',String(batch.thick))}
   if(!stock||pages.length>stock.qty)issues.push({page:0,error:'可用库存不足，请改用整板或优化排版|Not enough stock. Choose full sheets or re-nest.'})
+  if(cfg.rapid&&batch.thick>16)issues.push({page:0,error:'厚板请使用标准进给|Use standard feed for heavy plate',tab:'code'})
   const feed=(cfg.rapid?1800:1200)*(batch.thick>22?.6:1)
+  const kitSize=new Map()
+  for(const l of batch.lines)kitSize.set(l.file.model,(kitSize.get(l.file.model)||0)+l.qty)
   const boards=pages.map((page,n)=>{
     const items=page.map(a=>{
-      const m=cfg.moves[a.i]
+      const m=cfg.pins?.[a.i]||cfg.moves[a.i]
+      if(m?.page!=null&&m.page!==n)issues.push({id:a.i,page:n,error:'锁定件发生跨板移动，请解除锁定|Pinned part would change sheets'})
       return m?{...a,...place(a.row,a.i,m.x,m.y,m.angle)}:a
     })
     for(const a of items){
-      const error=cfg.lock&&a.angle%180?'轧向冲突|Grain conflict':problem(a,items,w,h,edge,gap)
-      if(error)issues.push({id:a.i,page:n,error})
+      const error=a.holes.some(h=>h[2]<=cfg.kerf/2+cfg.lead)?'引线超过孔内空间，请缩短引线|Shorten lead to fit bore':cfg.lock&&a.angle%180?'轧向冲突|Grain conflict':problem(a,items,w,h,edge,gap)
+      if(error)issues.push({id:a.i,page:n,error,tab:error.includes('Shorten lead')?'code':'nest'})
     }
     if(cfg.lead>Math.min(cfg.gap,cfg.edge))
-      issues.push({page:n,error:'引线超出净间距或边距，请缩短引线|Shorten leads to fit spacing and margins'})
+      issues.push({page:n,tab:'code',error:'引线超出净间距或边距，请缩短引线|Shorten leads to fit spacing and margins'})
     const right=Math.max(0,...items.map(a=>a.x+a.w)),top=Math.max(0,...items.map(a=>a.y+a.h))
     const strip=Math.max(0,Math.floor(w-right-gap)),tail=Math.max(0,Math.floor(h-top-gap))
     const remnant=strip*h>=tail*w?[strip,h]:[w,tail]
     const invalid=issues.some(i=>i.page===n)
-    const path=compileSheet(invalid?[]:items.slice().sort((a,b)=>a.i-b.i),feed,cfg.reverse,cfg.order,paths(cfg),cfg.first)
+    const sorted=items.slice().sort((a,b)=>{
+      if(cfg.priority==='due')return Number(!!b.line.repair)-Number(!!a.line.repair)||a.line.due-b.line.due||a.i-b.i
+      if(cfg.priority==='kit')return kitSize.get(a.line.file.model)-kitSize.get(b.line.file.model)||a.line.file.model-b.line.file.model||a.i-b.i
+      return a.i-b.i
+    })
+    const path=compileSheet(invalid?[]:sorted,feed,cfg.reverse,cfg.priority?0:cfg.order,paths(cfg),cfg.first)
     const net=items.reduce((v,a)=>v+profileStats(a.row).net,0)
     const signatures=new Set(path.blocks.map(b=>b.item.id+'/'+b.bore))
     const count=items.reduce((v,a)=>v+a.holes.length+1,0)
@@ -232,6 +256,6 @@ export function recordSheet(state,board,u){
   return {...state,booked,closed:booked.length===state.layout.boards.length}
 }
 export function counted(state,unit){
-  return state?.booked?.reduce((n,i)=>n+state.layout.boards[i].items.filter(a=>a.line.unit===unit).length,0)||0
+  return state?.booked?.reduce((n,i)=>n+state.layout.boards[i].items.filter(a=>a.line.unit===unit&&!state.rejects?.includes(a.i)).length,0)||0
 }
 export const packetName=state=>state.request.id+' / R'+tag(state.rev-1)

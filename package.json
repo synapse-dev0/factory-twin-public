@@ -13,6 +13,14 @@
     "webgl",
     "blender"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/synapse-dev0/factory-twin-public.git"
+  },
+  "homepage": "https://github.com/synapse-dev0/factory-twin-public#readme",
+  "bugs": {
+    "url": "https://github.com/synapse-dev0/factory-twin-public/issues"
+  },
   "private": true,
   "type": "module",
   "engines": {

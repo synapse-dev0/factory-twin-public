@@ -464,3 +464,19 @@ test('Order comparisons collapse duplicates and keep the exact selection, includ
   assert.ok(moved.valid)
   assert.deepEqual(result.choices.find(c=>c.current).settings.moves,moved.cfg.moves)
 })
+
+test('Pilot sample cut uses one true drawing on a virtual sheet for every order and part type',async()=>{
+  const {trialCoupon}=await import('../src/rig/nestStudy.js')
+  for(let model=0;model<7;model++)for(let variant=0;variant<(model<3?4:2);variant++){
+    const row=trialCoupon(model,variant)
+    const sheets=orderSheets([row])
+    const {board}=programFor({release:{width:600},sheets},0)
+    assert.equal(sheets[0].items.length,1)
+    assert.ok(!board.tail)
+    assert.ok(board.blocks.length>0&&board.seconds>0)
+    assert.ok(board.blocks.every(b=>b.item.model===model))
+    const part=sheets[0].items[0]
+    assert.equal(model<3?part.k:part.side,variant)
+    assert.ok(part.poly.every(([x,y])=>x>0&&y>0&&x<row[0].stock&&y<row[0].stockH))
+  }
+})

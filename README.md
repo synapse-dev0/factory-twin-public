@@ -6,25 +6,36 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-339933.svg)](./.nvmrc)
+[![Factory CI](https://github.com/synapse-dev0/factory-twin-public/actions/workflows/factory-ci.yml/badge.svg?branch=main)](https://github.com/synapse-dev0/factory-twin-public/actions/workflows/factory-ci.yml)
 
 ![Factory overview with the interactive 3D plant](./docs/images/factory-overview-en.webp)
 
-Factory Twin is an interactive WebGL prototype that brings a plant overview, six production stages, product design, a remote R&D and engineering centre, and a manufacturing office together in one continuous 3D experience. The bundled example follows a rotary drilling rig, with compact and medium excavators for mixed-order studies.
+Factory Twin is an interactive WebGL prototype that follows an order through product design, process planning, shop dispatch, six production stages, delivery checks and simulated customer receipt. A whole-factory overview, a separate R&D and engineering centre, and a manufacturing office share the same order, drawing revision and serial context. The bundled example includes a rotary drilling rig and compact and medium excavators for mixed-order studies.
 
 The interface is bilingual (Simplified Chinese and English). The prototype runs entirely in the browser from assets bundled in this repository and synthetic example data. No production system is connected.
 
 ## Highlights
 
-- **Whole-factory overview.** A large, cutaway main workshop with six production stages, freight routes, yards and supporting buildings. The cutaway view removes the roof in place without moving the camera.
-- **Playable workshop stages.** Nesting and cutting, cut-part preparation, structural welding, machining, coating and final assembly each have their own 3D cell, camera and timeline.
-- **Product studies.** Exploded assemblies, component-level inspections, BOM views and drawing changes for the rotary drilling rig and two excavator sizes.
-- **R&D and engineering centre.** Dedicated work areas and workbenches for product design, process and tooling, nesting/NC programming, automation engineering and project management.
-- **Manufacturing office.** Kit readiness, a shared daily plan, shop dispatch, exception meetings, execution reporting and before/after comparisons.
-- **Decision support inside the scene.** Adjust parameters or compare trial plans, then inspect the effect on queues, resources, delivery and machine motion. Changes stay local and resettable.
+- **Whole-factory overview.** A large, cutaway main workshop with six production stages, freight routes, yards and supporting buildings. The cutaway view removes the roof in place without moving the camera, and the factory map provides global navigation.
+- **Optional exploration guidance.** A collapsible five-step Quick start, first-use contextual tips and short action receipts explain the plant without blocking free exploration. The R&D centre has its own five-goal Quick start. Progress is stored locally and can be reset from the scene settings.
+- **Manufacturing office.** Material readiness, planning and delivery, teams and dispatch, and exception response are arranged around one serial. The office supports dispatch, shop reporting, holds, rework and original-station rechecks, with seven-day delivery comparisons at the central meeting table.
+- **R&D and engineering centre.** Product R&D, Process & Tooling, Nesting & Cutting, Automation and Project Management each have a dedicated 3D workspace. Joint trials and engineering changes stay separate from the plant's applied schedule.
+- **Connected workbenches.** Design BOMs and drawing revisions feed process planning, nesting and NC programs, robot validation and project plans. The manufacturing office receives the released work and owns on-site dispatch and execution.
+- **End-to-end traceability.** Order, drawing, revision and serial identity carry through product studies, trial validation, dispatch, shop reporting and delivery history. Legacy revisions can be quarantined, and rework returns to its original station for recheck. Trial acceptance, series release and plant receipt remain distinct states.
+- **Decision support inside the scene.** Adjust parameters or compare trial plans, then inspect the effect on queues, resources, delivery and machine motion. Changes stay local and reversible.
 - **Layered visual system.** Procedural 3D geometry, differentiated materials, daylight and workstation lighting, soft contact shadows, human and humanoid actors, and a restrained graphite/mint HUD.
+- **Performance and stability.** On-demand rendering, adaptive high-DPI pixel budgets, paused background rendering, WebGL context recovery, an error boundary and resource disposal safeguards keep rendering work proportional to what is visible and interactive.
 - **Reduced-motion support.** Idle motion can be paused, and the system reduced-motion preference is respected.
 
 All names, orders, layouts, durations, prices and metrics are illustrative. See [Scope and data](#scope-and-data).
+
+## More views
+
+| R&D and engineering centre | Manufacturing office |
+| --- | --- |
+| ![R&D and engineering centre with five department entrances](./docs/images/rd-centre-en.webp) | ![Manufacturing office with material, planning, dispatch and exception consoles](./docs/images/manufacturing-office-en.webp) |
+
+The R&D floor and the plant manufacturing office use the same product, order and revision context.
 
 ## Quick start
 

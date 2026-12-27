@@ -12,7 +12,7 @@ svg.tabler-icon{width:19px;height:19px;stroke-width:1.65;flex:none}
 .rigapp{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
 header,footer{height:68px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;background:#0d141d;position:relative;z-index:5;flex:none}
 header{border-bottom:1px solid var(--line)}
-.brand{gap:13px}
+.brand{display:inline-flex;align-items:center;gap:13px;white-space:nowrap}
 
 .brand b{font-size:17px;letter-spacing:.045em;font-weight:600}
 .tools{display:flex;align-items:center}

@@ -1,3 +1,4 @@
+import {clipOrder,clampShift,clearance} from './manufacturing'
 import * as T from 'three'
 import {box,group,shaft,tube,bolts,side,P,decal,lamp} from '../workshop'
 import {industrialFinish} from './photometry'
@@ -174,12 +175,39 @@ export function toolingTable(bench,m,compact,contact){
     shaft(support,m.graphite,0,.092,0,.029,.017,'y',true)
     return support
   })
+  const cyan=new T.MeshBasicMaterial({color:0x65ffe0,side:T.DoubleSide})
+  const alert=new T.MeshBasicMaterial({color:0xff7542,side:T.DoubleSide})
+  const markers=jaws.map(({swing},i)=>{
+    const ring=new T.Mesh(new T.RingGeometry(.167,.181,48),cyan)
+    ring.rotation.x=-Math.PI/2
+    ring.position.set(0,.075,-.112)
+    swing.add(ring)
+    const badge=decal(swing,String(i+1),0,.044,-.131,.095,.111,'#182837','floor','#ffdb79')
+    const points=Array.from({length:48},(_,j)=>new T.Vector3(.18*Math.sin(j*Math.PI/24),0,.18*Math.cos(j*Math.PI/24)))
+    const origin=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineDashedMaterial({color:0xc8e6f3,dashSize:.04,gapSize:.027}))
+    origin.computeLineDistances()
+    guides.add(origin)
+    const pad=group(guides)
+    shaft(pad,m.iron,0,0,0,.092,.035)
+    shaft(pad,m.copper,0,.019,0,.081,.009)
+    shaft(pad,m.lathe,0,.026,0,.061,.006)
+    return {ring,origin,pad,badge}
+  })
   let height=0,opening,previous
   return {jaws,guides,
-    fit({coords,h,bores},edgeDatum=false){
+    fit({coords,h,bores,k=1},edgeDatum=false,p={}){
       height=h
       const sites=clampSites(coords,bores)
-      jaws.forEach((jaw,i)=>jaw.fit(sites[i]))
+      jaws.forEach((jaw,i)=>{
+        const site=sites[i],dx=clampShift(p,i)*k*site.s
+        const {x,z,yaw}=site
+        jaw.fit({...site,x:x+dx,z:z-Math.tan(yaw)*dx})
+        const {origin,pad,badge}=markers[i]
+        badge.rotation.z=site.yaw
+        origin.position.set(x,.537,z)
+        pad.position.set(x-.2*Math.sin(yaw),.497,z-.2*Math.cos(yaw))
+        pad.visible=i<3||!!p.support
+      })
       if(edgeDatum)bores=[]
       pins.forEach(({pin,shank},i)=>{
         const bore=bores[i]
@@ -205,13 +233,22 @@ export function toolingTable(bench,m,compact,contact){
         node.position.set(edge.x+t*edge.dx+nx*.05,.526,edge.z+t*edge.dz+nz*.05)
       })
     },
-    move(clamped,time,instant,previewOpen){
+    move(clamped,time,instant,previewOpen,work){
       const goal=clamped?0:1
       const dt=previous==null?0:Math.abs(time-previous)
       if(previewOpen!=null)opening=previewOpen
       else if(instant||opening==null||dt>.45||!dt)opening=goal
       else opening+=Math.sign(goal-opening)*Math.min(Math.abs(goal-opening),dt*2.65)
       previous=time
-      for(const jaw of jaws)jaw.move(height,opening)
+      const p=work?.r.p
+      jaws.forEach((jaw,i)=>{
+        const {ring,origin,badge}=markers[i]
+        badge.visible=!!work
+        const warn=p&&clearance(p,i)<15
+        ring.visible=!!work&&(i===work.selectedJaw||!!warn)
+        ring.material=warn?alert:cyan
+        origin.visible=!!work&&i===work.selectedJaw&&!!clampShift(p,i)
+        jaw.move(height,work?.lockStep!=null?+(clipOrder(p).indexOf(i)>=work.lockStep):opening)
+      })
     }}
 }

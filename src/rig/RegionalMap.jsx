@@ -3,7 +3,7 @@ import {IconArrowUpRight,IconChevronsRight} from '@tabler/icons-react'
 
 export function SiteControl({ctx}){
   const {s,tr,openRegion}=ctx
-  const remote=!!s.lab||s.page===1||s.studio
+  const remote=!!s.lab||!!s.productDesk||!!s.ncDesk
   const destination=tr(remote?'返回工厂厂区|Return to factory':'前往研发中心|Go to R&D')
   return <button className="regionSwitch" aria-label={destination} title={destination} onClick={()=>openRegion()}>
     <svg viewBox="0 0 65 38" fill="none" aria-hidden="true">
@@ -15,7 +15,7 @@ export function SiteControl({ctx}){
         <circle r="7" opacity=".21"/><circle r="3.6" stroke="#fff" strokeWidth=".7"/>
       </g>)}
     </svg>
-    <b>{destination}</b><IconArrowUpRight/>
+    <b>{destination}</b>{!remote&&!s.onboarding?.done?.rd&&<i className="rdUnreadDot" aria-hidden="true"/>}<IconArrowUpRight/>
   </button>
 }
 

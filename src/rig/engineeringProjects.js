@@ -1,9 +1,11 @@
 // Illustrative engineering studies, separate from production parameters and the MX batch.
+import {assignedChecks,cellReview,technicalFields,adviceFor,answerAdvice} from './designPolicy.js'
 import {parts,defaults,stages} from './simulation.js'
 import {assemblyBook} from './partBook.js'
 import {models,projectCodes} from './engineeringBatch.js'
 import {excavatorBook} from './excavatorBook.js'
 import {ncLayout} from './ncPlan.js'
+import {shopSequence} from './manufacturing.js'
 import {blankForNC,processFields,processCheck,processDefaults} from './processPlan.js'
 import {profileStats} from './blankPlan.js'
 
@@ -52,7 +54,7 @@ const bit=k=>1<<k
 export const done=(p,k)=>!!(p.checked&bit(k))
 // Purchased specifications are reviewed directly. Subcontracted drawings
 // and in-house machining still need a separate process decision.
-export const needed=p=>p.source===0?[0,1,2,3,4]:p.source===2?[0,4]:[0,1,4]
+export const needed=p=>p.source===0?[0,1,...assignedChecks(p),4]:p.source===2?[0,4]:[0,1,4]
 export const waiting=p=>needed(p).filter(k=>!done(p,k))
 export function dependencies(p,k){
   if(!needed(p).includes(k))return []
@@ -66,8 +68,9 @@ export function changeProject(e,patch){
   const key=fields[index].find(k=>k in patch&&patch[k]!==p[k])
   const fixed=p.extraDrawing?!flatStock(p.extraDrawing):!jobs[p.model][p.job][1]
   if(((fixed||p.spec)&&key==='reinforced')||(key==='source'&&(fixed||![0,1].includes(patch.source))))return e
+  const tooling=index===1&&['paired','jaws','diagonal','edgeDatum','afterWeld','support'].includes(key)
   const invalid=index<2?[index,1,2,3,4]:[index,4]
-  return store(e,{...p,[key]:patch[key],...(index<=2?{ncReport:null}:{}),checked:invalid.reduce((n,k)=>n&~bit(k),p.checked),
+  return store(e,{...p,[key]:patch[key],...(tooling?{cellReview:true}:{}),...(index<=2?{ncReport:null}:{}),...(index!==2?{robotReport:null}:{}),checked:invalid.reduce((n,k)=>n&~bit(k),p.checked),
     version:p.version+Number(done(p,4)),returned:null})
 }
 // Connect by model and drawing number. Names can be translated or repeated.
@@ -88,11 +91,15 @@ export function plateDrawing(part){
 export function drawingTask(model,job,base){
   return {...fresh(model,job),extraDrawing:base,source:drawingSource(base)}
 }
-export function saveDrawing(e,model,{base,study,values,original}){
+export function saveDrawing(e,model,{base,study,values,original,tech=[],reason,issueId}){
   const p=study?.p||drawingTask(model,jobList(model,e).length,base)
   const spec=values.some((v,i)=>v!==original[i])?[...values]:null
-  const revised={...p,nc:null,ncReport:null,spec,workbenchChange:true,reinforced:false,checked:0,returned:null,version:p.version+Number(done(p,4))}
-  return {...store(chooseJob(e,model,p.job),revised),assignment:{model,job:p.job}}
+  const released=e.inbox?.[taskKey(model,p.job)]
+  const prior=released?.spec||original
+  const previous={values:study?parameters(study.part).original:original,tech:p.tech||[],iteration:p.iteration||0,version:p.version}
+  const revised={...p,tech:[...tech],reason,issueId:issueId||(e.factory?.orders?.[p.issueId]?.hold&&!e.factory.orders[p.issueId].cancelled?p.issueId:undefined),previous,
+    iteration:done(p,4)?1:(p.iteration||0)+1,cellReview:cellReview(base,values,original,tech,released?.tech,prior),nc:null,ncReport:null,robotReport:null,spec,workbenchChange:true,reinforced:false,checked:0,returned:null,version:p.version+Number(done(p,4))}
+  return {...store(chooseJob(answerAdvice(e,adviceFor(e,p)?.id,'revised'),model,p.job),revised),assignment:{model,job:p.job}}
 }
 export function studyProject(p,params=defaults){
   const {model,job,source,reinforced,paired,rapid,reverse,safe,parallel}=p
@@ -101,7 +108,8 @@ export function studyProject(p,params=defaults){
   const base=p.extraDrawing||(model?engineeringPart(model,job):code?book.find(r=>r.id.endsWith('-'+code)):null)
   if(code&&!base)throw Error('Unknown engineering drawing '+code)
   const values=p.spec||(reinforced&&base?parameters(base).original.map((n,i)=>i===2?n+2:n):null)
-  const part=values?revisePart(base,values):base
+  let part=values?revisePart(base,values):base
+  if(part&&flatStock(part)&&p.tech?.[0])part={...part,material:technicalFields(base)[0][1][p.tech[0]]}
   const row=!part||!flatStock(part)?null:part.shape==='profile'?plateDrawing(part):part
   const [L,W,thick]=row?.dims||[0,0,0]
   const outline=row?.outline||[],holes=[...(row?.holes||[])]
@@ -111,20 +119,20 @@ export function studyProject(p,params=defaults){
   const pathLength=source===0?length-2*Math.PI*holes.length*(p.allowance??processDefaults.allowance):length
   const cut=Math.ceil(pathLength*60/feed)+12
   const weld=Math.ceil((115+L*.17+thick*3.2)*(paired?.76:1))
-  const cycle=[cut,85+thick,Math.ceil(weld/(parallel?2:1)),index===6?0:150+thick,95,115]
+  const cycle=[cut,85+thick,Math.ceil(weld/(parallel?2:1)),source===0?Math.ceil((150+thick)*([1,.78,1.15][p.device]||1)):index===6?0:150+thick,95,115]
   const peak=Math.max(...cycle),bottleneck=cycle.indexOf(peak)
-  const route=source===0?stages.filter((_,k)=>cycle[k]):source===1?
+  const route=source===0?shopSequence(p).map(k=>stages[k]):source===1?
     ['图纸会签|Drawing review','外协加工|Subcontract','到货检验|Incoming inspection',stages[5]]:
     source===3?['毛坯准备|Blank preparation','机加工|Machining','尺寸复核|Dimensional inspection',stages[5]]:
     ['外购技术要求核对|Check purchase specifications','联合评审|Joint review']
   const block=[null,!source&&!p.clamped?'请先锁紧定位夹具|Lock the fixture first':processCheck(row,p),
-    rapid&&thick>16?'超出演示工艺窗口，请切换标准进给|Use standard feed for this thickness':null,
+    rapid&&thick>16?'当前板厚不适合快速进给，请切换标准进给|Use standard feed for this thickness':null,
     !safe?'直达路径与夹具干涉，请改用抬升避让|Direct path intersects clamp':null,null]
   return {p,key:taskKey(model,job),model,name,index,book,row,base,part,L,W,outline,holes,thick,source,weight:area*thick*7.85e-6,
     feed,cut,weld,cycle,peak,bottleneck,route,block,active:waiting(p)[0],product:models[model]}
 }
 function log(e,p,from,to,label,back=false){
-  const entry={action:'engineering',from,to,label,number:p.version,code:taskKey(p.model,p.job),detail:p.extraDrawing?.label||baseJobs(p.model)[p.job].name,back}
+  const entry={action:'engineering',from,to,label,number:p.version,iteration:p.iteration||0,code:taskKey(p.model,p.job),detail:p.extraDrawing?.label||baseJobs(p.model)[p.job].name,back}
   return {...e,log:[entry,...e.log||[]].slice(0,24)}
 }
 // The two supplied rig assemblies refer to several individual drawings.
@@ -141,8 +149,11 @@ export function signProject(e,k,params){
   const p=projectOf(e),r=studyProject(p,params)
   // Pilot releases require the corresponding project review and kit evidence.
   if(k===4&&p.pilot&&e.programs?.[p.model]?.phase!=='review')return e
+  if(k>0&&adviceFor(e,p))return e
   if(!waiting(p).includes(k)||dependencies(p,k).length||r.block[k])return e
   const signed={...p,checked:p.checked|bit(k),returned:null}
+  if(signed.rollout?.version!==p.version)delete signed.rollout
+  if(k===1)delete signed.processFeedback
   if(k===2){
     const layout=ncLayout(blankForNC(r))
     if(!layout.valid)return e
@@ -153,7 +164,7 @@ export function signProject(e,k,params){
   if(k===0&&p.source===2&&!r.part)signed.issuedDrawings=supplyDrawings(r,e)
   let next=store(e,signed)
   const packet=[p.source===2?'外购技术要求|Purchasing requirements':'设计图纸与物料清单|Drawings and BOM',p.source===3?'加工与检验要求|Machining spec':p.source?'配套要求|Supply spec':'制造工艺卡|Process card','程序校验单|NC check','工位验证单|Cell report','工程放行包|Engineering release'][k]
-  for(const dest of [[needed(p)[1]],p.source?[4]:[2,3],[4],[4],[5]][k])next=log(next,p,k,dest,packet)
+  for(const dest of [[needed(p)[1]],assignedChecks(p),[4],[4],[5]][k])next=log(next,p,k,dest,packet)
   if(k===4){
     const receipt={...signed,doc:r.part?.id,size:r.part?.size,thick:r.thick,peak:r.peak,ack:false}
     const channel=p.pilot?'pilotInbox':'inbox'
@@ -161,11 +172,14 @@ export function signProject(e,k,params){
   }
   return next
 }
-export function returnProject(e,k){
+export function returnProject(e,k,from=4){
   const p=projectOf(e)
   if(k===4||!needed(p).includes(k)||!done(p,k)||done(p,4))return e
   const checked=(k<2?[k,1,2,3]:[k]).reduce((n,j)=>n&~bit(j),p.checked)
-  return log(store(e,{...p,checked,returned:k}),p,4,k,'评审退回|Review return',true)
+  const feedback=from===2?'套料编程部 · 复核预孔余量与下料轮廓|Nesting · Check pilot stock and profile':
+    from===3?'自动化工程部 · 复核压块位置和焊枪通道|Automation · Review clamp clearance':null
+  if(feedback&&(k!==1||!needed(p).includes(from)))return e
+  return log(store(e,{...p,checked,returned:k,...(checked&8?{}:{robotReport:null}),...(k===1?{processFeedback:feedback,ncReport:null}:{})}),p,from,k,feedback||'评审退回|Review return',true)
 }
 export function acceptProject(e,key){
   const p=e.inbox?.[key]

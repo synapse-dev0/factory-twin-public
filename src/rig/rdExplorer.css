@@ -1,0 +1,76 @@
+/* The checklist belongs to the floor. The small callouts sit outside the
+   scrolling desk so they never displace a workbench or capture a drag. */
+.engRoom .rdFloorActions{z-index:8}
+.rigapp [data-rd-glow]{outline:1px solid #84faddb8;outline-offset:2px}
+.rdExplore{z-index:1;position:relative;pointer-events:auto;color:#e4f5f7;font:clamp(13px,.85vw,15px)/1.5 var(--ui)}
+.engRoom .rdExplore button,.rigapp .rxCue button{
+  display:flex;align-items:center;background:transparent;border:1px solid transparent;
+  color:inherit;cursor:pointer;gap:.65em;box-shadow:none;backdrop-filter:none;padding:0;
+  min-height:0;height:auto;letter-spacing:normal;text-align:left;font:inherit
+}
+.engRoom .rdExplore .rxToggle{
+  gap:.65em;padding:.6em 1em;border:1px solid #7fd8c560;border-radius:2em;
+  background:linear-gradient(117deg,#153a3de8,#0a1924eb);box-shadow:0 4px 16px #02070e40;
+  font-weight:550;white-space:nowrap
+}
+.rdExplore .rxToggle svg:first-child,.rdExplore .rxToggle code,.rxHead b,.rxCue strong,.rxCue svg{color:var(--mint,#85ebd3)}
+.rdExplore .rxToggle code{font:500 1em var(--mono,monospace)}
+.rdExplore .rxToggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.engRoom .rdExplore svg,.rxCue svg{width:1.25em;height:1.25em;flex:none}
+.rdExplore .rxMap,.rxCue{
+  border:1px solid #9ad8d642;border-radius:10px;box-shadow:0 12px 40px #0005;
+  background:linear-gradient(130deg,#102833f7,#09151ffa);color:#d8ebef
+}
+.rxMap{
+  position:absolute;right:0;top:calc(100% + .7em);width:min(26em,calc(100vw - 32px));
+  padding:1em;max-height:calc(100dvh - 242px);overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#507b81 transparent;box-sizing:border-box
+}
+.rxHead,.rxPrefs,.rxBars{display:flex;align-items:center;justify-content:space-between}
+.rxHead b{font-size:1.16em;font-weight:550}
+.rxMap p{margin:.25em 0 .8em;line-height:1.63;color:#b7cbd4}
+.rxBars{gap:5px;margin:.8em 0 1em}
+.rxBars i{height:3px;border-radius:4px;flex:1;background:#87a5b936}
+.rxBars [data-done=true]{background:var(--mint)}
+.engRoom .rxMap .rxStep{width:100%;padding:.7em .5em;border-radius:6px;gap:.8em}
+.rxStep>span{display:grid;gap:.14em;flex:1;min-width:0}
+.rxStep b{font-weight:550;line-height:1.4}
+.rxStep small{font-size:.88em;line-height:1.42;color:#adc3ce}
+.rxStep em{font:normal .84em var(--ui);color:var(--mint);white-space:nowrap}
+.rxStep svg:first-child{color:#a1d3d7}
+.rxStep[data-done=true] svg:first-child{color:var(--mint)}
+.engRoom .rxMap .rxStep[data-next=true]{border-color:#ffca7f50;background:#ffbd620c}
+.rxStep[data-next=true] :is(em,svg:first-child){color:#ffce8f}
+.rxPrefs{border-top:1px solid #aed5df2e;margin-top:.65em;padding-top:.8em;color:#b4ced9;font-size:.93em}
+.rxPrefs button i{display:flex;align-items:center;width:1.8em;height:1em;border-radius:8px;background:#475863;padding:2px}
+.rxPrefs button i:before{content:"";width:.74em;height:.74em;border-radius:50%;background:#e4f6f9}
+.rxPrefs button[aria-pressed=true] i{justify-content:flex-end;background:#268677}
+.engRoom .rxHead button,.rigapp .rxCue button{padding:.32em;color:#b5cbd0;border-radius:4px}
+.engRoom .rdExplore button:is(:hover,:focus-visible),.rigapp .rxCue button:is(:hover,:focus-visible){background:#8ef3d91a;color:#a0ffe4;border-color:#94f9dd66}
+.rxCue{
+  position:fixed;z-index:65;visibility:hidden;pointer-events:none;
+  box-sizing:border-box;width:min(21em,calc(100vw - 24px));padding:.85em 2.45em .88em 1em;
+  font:clamp(12px,.84vw,15px)/1.55 var(--ui);border-color:#6dcfb863
+}
+.rxCue strong{font-weight:550;vertical-align:middle}
+.rxCue svg{vertical-align:middle;margin-right:.5em}
+.rxCue p{font-size:.96em;margin:.27em 0 0}
+.rigapp .rxCue button{position:absolute;right:.35em;top:.45em;pointer-events:auto}
+.rxCue button svg{margin:0;color:inherit}
+.rxCue[data-kind=result]{border-left:3px solid var(--mint)}
+.rxCue:not([data-side=center]):after{
+  content:'';position:absolute;top:calc(50% - 6px);width:11px;height:11px;
+  background:#0d212b;border-top:1px solid #6dcfb863;border-right:1px solid #6dcfb863
+}
+.rxCue[data-side=right]:after{right:-7px;transform:rotate(45deg)}
+.rxCue[data-side=left]:after{left:-7px;transform:rotate(225deg)}
+@media(min-width:781px){
+  .rdFloorActions:has(.rdResume){flex-direction:row-reverse}
+}
+@media(max-width:780px),(max-height:680px){
+  .engRoom .rdExplore .rxToggle{padding:.42em .65em;font-size:12px;gap:.38em}
+  .rdExplore .rxToggle svg:last-child{display:none}
+  .rxMap{max-height:calc(100dvh - 165px);padding:.85em}
+  .engRoom .rxMap .rxStep{padding-block:.5em}
+  .rxCue{font-size:12px}
+}

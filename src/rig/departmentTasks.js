@@ -67,6 +67,7 @@ export function teamStudy(e,params,k,review){
   const selected=teamJob(e,model,k,review?.job)
   const choice={...review,model,job:selected?.job??projectOf(e,model).job}
   const r=studyProject(projectOf(teamDraft(e,choice,k)),params)
+  if(k===1)r.draftBase=projectOf(e,model,choice.job).version
   if(k!==2||!r.row)return r
   const stock=blankForNC(r)
   return {...stock,segments:cutSegments(stock)}
@@ -85,18 +86,18 @@ export function portfolio(e,model){
 export const teamModes=[[],['route','fixture'],['program'],['robot','line'],['portfolio','review','forecast']]
 export const teamTitles={
   route:'工艺路线|Process route',fixture:'工装试装|Fixture fit',program:'数控程序校验|NC verification',
-  robot:'焊枪避让|Torch clearance',line:'产线节拍|Line cycles',portfolio:'项目进度|Portfolio',
+  robot:'焊枪避让|Torch clearance',line:'产线出件间隔|Line cycles',portfolio:'项目进度|Portfolio',
   forecast:'交期预评估|Delivery forecast',review:'联合评审与发布|Review & release'
 }
 export const teamBooks=[null,
   ['工艺与工装工作台|Process & tooling workbench','毛坯到成品 · 加工余量与工装试装|Stock to finish · Allowances and fixturing'],
   ['套料编程工作台|Nesting & cutting workbench','跨单混排 · 切割编程 · 仿真校验|Mix orders · Program · Simulate'],
-  ['自动化仿真工作台|Automation workbench','检查焊枪干涉，比较产线节拍|Check torch clearance and compare station cycles'],
+  ['自动化仿真工作台|Automation workbench','检查焊枪是否碰撞，比较产线出件间隔|Check torch clearance and compare station cycles'],
   ['项目管理工作台|Project management workbench','跟踪项目进度，核对评审资料与工厂签收|Track reviews, releases and plant receipts']
 ]
 export function teamVerb(p,k){
   return [null,p.source===3?'核对加工要求|Check machining':p.source?'核对外协要求|Check subcontract':'确认工艺路线|Check process route',
-    '校验切割程序|Verify toolpath','验证路径与节拍|Check path & cycles',done(p,4)?'查看发布记录|View release':'核对评审资料|Review package'][k]
+    '校验切割程序|Verify toolpath','验证路径与耗时|Check path & cycles',done(p,4)?'查看发布记录|View release':'核对评审资料|Review package'][k]
 }
 export function jobName(r,tr){
   return tr(r.name)+(!r.model&&r.row&&!r.p.extraDrawing?' · '+tr(r.row.label):'')

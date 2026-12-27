@@ -1,3 +1,4 @@
+import {plate,transferCell} from './automationModels'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
@@ -9,17 +10,19 @@ import {workshopFloor} from './finishes'
 import {rolledSteel} from './weldLine'
 import {sheaveCheeks} from './frameCell'
 import {fillet,gusset} from './fabrication'
-import {atTime,ratio} from './weldStudy'
+import {atTime,ratio,studyJoints,program} from './weldStudy'
+import {bindContextGuard} from './webglGuard.js'
 
 // Two opposed welding robots on independent linear slides. Tool targets are
 // transformed out of the indexed fixture, then into the moving robot bases.
-function buildCell(scene,m,shop){
+function buildCell(scene,m,shop,task){
   const fixed=group(scene),disc=group(scene),pallet=group(disc,0,1.165)
   const paint=P(0xe68f25,.29,.31),teal=lamp(0x52f2d5),ice=lamp(0x84bbff),steel=rolledSteel(m)
   industrialFinish(m)
   workshopFloor(m.floor)
   m.floor.color.set(shop?0xa3a6a8:0x858d92)
   m.floor.roughness=.67
+  if(task?.handling)return transferCell(scene,m,task)
   box(fixed,m.floor,0,-.09,0,34,.17,34)
   // Show the transfer lane, fence limits and clear landing zones in metres.
   const lanePaint=group(fixed),pads=[[0,0,3.85,3.85]]
@@ -70,7 +73,7 @@ function buildCell(scene,m,shop){
   const clamps=[]
   for(const sign of side){
     for(const f of side){
-      const x=1.037*sign,z=.282*f
+      const x=(1.037+(task?.offsets[clamps.length]||0)*.001)*sign,z=.282*f
       box(pallet,m.graphite,x,-.049,z,.2,.09,.181,.009)
       shaft(pallet,m.iron,x,.027,z,.063,.111)
       const head=group(pallet,x,.07,z);head.userData.device=3;clamps.push(head)
@@ -83,11 +86,35 @@ function buildCell(scene,m,shop){
       shaft(pallet,m.carbon,j*.126,-.09,sign*.491,.017,.006)
       shaft(pallet,m.lathe,j*.126,-.085,sign*.491,.011,.008,'y',true)
     }
-    for(const x of [-.43,.305])gusset(pallet,m,steel,x,0,-sign*.284,.14,.137,sign)
+    if(!task)for(const x of [-.43,.305])gusset(pallet,m,steel,x,0,-sign*.284,.14,.137,sign)
   }
-  for(const [x,h] of [[-.647,.45],[.475,.22]])box(pallet,steel,x,h/2,0,.054,h,.572,.004)
-  sheaveCheeks(pallet,m,steel).forEach((cheek,i)=>{cheek.position.set(0,.004,side[i]*.318);batch(cheek)})
-  const seams=side.map(()=>{const g=group(pallet);return {g,draw:fillet(g,m,1.46)}})
+  const fit=task?studyJoints(task.r):null
+  const span=fit?.span||1.46
+  const joints=fit?.span?fit.joints:[{x:0,z:.317},{x:0,z:-.317}]
+  if(task){
+    const part=plate(pallet,steel,task.r,1.6,.79)
+    part.rotation.x=-Math.PI/2
+    const height=task.r.thick*Math.min(1.6/task.r.L,.79/task.r.W)
+    if(fit.span)for(const {x,z} of joints){
+      box(pallet,steel,x,height+.07,z,span,.14,.044,.003)
+      for(const s of side)shaft(pallet,m.lathe,x+s*span*.34,height+.14,z,.011,.01,'y',true)
+    }
+  }else{
+    for(const [x,h] of [[-.647,.45],[.475,.22]])box(pallet,steel,x,h/2,0,.054,h,.572,.004)
+    sheaveCheeks(pallet,m,steel).forEach((cheek,i)=>{cheek.position.set(0,.004,side[i]*.318);batch(cheek)})
+  }
+  const rise=task?task.r.thick*Math.min(1.6/task.r.L,.79/task.r.W):0
+  const seams=joints.map(({x,z},i)=>{const g=group(pallet,x,rise,z-(i?-.317:.317));return {g,draw:fillet(g,m,span)}})
+  const danger=lamp(0xff613d),ghost=group(pallet),ring=mesh(pallet,new T.TorusGeometry(.145,.009,10,40),danger)
+  ring.rotation.x=Math.PI/2
+  for(const {x,z} of joints)for(let j=0;j<27;j++)box(ghost,m.alloy,x+(j-13)*span/27,rise+.05,z+Math.sign(z)*.085,span/46,.012,.012)
+  // Mark the two original handover points separately from the movable split.
+  const original=program({share:0,overlap:false,interlock:true,clearance:90,span,work:task?.r.weld})
+  for(const seam of original.paths.slice(0,2)){
+    const joint=joints[seam.side],x=seam.to+joint.x,z=joint.z+Math.sign(joint.z)*.085
+    box(ghost,m.caution,x,rise+.05,z,.018,.032,.079)
+  }
+  batch(ghost)
   const marks=Array.from({length:4},(_,j)=>{
     const g=group(pallet);g.userData.path=j
     const line=box(g,j%2?ice:teal,0,0,0,1,.012,.012)
@@ -117,9 +144,10 @@ function buildCell(scene,m,shop){
       const u=path?ratio(t,event.start,event.end):0
       const blend=!path?0:arcOn?1:ease(event.key==='back'?1-u:u)
       const offset=Math.sin(blend*Math.PI)*plan.cfg.clearance*.001
-      const x=path?T.MathUtils.lerp(path.from,path.to,ratio(t,path.start,path.end))*(path.pass?-1:1):0
-      frame.position.x=x*blend*.58
-      tip.set(x*blend,2.145-.969*blend+offset,sign*(1.13-.773*blend))
+      const joint=path&&joints[path.side]
+      const x=path?(joint.x+T.MathUtils.lerp(path.from,path.to,ratio(t,path.start,path.end)))*(path.pass?-1:1):0
+      frame.position.x=x*blend*.58+(plan.cfg.shift||0)*.001
+      tip.set(x*blend,2.145-(.969-rise)*blend+offset,sign*(1.13- (1.09-Math.abs(joint?.z||.317))*blend))
       frame.updateMatrixWorld()
       solve(frame.worldToLocal(local.copy(tip)))
       flash(tip,t*.18,arcOn)
@@ -159,10 +187,14 @@ function buildCell(scene,m,shop){
     }
     box(fixed,m.base,-6.4,3,0,.24,6,16)
     for(let i=-13;i<=13;i++)box(fixed,m.iron,-6.21,3,i*.55,.072,6,.08)
-    decal(fixed,'SF   /   W02',-6.08,2.75,0,3.12,.57,'#d3e2ea','right','#122632')
+    decal(fixed,task?.id||'SF   /   W02',-6.08,2.75,0,3.12,.57,'#d3e2ea','right','#122632')
   }
   batch(fixed);batch(pedestal);batch(feed);batch(disc);batch(pallet)
-  return (plan,t,selected,paths)=>{
+  return (plan,t,selected,paths,compare,device)=>{
+    ring.visible=plan.gap<15||plan.reach<0||device===3
+    ring.position.copy(clamps[plan.pad].position);ring.position.y+=.06
+    ring.material=plan.gap<15||plan.reach<0?danger:teal
+    ghost.visible=!!compare
     const state=atTime(plan,t)
     if(state.stalled)t=plan.index.start
     const smooth=ease(state.angle)
@@ -173,27 +205,35 @@ function buildCell(scene,m,shop){
     seams.forEach(({g,draw},i)=>{
       g.scale.x=plan.cfg.reverse?-1:1
       const [first,second]=plan.paths.filter(p=>p.side===i)
-      const part=Math.abs(first.to-first.from)/1.46
+      const part=Math.abs(first.to-first.from)/span
       const fraction=ratio(t,first.start,first.end)*part+ratio(t,second.start,second.end)*(1-part)
       draw(.01,i?-.354:.354,fraction,state.active.some(e=>e.key==='weld'&&e.seam.side===i))
     })
     for(const [j,p] of plan.paths.entries()){
       const {g,line,point}=marks[j]
       g.visible=paths
-      g.position.set((p.from+p.to)/2,.026,p.side?-.371:.371)
+      const joint=joints[p.side]
+      g.position.set(joint.x+(p.from+p.to)/2,.026+rise,joint.z+Math.sign(joint.z)*.054)
       line.scale.set(Math.abs(p.to-p.from),selected===j?.022:.009,.012)
       point.position.x=(p.from-p.to)/2;point.scale.setScalar(selected===j?1.6:1)
     }
   }
 }
 
-export function mountStudio(host,shop,select){
+export function mountStudio(host,shop,select,task){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.04,80)
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
   const canvas=renderer.domElement
+  let lost=false
+  let dirty=true,closed=false,last,eye,look,frame=0,view=0,dragging=false,updating=false
+  const unbindContext=bindContextGuard(canvas,{
+    onLost:()=>{lost=true},
+    onRestored:()=>{lost=false;renderer.shadowMap.needsUpdate=true;dirty=true;schedule()}
+  })
   host.appendChild(canvas)
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
   scene.background=new T.Color(0x0c1823);scene.fog=new T.FogExp2(0x17202b,.038)
   const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer)
@@ -206,24 +246,28 @@ export function mountStudio(host,shop,select){
   key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.012;key.shadow.bias=-.00018
   const rim=new T.DirectionalLight(0xdceaff,1.9)
   rim.position.set(-4,5,-5);scene.add(key,rim,new T.HemisphereLight(0xeef5ff,0x636971,1.08))
-  let dirty=true,closed=false,last,eye,look,frame,view=0
-  const animate=buildCell(scene,palette(()=>{dirty=true}),shop)
+  function schedule(){if(!closed&&!frame)frame=requestAnimationFrame(draw)}
+  const onVisibility=()=>{if(!document.hidden&&(dirty||eye))schedule()}
+  document.addEventListener?.('visibilitychange',onVisibility)
+  const animate=buildCell(scene,palette(()=>{dirty=true;schedule()}),shop,task)
   const controls=new OrbitControls(camera,canvas)
   controls.enableDamping=true;controls.dampingFactor=.15;controls.enablePan=false
   controls.maxPolarAngle=1.49;controls.minDistance=1.1;controls.maxDistance=23
-  controls.addEventListener('change',()=>dirty=true)
-  controls.addEventListener('start',()=>{eye=null})
+  controls.addEventListener('change',()=>{dirty=true;if(!updating)schedule()})
+  controls.addEventListener('start',()=>{eye=null;dragging=true;schedule()})
+  controls.addEventListener('end',()=>{dragging=false;schedule()})
   function focus(id,immediate=false){
     view=id
     const ext=Math.max(1,1.51/camera.aspect)
     const v=[
       [8.25,5.45,4.45,0,1.34,0],[4.4,3.37,6.5,0,1.7,2.05],[4.4,3.37,-6.5,0,1.7,-2.05],
       [3.35,3.85,2.6,0,1.15,0],[2.15,2.62,2,0,1.15,0],[7.38,8,3.5,0,1,0],
-      [1.64,1.95,2.38,0,1.25,.31],[1.64,1.95,-2.38,0,1.25,-.31],[.18,11,.02,0,.6,0]
+      [1.64,1.95,2.38,0,1.25,.31],[1.64,1.95,-2.38,0,1.25,-.31],[.18,11,.02,0,.6,0],[1.4,3.52,2.45,0,1.15,0]
     ][id]
     look=vec(...v.slice(3));eye=vec(...v.slice(0,3)).sub(look).multiplyScalar(ext).add(look)
     if(immediate){camera.position.copy(eye);controls.target.copy(look);eye=null}
     dirty=true
+    schedule()
   }
   function resize(){
     const w=host.clientWidth,h=host.clientHeight
@@ -250,27 +294,33 @@ export function mountStudio(host,shop,select){
   canvas.onpointerdown=e=>{down={x:e.clientX,y:e.clientY}}
   canvas.onpointerup=pick
   function draw(){
-    if(closed)return
-    frame=requestAnimationFrame(draw)
-    if(document.hidden||!last)return
+    frame=0
+    if(closed||lost||document.hidden||!last)return
     if(eye){
       camera.position.lerp(eye,.14);controls.target.lerp(look,.14)
       if(eye.distanceTo(camera.position)<.002){camera.position.copy(eye);controls.target.copy(look);eye=null}
       dirty=true
     }
-    controls.update()
-    if(!dirty)return
-    const {plan,t,selected,paths}=last
-    animate(plan,t,selected,paths)
-    renderer.render(scene,camera)
-    dirty=false
+    updating=true
+    const moved=controls.update()
+    updating=false
+    if(dirty){
+      const {plan,t,selected,paths}=last
+      animate(plan,t,selected,paths,last.compare,last.device)
+      renderer.render(scene,camera)
+      dirty=false
+    }
+    if(eye||dragging||moved||dirty)schedule()
   }
-  draw()
+  schedule()
   return {
-    update(values){last=values;dirty=true},
+    update(values){
+      if(!last||last.t!==values.t||last.plan!==values.plan)renderer.shadowMap.needsUpdate=true
+      last=values;dirty=true;schedule()
+    },
     focus,
     dispose(){
-      closed=true;cancelAnimationFrame(frame);observer.disconnect();controls.dispose()
+      closed=true;cancelAnimationFrame(frame);frame=0;document.removeEventListener?.('visibilitychange',onVisibility);unbindContext();observer.disconnect();controls.dispose()
       canvas.onpointerdown=canvas.onpointerup=null
       const resources=new Set()
       scene.traverse(o=>{
@@ -282,7 +332,7 @@ export function mountStudio(host,shop,select){
         }
       })
       for(const item of resources)item.dispose()
-      key.shadow.dispose();target.dispose();renderer.dispose();canvas.remove()
+      key.shadow.dispose();target.dispose();renderer.dispose();renderer.forceContextLoss?.();canvas.remove()
     }
   }
 }

@@ -35,7 +35,7 @@ test('ViewDock keeps only the three factory views and shows resetCampus only aft
   assert.ok(defaultClosed.includes('厂区鸟瞰'))
   assert.ok(defaultClosed.includes('车间剖视'))
   assert.ok(defaultClosed.includes('总平面'))
-  assert.doesNotMatch(defaultClosed,/工艺流向|研发中心|计划与仿真|生产执行|motionToggle/)
+  assert.doesNotMatch(defaultClosed,/工艺流向|研发中心|计划与仿真|生产执行|生产车间|motionToggle/)
 
   const adjusted=renderToStaticMarkup(React.createElement(ViewDock,{s:makeState({campusAdjusted:true}),tr,set(){},reset(){}}))
   assert.match(adjusted,/resetCampus/)
@@ -127,7 +127,8 @@ test('idleMotion preserves aerial orbit without resetting when toggling flow cut
   }
 })
 
-test('Manufacturing office panel includes KPIs and the daily plant output timeline entry',()=>{
+test('Office directory has one destination per room area with the timeline under planning',t=>{
+  t.after(()=>server.close())
   const s=makeState({page:2,tab:2,office:true})
   const html=renderToStaticMarkup(React.createElement(BusinessDesk,{
     s,tr,set(){},go(){},trace(){},receipts(){},apply(){},restore(){},choose(){},start(){},
@@ -136,6 +137,7 @@ test('Manufacturing office panel includes KPIs and the daily plant output timeli
   assert.ok(html.includes('预计完工'))
   assert.ok(html.includes('按期签收'))
   assert.ok(html.includes('产量时间轴'))
-  assert.ok(html.includes('全厂按日演进'))
-  server.close()
+  assert.equal((html.match(/<button/g)||[]).length,5) // four areas and panel collapse
+  assert.match(html,/物料准备.*生产计划与交付.*班组与设备调度.*生产异常协调/s)
+  assert.doesNotMatch(html,/officeTimeline|plantException|查看排产与交付预测/)
 })

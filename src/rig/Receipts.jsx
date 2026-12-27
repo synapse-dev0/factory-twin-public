@@ -25,7 +25,7 @@ function Undo({ctx}){
   if(!v)return null
   return <div className="checkReceipt"><b>{tr(v.title)}</b>
     <div className="lineText">{tr('按期签收|On time')}<code>{v.count} → {s.week.promise.received} / {s.week.total}</code></div>
-    <button onClick={()=>set({p:v.p,option:v.o,dispatchView:false,previewFloor:false,openBudget:false,routePlay:false,routeU:0,confirmation:null,offer:null})}><IconArrowBackUp/>{tr('撤销本次试算|Undo this trial')}</button>
+    <button onClick={()=>set({p:v.p,option:v.o,dispatchView:false,previewFloor:false,openBudget:false,routePlay:false,routeU:0,confirmation:null,offer:null})}><IconArrowBackUp/>{tr('撤销本次模拟|Undo this trial')}</button>
   </div>
 }
 function OrderGrid({ctx,selected}){
@@ -40,7 +40,7 @@ function OrderGrid({ctx,selected}){
         {b.rows.map(r=><option key={r.unit} value={r.unit}>{codeOf(r.unit)} · {tr(states[phase(r)])}</option>)}
       </select>
       {selected.finish?<button onClick={()=>set({dispatchView:!s.dispatchView,routePlay:!s.dispatchView,routeU:0})}>{tr(s.dispatchView?'回到全厂|Plant view':'回放本台出厂|Play dispatch')} <IconArrowRight/></button>:
-        <button onClick={()=>ctx.trace(-1)}>{tr('核对齐套|Check kit')} <IconArrowRight/></button>}
+        <button onClick={()=>ctx.trace(-1)}>{tr('核对备料|Check parts')} <IconArrowRight/></button>}
     </div>
     {selected.express&&<small className="expressNote">{tr('加急发运 · 普通运输预计签收|Express · Standard arrival')} {day(selected.standard.receipt)}</small>}
     <div className="orderDates">{[['finish','完工|Finish'],['ship','发运|Ship'],['receipt','签收|Receipt']].map(([k,label])=>
@@ -62,7 +62,7 @@ export function ApplyTrial({ctx}){
   return <div className="commitTrial">
     <div className="lineText"><span>{tr(chosen.title)}</span><code>{chosen.spend!=null?'¥'+chosen.spend.toLocaleString('en-US'):tr('未计费用|Cost excluded')}</code></div>
     <button className="traceLaunch" disabled={chosen.key==='select0'} onClick={commit}>
-      {tr('带入本次试算|Preview locally')}<code>{tr('签收|On time')} {b.received} → {r.received}</code><IconArrowRight/>
+      {tr('带入本次模拟|Preview locally')}<code>{tr('签收|On time')} {b.received} → {r.received}</code><IconArrowRight/>
     </button>
   </div>
 }
@@ -82,8 +82,8 @@ export function ReceiptDesk({ctx}){
     {s.confirmation?<Verified ctx={ctx}/>:<Totals w={shown} tr={tr}/>}
     <Undo ctx={ctx}/>
     {s.p.priority&&<Reservation ctx={ctx} promise={b}/>}
-    {s.compare&&<div className="lineText"><b>{tr(s.previewFloor?'试算工单|Trial orders':'原方案工单|Baseline orders')}</b>
-      <button className="mint" onClick={()=>set({previewFloor:!s.previewFloor,routePlay:false,dispatchView:false})}>{tr(s.previewFloor?'对照原计划|View baseline':'对照试算结果|View trial')} <IconArrowRight/></button></div>}
+    {s.compare&&<div className="lineText"><b>{tr(s.previewFloor?'模拟工单|Trial orders':'原方案工单|Baseline orders')}</b>
+      <button className="mint" onClick={()=>set({previewFloor:!s.previewFloor,routePlay:false,dispatchView:false})}>{tr(s.previewFloor?'对照原计划|View baseline':'对照模拟结果|View trial')} <IconArrowRight/></button></div>}
     <OrderGrid ctx={ctx} selected={shown.promise.rows[unit-1]}/>
     {!b.gap&&!s.confirmation&&<button className="traceLaunch" onClick={()=>ctx.go(0)}>{tr('全批预计按期签收 · 返回厂区|All on time · Overview')}<IconArrowRight/></button>}
     <RiskGroups plan={shown.promise} tr={tr} select={unit=>set({unit,dispatchView:false,routePlay:false})}/>
@@ -97,7 +97,7 @@ export function ReceiptDesk({ctx}){
     <div className="lineText">{tr('普通运输最晚完工|Standard cutoff')}<code>{b.latest>0?dateOf(b.latest):tr('预测期前|Before horizon')}</code></div>
     </details>
     {b.gap>0&&<div className="choices">
-      {b.first&&<button onClick={()=>set({unit:b.first,previewFloor:false,dispatchView:false,routePlay:false,routeU:0})}>{tr(s.previewFloor?'首台签收风险 · 原|First late · Baseline':'首台签收风险|First late')} {codeOf(b.first)}</button>}
+      {b.first&&<button onClick={()=>set({unit:b.first,previewFloor:false,dispatchView:false,routePlay:false,routeU:0})}>{tr(s.previewFloor?'最早延期订单 · 原|First late · Baseline':'最早延期订单|First late')} {codeOf(b.first)}</button>}
       {w.gap>0&&<button onClick={()=>visit(1)}>{tr('查完工瓶颈|Shop risk')} {codeOf(w.firstRisk)}</button>}
     </div>}
     <details><summary>{tr('发运条件|Shipping')} · +{b.lag} d / +{b.transit} d</summary>
@@ -124,12 +124,12 @@ export function ReceiptDesk({ctx}){
         <div className="lineText">{tr('整批按期签收|On time')}<Delta a={b.received} b={z.received}/></div>
         <div className="lineText">{tr('仍有风险|Still at risk')}<Delta a={b.gap} b={z.gap}/></div>
         <div className="lineText">{tr('末台签收|Last arrival')}<Delta a={day(b.last)} b={day(z.last)}/></div>
-        <div className="sub">{codeOf(unit)}<code>{tr('当前 → 试算|Current → Trial')}</code></div>
+        <div className="sub">{codeOf(unit)}<code>{tr('当前 → 模拟|Current → Trial')}</code></div>
         {[['finish','完工|Finish'],['ship','发运|Dispatch'],['receipt','签收|Receipt']].map(([k,label])=><div className="lineText" key={k}>{tr(label)}<Delta a={day(now[k])} b={day(next[k])}/></div>)}
         <div className="lineText">{codeOf(unit)}<b className={next.onTime?'mint':'caution'}>{tr(next.onTime?'预计按时签收|On time':next.receipt?'预计逾期|Late':'七日内未完工|Not finished in 7 days')}</b></div>
         <p className="footnote">{tr('均为模拟自然日。横线表示期内未完工，后续日期未知。|Simulated calendar days. A dash means completion is outside the forecast.')}</p>
       </details>
     </>}
-    <div className="choices"><button onClick={()=>trace(-1)}>{tr('查看齐套|Check kit')}</button><button onClick={save}><IconDownload/> CSV</button></div>
+    <div className="choices"><button onClick={()=>trace(-1)}>{tr('查看备料|Check parts')}</button><button onClick={save}><IconDownload/> CSV</button></div>
   </section>
 }

@@ -3,6 +3,7 @@ import React,{useEffect,useMemo,useState} from 'react'
 import {IconArrowLeft,IconPlayerPauseFilled,IconPlayerPlayFilled,IconRotateClockwise,IconCheck,IconPlayerSkipForward,IconLayoutGrid} from '@tabler/icons-react'
 import {nestMoment,searchNest} from './nestSearch'
 import {tag} from './ncPlan'
+import {goals} from './cutDecision'
 import './nestSearch.css'
 
 const names=['顺序平排|In rows','紧凑拼排|Compact','原方案|Original']
@@ -178,6 +179,7 @@ export function NestSearch({layout,r,tr,reduced,cancel,apply}){
 // Only complete, checked proposals can become a new cutting program draft.
 export function OrderSearch({data,layout,tr,review,edit}){
   const {batch,w,h,cfg}=layout
+  const {goal=0,horizon=20}=review
   const {trials=[],choices=[],winner,error}=data
   const {attempt=0,paused,proposal,highlightOrder}=review
   const current=trials[attempt]
@@ -224,14 +226,22 @@ export function OrderSearch({data,layout,tr,review,edit}){
         <div className="changeTitle"><strong>{tr('库存与工艺条件|Stock and process')}</strong><code>{layout.stock.id}</code></div>
         <div className="nsRules">{tr('板边余量|Margin')} {cfg.edge} mm　·　{tr('净间距|Gap')} {cfg.gap} mm<br/>
           {tr('割缝|Kerf')} {cfg.kerf} mm　·　{tr(cfg.lock?'锁定轧向|Grain locked':'允许转向|Rotation allowed')}</div>
+        <h4>{tr('优化目标|Objective')}<span>{tr('统计时长|Window')} <select className="ncWindow" aria-label={tr('统计时长|Window')} value={horizon} onChange={e=>edit({horizon:+e.target.value,proposal:null})}>
+          {[10,15,20,30,60].map(m=><option key={m} value={m}>{m} min</option>)}</select></span></h4>
+        <div className="ncGoals">{goals.map((g,i)=><button key={g} aria-pressed={i===goal} onClick={()=>edit({goal:i,proposal:null})}>{tr(g)}</button>)}</div>
         <h4>{tr(ready?'选择排样方案|Choose a layout':'组合寻优|Nesting search')}</h4>
         {ready?choices.map(v=><button key={v.mode} className="nsChoice" aria-pressed={v===choice}
           onClick={()=>edit({proposal:v.mode})}>
           <span>{name(v)}{winner===v.mode&&tr(' · 推荐| · Best')}</span>
           <b>{count(v)} · {fill(v)}</b>
-          <small>{tr('矩形余料|Offcut')} {(v.strip/1e6).toFixed(2)} m²　·　{tr('空移|Travel')} {(v.travel/1000).toFixed(2)} m</small>
+          <small>{tr('下料|Cut')} {v.stats.minutes} min　·　{tr('急单|Urgent')} {v.stats.ready}/{v.stats.rush}　·　{tr('备齐|Kits')} {v.stats.kits}/{v.stats.families}</small>
+          <small>{tr('领板|Issued')} {v.stats.area.toFixed(2)} m²　·　{tr('余料|Offcut')} {(v.strip/1e6).toFixed(2)} m²　·　{tr('空移|Travel')} {(v.travel/1000).toFixed(2)} m</small>
         </button>):null}
-        <p>{tr('优先少用钢板，再比较可保留的矩形余料和切割头空移距离。|Fewer sheets first, then larger reusable offcuts and shorter traverses.')}</p>
+        {ready&&<div className="ncChecks">
+          <b>{tr('辅助建议|Recommendation')} · {tr(names[winner])}</b>
+          <span>{tr(['优先少领板，再比较矩形余料和空移。|Minimize issued area, then offcuts lost and travel.','先比较指定时间内能完成多少急单，再比较最后一笔急单的下料时间。|Maximize urgent orders ready, then minimize their completion time.','先比较指定时间内备齐板件的机型数，再比较首套下料时间。|Maximize kits in window, then minimize first kit time.','优先缩短整批加工时间，再减少空移。|Minimize total cutting time, then travel.'][goal])}</span>
+          <span>{tr('按整板登记进度，模拟换板需 90 秒。急单按最早需料日确定，备料只统计本批同机型板件。|Report by sheet with 90 s per exchange. Earliest due jobs and same-model kits in this batch only.')}</span>
+        </div>}
         <button className="mixLink" onClick={back}><IconArrowLeft/>{tr('返回调整库存与工艺|Adjust stock and process')}</button>
       </div>
       <div className="deskFoot pwApproval">

@@ -28,18 +28,23 @@ export function projectDisplay(map){
     text(tr(info.subject)+'   ·   '+info.doc,40,151,30,'#a3bfcd',586)
     text(tr('目标|Due')+'  D+'+p.due,714,151,29,mint)
     text(tr('预计|Forecast')+'  D+'+p.finish,991,151,31,p.late>0?gold:mint)
-    const dx=840/Math.max(18,p.finish+1)
+    const dx=840/Math.max(18,p.finish+1,p.due+1)
     for(let i=0;i<=840/dx;i++){
       g.fillStyle=i===p.due?mint:'#284353'
-      g.fillRect(380+i*dx,182,i===p.due?3:1,354)
+      g.fillRect(380+i*dx,182,i===p.due?3:1,309)
     }
     p.rows.forEach((row,j)=>{
-      const y=182+(j+.5)*354/p.rows.length
+      const y=182+(j+.5)*309/p.rows.length
       text(tr(row.dept),40,y+10,26,'#b5d0df',157)
       text(tr(row.label),218,y+10,26,'#eff8fe',143)
       g.fillStyle=r.evidence.includes(row.id)?mint:row.critical?gold:'#569fae'
       g.fillRect(380+row.start*dx,y-11,dx*row.duration,22)
     })
+    const next=p.rows.find(row=>p.missing.includes(row.id)&&row.critical)||p.rows.find(row=>p.missing.includes(row.id))
+    const issue=r.blocked||r.phase==='failed'||r.cycleRisk
+    text(tr(r.problem||(issue?'试制风险 · 复核验收条件|Pilot risk · Review criteria':next?.label||life[r.phase])),40,548,27,issue?gold:mint,480)
+    text(tr('工程验证|Checks')+'   '+r.evidence.length+' / '+p.required.length,561,548,25)
+    text(tr('试制放行|Pilot release')+'   D+'+p.handoff,891,548,25)
     map.needsUpdate=true
   }
 }

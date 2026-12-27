@@ -65,7 +65,7 @@ function setState(patch){
   return render()
 }
 
-test('daily plan view entered from overview load layer exposes explicit top and bottom return-to-overview buttons',()=>{
+test('daily plan view entered from overview load layer exposes single top-left return-to-overview button',()=>{
   slots=[]
   render()
   assert.equal(state().page,0)
@@ -77,8 +77,10 @@ test('daily plan view entered from overview load layer exposes explicit top and 
   assert.equal(state().page,2)
   assert.equal(state().tab,1)
   assert.match(markup,/class="sceneBack"[^>]*>.*?返回厂区总览/)
-  assert.match(markup,/class="glass planBack"[^>]*>.*?返回总览/)
+  assert.doesNotMatch(markup,/class="glass planBack"/)
+  assert.doesNotMatch(markup,/class="planTag"[^>]*>.*?返回总览/)
   assert.doesNotMatch(markup,/class="planTag"[^>]*>.*?返回设计/)
+  assert.match(markup,/class="planTag"[^>]*>.*?04:00:00/)
 
   // Top-left back button returns cleanly to overview.
   click('返回厂区总览')
@@ -86,14 +88,6 @@ test('daily plan view entered from overview load layer exposes explicit top and 
   assert.equal(state().layer,0)
   assert.equal(state().top,false)
   assert.equal(state().flow,false)
-
-  // Bottom-left planTag back button also returns cleanly to overview.
-  click('工序负荷')
-  click('单班负荷 · 8 小时')
-  assert.equal(state().page,2)
-  click('返回总览')
-  assert.equal(state().page,0)
-  assert.equal(state().layer,0)
 })
 
 test('daily plan back controls render cleanly in English with zero Chinese leak',()=>{
@@ -103,19 +97,22 @@ test('daily plan back controls render cleanly in English with zero Chinese leak'
   assert.equal(state().page,2)
   assert.equal(state().tab,1)
   assert.match(markup,/class="sceneBack"[^>]*>.*?Back to overview/)
-  assert.match(markup,/class="glass planBack"[^>]*>.*?Overview/)
+  assert.doesNotMatch(markup,/class="glass planBack"/)
   assert.doesNotMatch(markup,/class="planTag"[^>]*>.*?Design/)
+  assert.match(markup,/class="planTag"[^>]*>.*?04:00:00/)
   assert.doesNotMatch(markup.replace('中文','').replace('>中<','><'),/[一-鿿]/)
 })
 
-test('manufacturing office shows sceneBack while work-cell close-up omits it',()=>{
+test('manufacturing office and work-cell close-up both show sceneBack returning to overview',()=>{
   setState({en:false,page:2,tab:2,stage:-1,top:false,flow:true})
   assert.match(markup,/class="sceneBack"[^>]*>.*?返回厂区总览/)
   click('返回厂区总览')
   assert.equal(state().page,0)
 
   setState({en:false,page:3,stage:2,top:false,flow:false})
-  assert.doesNotMatch(markup,/class="sceneBack"/)
+  assert.match(markup,/class="sceneBack"[^>]*>.*?返回厂区总览/)
+  click('返回厂区总览')
+  assert.equal(state().page,0)
 
   server.close()
 })

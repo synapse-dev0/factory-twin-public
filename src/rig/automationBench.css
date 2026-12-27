@@ -91,7 +91,7 @@
 .waLane{position:relative;margin:2px 0;background:#1a2e3c;border-radius:3px}
 .waLane[data-on=true]{outline:1px solid #a2dbce6b}
 .waEvent{position:absolute;top:0;bottom:0;border-right:1px solid #08151d80;color:#d6eaff;border-radius:3px;display:grid;place-items:center;overflow:hidden;font-size:clamp(10px,.65vw,14px);white-space:nowrap;background:#436e94}
-.waEvent.weld{background:#236d67;color:#c6fff2}
+.waEvent.weld,.waEvent.move{background:#236d67;color:#c6fff2}
 .waEvent.wait{background:repeating-linear-gradient(125deg,#956437 0 5px,#7a5735 5px 10px);color:#fff2ce}
 .waEvent.fixed,.waEvent.hold{background:#2c485e;color:#b2cbdc}
 .waEvent[data-live=true]{filter:brightness(1.35);box-shadow:inset 0 0 0 1px #c1f5ff80}
@@ -112,3 +112,18 @@
   .wa button.waGo{padding:.42em .25em}
   .waScroll .waPlain,.waScroll .waSuggest{padding:.48em}
 }
+.wa .waMeasure{position:absolute;left:50%;bottom:3.6em;transform:translateX(-50%);z-index:2;background:#0e202be8;padding:.54em 1em;border:1px solid #66e3cd5c;color:var(--wa);border-radius:.38em;white-space:nowrap;pointer-events:none}
+.wa .waMeasure[data-risk=true]{border-color:#f9ae5870;color:var(--gold)}
+.wa .waRight .opsModes:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.23em}
+.wa .waRight .opsModes:has(button:nth-child(5)) button{grid-column:span 2;padding:.36em .1em}
+.wa .waRight .opsModes:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
+.wa .waRight .waScroll{scrollbar-gutter:stable}
+.wa .waScroll fieldset{min-width:0}
+.wa .waLane:hover{outline:1px solid #8de9dd70}
+@media(max-width:1100px){.wa .waMeasure{white-space:normal;width:86%}.wa .waCam{top:auto;bottom:2.4em}.wa .waMeasure{bottom:5.6em}}
+.waSplit{display:flex;align-items:center;gap:.5em;color:var(--dim);font-size:.92em;margin:0 1em;white-space:nowrap}
+@media(max-width:1100px){.waSplit{display:none}}
+.waSplit b{margin-left:auto;color:var(--wa)}
+.waSplit input{width:clamp(80px,8vw,150px);accent-color:var(--wa);cursor:pointer}
+.waImpact{border-block:1px solid var(--hair);margin:.75em 0;padding:.35em 0}
+.waOffice p.waWarning{color:var(--gold)}

@@ -1,0 +1,36 @@
+.rdEngineering .rdVersion{margin-left:auto;font:11px var(--serial);letter-spacing:0;color:var(--mint);text-align:right}
+.rdEngineering .rdRoleInfo{color:#adc7d5;font-size:12px;margin:11px 0 3px}
+.rdEngineering summary,.diHistory summary{cursor:pointer}
+.rdEngineering summary:hover,.diHistory summary:hover{color:var(--mint)}
+.rdEngineering .rdAssignment{border-left:2px solid var(--mint);background:linear-gradient(95deg,#53e0c413,transparent);padding:8px 10px}
+.rdEngineering .rdAssignment p{color:#d5e7ef;margin:0}
+.rdEngineering .rdAssignment small,.rdEngineering .rdRequirement{font-size:12px;color:#9fd7d3}
+.rdEngineering .rdAssignment .prJump{min-height:30px;padding:6px 0;border:0}
+.rdEngineering .rdTaskButton .rdSource{color:#cddee7}
+.rdEngineering .rdTasks .rdTaskButton b{max-width:34%;text-align:right}
+.rdEngineering .rdTaskButton span small{overflow-wrap:anywhere}
+.rdEngineering .rdProgress{margin:12px 0 2px;border-top:1px solid var(--thin)}
+.rdEngineering .rdGates,.diViews{display:flex;gap:4px;flex-wrap:wrap}
+.rdEngineering .rdGates button,.diViews button{flex:1 0 auto;justify-content:center;line-height:1.3;border-radius:4px;font-size:12px;padding:6px;background:#bde8ff09;border:1px solid #86b1c529;color:#bad2e0}
+.rdEngineering .rdGates button[data-state=ok]{color:var(--mint)}
+.rdEngineering .rdGates button[data-state=now]{color:#ffd180;border-color:#ffd1807a}
+.rdEngineering .rdGates button:hover,.diViews button:hover,.diViews button[aria-pressed=true]{color:var(--mint);border-color:#77d7c285;background:#5cffdc11}
+.rigapp .diContext,.rigapp .diImpact{display:grid;gap:5px;background:linear-gradient(100deg,#78dfca10,transparent);border-left:2px solid #7edeca;padding:8px 11px;margin:10px 0;font-size:12px;line-height:1.5;color:#c5d9e6}
+.rigapp .diContext small{color:#83cfbf;font-size:11px}
+.rigapp .diContext b,.rigapp .diImpact strong{font-weight:500;font-size:14px;color:#edf9ff}
+.rigapp .diLegend,.rigapp .diHistory,.rigapp .diSpec{font-size:12px;color:#add1dc;margin:9px 0;line-height:1.55}
+.rigapp .diHistory summary{color:#8edecf}
+.rigapp .diHistory p,.rigapp .diImpact p{margin:2px 0;font-size:12px}
+.rigapp .diImpact p:last-child{color:#f2ce90}
+.rigapp .diPair,.rigapp .diRequirements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;color:#94eff0}
+.rigapp .diField{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px;color:#c8dfe5;margin:8px 0}
+.rigapp .diField select{font:inherit;background:#102538;color:#a8eadf;border:1px solid #94dbed45;border-radius:4px;max-width:66%;padding:6px 7px;min-width:0}
+.rigapp .diField select:focus-visible{outline:1px solid #6ae0d1}
+.rigapp .diViews button{min-height:30px}
+.rigapp .diViews button:disabled{opacity:.46}
+.rigapp .designTree .diDraft{color:#ffd68d}
+.rigapp .changePanel .deskFoot button:not(.cta){font-size:13px;white-space:nowrap;color:#bfe1ee}
+@media(max-width:1280px){.rigapp .diRequirements{grid-template-columns:1fr;gap:0}.rigapp .diField{margin:4px 0}}
+.rigapp .diAsk{width:100%;display:flex;justify-content:center;font-size:12px;line-height:1.45;white-space:normal;padding:7px 9px;background:#87bcd510;border:1px solid #91ced935;color:#bdddea;border-radius:4px;margin:6px 0}
+.rigapp .diAsk:hover{background:#87bcd525;color:var(--mint)}
+.rigapp.changingDesign .assemblyTag.lit code{font-size:11px;white-space:pre-line;line-height:1.4;overflow-wrap:anywhere}

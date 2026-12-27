@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bindContextGuard} from './webglGuard.js'
 
 // The factory camera follows its own logarithmic path. More time is reserved
 // on the tower side to let the roof lift away as the floor comes into view.
@@ -86,6 +87,11 @@ export function cloudNoise(){
 }
 function cloudLayer(host){
   const renderer=new T.WebGLRenderer({alpha:true,premultipliedAlpha:false,antialias:false})
+  let lost=false
+  const unbindContext=bindContextGuard(renderer.domElement,{
+    onLost:()=>{lost=true},
+    onRestored:()=>{lost=false;last=null}
+  })
   renderer.setClearColor(0,0)
   host.appendChild(renderer.domElement)
   const weather=new T.Data3DTexture(cloudNoise(),64,64,64)
@@ -108,16 +114,18 @@ function cloudLayer(host){
   }
   const resize=new ResizeObserver(size);resize.observe(host);size()
   return {render(phase,dt){
+    if(lost)return
     if(dt>.052&&++slow===4){limit=236000;size()}
     if(phase===last)return
     uniforms.phase.value=last=phase
     renderer.render(scene,cam)
   },dispose(){
-    resize.disconnect();layer.geometry.dispose();weather.dispose();layer.material.dispose()
+    resize.disconnect();unbindContext();layer.geometry.dispose();weather.dispose();layer.material.dispose()
     renderer.dispose();renderer.forceContextLoss?.();renderer.domElement.remove()
   }}
 }
 export function runFlight(host,route,arrive,done){
+  const transfer=route.pm!=null||route.pilotTransfer
   const volume=host.querySelector('.cloudVolume')
   const caption=host.querySelector('.cloudArrival')
   let clouds,frame,time=0,last=performance.now(),stopped=false
@@ -127,10 +135,12 @@ export function runFlight(host,route,arrive,done){
   function tick(now){
     if(stopped)return
     frame=requestAnimationFrame(tick)
-    const dt=Math.min(.08,Math.max(0,(now-last)/1000))
+    // A project visit is a frequent round trip. Retain the cloud cover at
+    // the swap but avoid stretching a short transition over many slow frames.
+    const dt=Math.min(transfer ? .24 : .08,Math.max(0,(now-last)/1000))
     last=now
     if(document.hidden)return
-    time+=dt
+    time+=dt*(transfer ? 1.65 : 1)
     const view=flightPose(route.from,time)
     route.lift=view.lift
     // Pause both sites under opaque clouds. Give the destination 130 ms

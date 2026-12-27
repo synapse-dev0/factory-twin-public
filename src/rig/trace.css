@@ -27,11 +27,12 @@
 .eventTrail button:hover{color:white;background:#a3eeff10}
 .rigapp .traceLaunch{margin:10px 0;justify-content:space-between;width:100%;border-bottom:1px solid var(--line);padding:10px 4px;font-size:13px}
 .rigapp .payloadPin,.fleetSelect{position:absolute;z-index:3;color:var(--lit);background:#0d2028ef;border:1px solid #7bc8bb77;box-shadow:0 4px 13px #0006;font-size:12px;padding:9px 12px}
-.rigapp .payloadPin{transform:translate(-50%,calc(-100% - 24px));color:var(--mint);border-color:currentColor}
+.rigapp .payloadPin{visibility:hidden;transform:translate(-50%,calc(-100% - 24px));color:var(--mint);border-color:currentColor}
 .payloadPin:after{content:'';position:absolute;top:100%;width:1px;height:24px;background:currentColor}
 .fleetSelect{top:15px;left:50%;transform:translateX(-50%);gap:12px}
+.overview .fleetSelect{top:calc(var(--overview-header-height,64px) + 10px);z-index:4}
 .fleetSelect button:last-child{color:var(--mint)}
-@media(max-width:780px){.fleetSelect{top:6px;padding:6px;gap:6px;font-size:10px}.fleetSelect svg.tabler-icon{display:none}.payloadPin{font-size:10px!important}.fleetSelect code{display:none}}
+@media(max-width:780px){.fleetSelect{top:6px;padding:6px;gap:6px;font-size:10px}.overview .fleetSelect{top:58px}.fleetSelect svg.tabler-icon{display:none}.payloadPin{font-size:10px!important}.fleetSelect code{display:none}}
 .eventTrail button[aria-pressed=true]{background:#a1e6f313;outline:1px solid #83cbd326}
 @media(max-width:420px){.fleetSelect{gap:8px;max-width:calc(100vw - 12px);justify-content:center}.fleetSelect button{gap:4px}.fleetSelect button code{display:none}}
 .rigapp .dispatchJobs{margin:12px 0;padding:10px 12px;background:#33291999;border-left:2px solid #ecb566;font-size:12px}

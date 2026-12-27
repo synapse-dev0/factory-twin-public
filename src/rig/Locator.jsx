@@ -53,7 +53,7 @@ export function Locator({ctx,jump,openStage,here,place,loc}){
           <span>{tr(row?.express?'加急签收|Express arrival':'预计签收|Receipt')}</span><strong>{row?.receipt?dateOf(row.receipt):'—'}</strong>
         </button>
       </div>
-      <small>{tr(showPart?'高亮工位属于所选部件，可直接进入。|Select a highlighted station on this part’s route.':'在厂区图上选择工位，或查看本单的齐套与签收。|Choose a station, check readiness or verify receipt.')}</small>
+      <small>{tr(showPart?'高亮工位属于所选部件，可直接进入。|Select a highlighted station on this part’s route.':'在厂区图上选择工位，或查看本单的备料与签收。|Choose a station, check readiness or verify receipt.')}</small>
       {showPart&&slot>=0&&slot<5&&next!=null&&<button className="locatorNext" onClick={()=>visit(next)}>{tr('下道工序|Next operation')} · {tr(stages[next])}<IconChevronRight/></button>}
     </div>
   </div>

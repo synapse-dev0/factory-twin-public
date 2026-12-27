@@ -1,43 +1,40 @@
 /* Shared HUD and spatial navigation. */
 .rigapp{--risk:#ffc27a}
-.rigapp header .brand{gap:14px;min-height:36px;min-width:36px}
+.rigapp header .brand{display:inline-flex;align-items:center;gap:14px;min-height:36px;min-width:36px}
 .rigapp .twinMark{display:block;flex:none}
 .rigapp .loading .twinMark{width:80px;height:50px;overflow:visible}
 .rigapp .loading .twinMark[data-anim] .tmCore{transform-box:fill-box;transform-origin:50% 50%}
 .rigapp .loading .twinMark[data-anim] .tmTrace{stroke-dasharray:26 74;stroke-dashoffset:100;opacity:0}
 @keyframes twinInterlock{
-  0%,100%{transform:translate(0,0)}
-  18%,46%{transform:translate(-10px,-6.25px)}
-  68%{transform:translate(1.5px,.94px)}
-  78%{transform:translate(0,0)}
+  0%,100%{transform:translate(-9px,-5.6px)}
+  36%{transform:translate(1.2px,.75px)}
+  48%,78%{transform:translate(0,0)}
 }
 @keyframes twinFill{
-  0%,100%{opacity:.95}
-  24%,46%{opacity:.58}
-  72%{opacity:1}
+  0%,100%{opacity:.62}
+  42%,78%{opacity:1}
 }
 @keyframes twinTrace{
   0%{stroke-dashoffset:100;opacity:0}
   12%{opacity:.95}
-  62%{stroke-dashoffset:0;opacity:.95}
+  58%{stroke-dashoffset:0;opacity:.95}
   76%,100%{stroke-dashoffset:-14;opacity:0}
 }
 @keyframes twinCore{
-  0%,12%,100%{transform:scale(1);opacity:.84;filter:drop-shadow(0 0 6px #32dbef55)}
-  34%{transform:scale(.8);opacity:.38;filter:drop-shadow(0 0 2px #32dbef22)}
-  70%{transform:scale(1.1);opacity:1;filter:drop-shadow(0 0 14px #32dbefcc)}
-  84%{transform:scale(1);opacity:.94;filter:drop-shadow(0 0 8px #32dbef77)}
+  0%,100%{transform:scale(.84);opacity:.48;filter:drop-shadow(0 0 2px #32dbef22)}
+  46%{transform:scale(1.12);opacity:1;filter:drop-shadow(0 0 14px #32dbefcc)}
+  64%,80%{transform:scale(1);opacity:.94;filter:drop-shadow(0 0 8px #32dbef77)}
 }
 @keyframes twinLoadText{
-  0%,100%{opacity:.58}
-  70%{opacity:.96}
+  0%,100%{opacity:.62}
+  50%{opacity:.98}
 }
 @media(prefers-reduced-motion:no-preference){
-  .rigapp .loading .twinMark[data-anim] .tmLink{animation:twinInterlock 2.2s cubic-bezier(.4,0,.2,1) infinite}
-  .rigapp .loading .twinMark[data-anim] .tmFill{animation:twinFill 2.2s cubic-bezier(.4,0,.2,1) infinite}
-  .rigapp .loading .twinMark[data-anim] .tmTrace{animation:twinTrace 2.2s ease-in-out infinite}
-  .rigapp .loading .twinMark[data-anim] .tmCore{animation:twinCore 2.2s cubic-bezier(.4,0,.2,1) infinite}
-  .rigapp .loading .twinMark[data-anim]+p{animation:twinLoadText 2.2s ease-in-out infinite}
+  .rigapp .loading .twinMark[data-anim] .tmLink{animation:twinInterlock .95s cubic-bezier(.4,0,.2,1) infinite}
+  .rigapp .loading .twinMark[data-anim] .tmFill{animation:twinFill .95s cubic-bezier(.4,0,.2,1) infinite}
+  .rigapp .loading .twinMark[data-anim] .tmTrace{animation:twinTrace .95s ease-in-out infinite}
+  .rigapp .loading .twinMark[data-anim] .tmCore{animation:twinCore .95s cubic-bezier(.4,0,.2,1) infinite}
+  .rigapp .loading .twinMark[data-anim]+p{animation:twinLoadText .95s ease-in-out infinite}
 }
 @media(max-width:700px){.rigapp header .twinMark{width:35px;height:22px}}
 .rigapp header .brand b{display:block;font-size:15px;font-weight:500;color:#dee8e8;letter-spacing:.055em}
@@ -188,7 +185,9 @@
   position:absolute;inset:0 0 auto;height:var(--overview-header-height);padding-top:0;
   border:none;background:linear-gradient(180deg,#060b10bb,transparent);pointer-events:none
 }
-.overview header button{pointer-events:auto;text-shadow:0 1px 5px #020711}
+.overview header button,.overview header .brand{text-shadow:0 1px 5px #020711}
+.overview header button{pointer-events:auto}
+.rigapp.overview .engineer{top:calc(var(--overview-header-height,64px) + 10px);max-height:calc(100% - var(--overview-header-height,64px) - clamp(84px,3.6vh + 66px,118px))}
 .rigapp.overview header .brand b{display:block}
 .rigapp.overview .edgeFade{background:linear-gradient(#060c1297,transparent 18%,transparent 76%,#03060ace),
  radial-gradient(ellipse at 50% 47%,transparent 40%,#060a0e22 71%,#0608097a)}
@@ -214,8 +213,11 @@
 }
 .distant .anchor:not(:hover,:focus-visible) .sight{display:none}
 .viewList{max-height:calc(100dvh - 140px);overflow:auto;scrollbar-width:thin}
+.officeAreas{display:grid;gap:2px}
 .workLinks{display:grid;gap:2px;padding-top:5px;margin-top:3px;border-top:1px solid var(--line)}
+.workLinksHead{padding:4px 12px 3px;font-size:10px;letter-spacing:.06em;color:#8fa6a8;text-transform:uppercase}
 .workLinks button{color:#ceeee9}
+.workLinks button.homeLink{color:var(--mint)}
 .viewDock button.motionToggle{padding-inline:10px;color:var(--mint)}
 .motionToggle svg.tabler-icon{width:14px;height:14px}
 .modelTitle button.motionToggle{
@@ -245,6 +247,7 @@
   .campusStrip:has(.undoPreview) .gestureCue{display:none}
 }
 @media(max-width:789px){
+  .rigapp.overview{--overview-header-height:53px}
   .rigapp.overview header{height:53px}
   .rigapp .playbackStats dl{grid-template-columns:repeat(2,1fr)}
   .gestureCue{bottom:auto;top:calc(0px - 31px);font-size:12px}
@@ -275,7 +278,9 @@
 }
 @media(max-height:580px){
   .gestureCue{display:none}
+  .rigapp.overview{--overview-header-height:44px}
   .rigapp.overview header{height:44px}
+  .rigapp.overview .engineer{max-height:calc(100% - var(--overview-header-height,44px) - 66px)}
   .anchorTag{font-size:11px;padding:4px 6px}
 }
 /* The layout reserves each card once, including the persistent office hint. */
@@ -295,11 +300,14 @@
 .rigapp:not(.overview) header{height:clamp(44px,6vh,56px);flex-wrap:nowrap}
 .sceneAccess.viewDock{position:absolute;width:auto;height:40px}
 .sceneAccess>button:first-child{min-width:122px;padding:0 9px;justify-content:space-between}
+.sceneAccess .sceneSwitchText{display:grid;gap:1px;line-height:1.1;text-align:left}
+.sceneAccess .sceneSwitchCue{font-style:normal;font-size:9px;letter-spacing:.05em;color:var(--mint);opacity:.82}
+.sceneAccess .sceneSwitchText>span{font-size:12px;line-height:1.15;color:var(--lit)}
 .sceneAccess .resetCampus{padding-inline:9px}
 .sceneAccess .viewList{width:max-content;min-width:100%;max-height:calc(100dvh - 156px)}
 .sceneAccess .viewList button{padding:0 12px}
 .sceneAccess .workLinks:first-child{border:0;padding:0;margin:0}
-.sceneAccess:has(.viewList){z-index:5}
+.sceneAccess:has(.viewList){z-index:7}
 .design .sceneAccess .viewList,.presenting .sceneAccess .viewList{left:auto;right:0}
 .presenting .sceneAccess.resetView{
   inset:14px var(--pad) auto auto;background:#0a1117c9
@@ -321,6 +329,7 @@
 @media(max-width:789px){
   .sceneAccess.viewDock{height:35px}
   .sceneAccess>button:first-child{min-width:99px;font-size:12px;gap:3px;padding:0 4px}
+  .sceneAccess .sceneSwitchCue{display:none}
   .sceneAccess .resetCampus{padding-inline:6px}
   .rigapp .sceneAccess .viewList button{height:32px;font-size:12px}
   :is(.plan,.design):not(.folded) .sceneAccess .viewList{max-height:calc(45dvh - 90px)}
@@ -329,6 +338,7 @@
   .designCaption .eyebrow,.designCaption button:not(.stationLink){display:none}
   .designCaption .stationLink{margin:0;height:35px;padding:5px 7px;font-size:12px;gap:4px}
   .sceneTop .sceneBack{height:24px;padding:0 8px 0 5px;font-size:11px}
+  .overview .sceneTop{top:60px}
   .officeTargets .pin span{padding:4px 6px;font-size:11px}
   .planTag,.home:not(.aerial) .dateNote{left:calc(var(--pad) + 145px);gap:5px}
   .planTag .glass{padding:6px;font-size:11px}
@@ -378,6 +388,10 @@
   .officeTargets .pin span{padding:3px 5px}
 }
 .rigapp .sceneTop{z-index:2}
+.overview .sceneTop{top:calc(var(--overview-header-height,64px) + 12px)}
+.sitePlan .viewDock{position:absolute;right:var(--pad);bottom:clamp(14px,2.4vh,28px);z-index:4}
+.shop:not(.closeup) :is(.sceneAccess.resetView,.modelTools){bottom:clamp(14px,2.4vh,28px)}
+.sitePlan .viewDock .viewList{right:0;left:auto}
 .sceneTop .eyebrow{flex-wrap:wrap}
 .sceneTop .sceneBack{height:26px;padding:0 10px 0 6px;gap:4px;font-size:12px;letter-spacing:.03em;color:var(--mint);border:1px solid #8bf3d755;border-radius:1px;background:linear-gradient(105deg,#0b171be6,#112025d6);backdrop-filter:blur(8px);text-shadow:none}
 .sceneTop .sceneBack svg{width:14px;height:14px}

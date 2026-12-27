@@ -30,7 +30,8 @@ export function placeTags(pins,centres,camera,x,y,w,h,t,s={},detail,turning=fals
     if(Math.abs(q.x)>.995||Math.abs(q.y)>.995||Math.abs(q.z)>1)return
     const ax=(q.x+1)*w*.5,ay=(1-q.y)*h*.5
     const badge=condensed&&slot<40
-    const width=badge?27:small?46:s.en?129:92,ht=badge||small?23:37
+    const dimensions=active&&slot>=40&&!small&&s.designBook?.comparison?.changed
+    const width=badge?27:small?46:dimensions?(s.en?222:170):s.en?129:92,ht=badge||small?23:dimensions?62:37
     tag.dataset.module=badge?String((s.excavator?.order||assemblyOrder).indexOf(slot-30)+1).padStart(2,'0'):''
     const offset=small?16:Math.min(59,w*.072)
     // A local clearing around the selected parts keeps the guide from
@@ -61,7 +62,8 @@ export function placeTags(pins,centres,camera,x,y,w,h,t,s={},detail,turning=fals
     const set=samples[s.selected]
     s.rows?.forEach((r,i)=>{
       const active=r.id===s.drawing
-      if(!active&&(!local||!set.includes(i)))return
+      const review=s.designBook?.comparison
+      if(!active&&(!local||(review?.mode==='peers'?!review.peers.includes(r.id):!set.includes(i))))return
       const p=detail.anchor(i,active?s.occurrence:0,V())
       const side=p&&p.clone().project(camera).x<0?-1:1
       const fade=active?1:easeAt(s.spread,.12+(i%4)*.06,.65)

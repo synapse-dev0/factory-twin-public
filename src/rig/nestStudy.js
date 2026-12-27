@@ -1,6 +1,16 @@
 // Read-only views of the existing solver. Only fully validated mixed layouts
 // are eligible for adoption. A different demand set gets its own comparison.
-import {compareYield,solve,validate,netM2,areaM2,form,serial,gap,commonEdge,toolOrder,extraStock,shortStock,stockOf,heightOf,stockHeight} from './plateNesting.js'
+import {edge,compareYield,solve,validate,netM2,areaM2,form,serial,gap,commonEdge,toolOrder,extraStock,shortStock,stockOf,heightOf,stockHeight} from './plateNesting.js'
+
+// Use one actual drawing on a virtual coupon. These coordinates never enter
+// the batch's stock ledger, yield calculation, layout or release.
+export function trialCoupon(model,variant){
+  const i=model,k=i<3?variant:0,side=i<3?0:variant
+  const part={i,k,side,angle:0}
+  const {w,h}=form(part)
+  const stockH=Math.max(42,h+edge*2),stock=Math.max(1.5*stockH,w+edge*2)
+  return [{...part,x:(stock-w)/2,y:(stockH-h)/2,stock,stockH}]
+}
 
 export function studyGroups(plan,dedicated){
   const groups=compareYield(plan,dedicated)

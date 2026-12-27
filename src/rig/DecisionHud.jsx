@@ -7,7 +7,7 @@ import {download} from './PartsPanel'
 import {Field} from './Desk'
 import './decision.css'
 const due=(n,tr)=>n>7?tr('七日外|Later'):dateOf(n)
-const names={downtime:'故障停机|Downtime',reject:'焊接返工率|Rework rate',supply:'来料能力|Inbound',cut:'切割有效工时|Cut hours',travel:'两段载货行程|Loaded trips',weld:'班组有效工时|Weld hours'}
+const names={downtime:'故障停机|Downtime',reject:'焊接返工率|Rework rate',supply:'来料能力|Inbound',cut:'切割有效工时|Cut hours',travel:'两段载货行程|Loaded trips',weld:'每组可用工时|Weld hours'}
 const units={downtime:'min',reject:'%',supply:'套|sets',cut:'h',travel:'min',weld:'h'}
 function curve(data,lo,hi,x=0){
   return data.map((v,i)=>(i?'L':'M')+((x+i)*10+4)+' '+(27-(v-lo)*22/(hi-lo||1))).join(' ')
@@ -18,7 +18,7 @@ export function SignalSummary({ctx}){
   const metric=signals[chosen],unit=tr(units[chosen])
   return <details className="signals">
     <summary>{tr('六项时序预测与回测|Forecast signals & backtest')}</summary>
-    <p className="footnote">{tr(s.p.lossModel?'已将额外停机及返工预测计入排产。|Additional forecast losses applied.':'停机与返工仅作观察。可在“设备停机与返工试算”中计入排产。|Additional loss signals are optional. Enable them under downtime & rework.')}</p>
+    <p className="footnote">{tr(s.p.lossModel?'已将额外停机及返工预测计入排产。|Additional forecast losses applied.':'停机与返工仅作观察。可在“设备停机与返工模拟”中计入排产。|Additional loss signals are optional. Enable them under downtime & rework.')}</p>
     <div className="signalDates">{s.week.days.map(d=><button className={day===d.d?'on':''} key={d.d} onClick={()=>set({day:d.d})}>{dateOf(d.d).slice(-2)}</button>)}</div>
     {Object.entries(signals).map(([key,a])=>{
       const y=[...a.past.slice(-7),...a.values],lo=Math.min(...y),hi=Math.max(...y)
@@ -60,7 +60,7 @@ export function DecisionEntry({ctx}){
     {v&&<div className="checkReceipt"><b>{v.code} · {tr(v.title)}</b>
       <div className="lineText">{tr('整批预计完工|Batch forecast')}<code>{v.output} → {s.week.output} / {s.week.total}</code></div>
       <div className="lineText">{tr('本台预计装机|Selected rig')}<code>{due(v.fitted,tr)} → {due(checkOrder(s.week,v.unit).fitted,tr)}</code></div>
-      <button onClick={()=>set({p:v.p,option:v.option,lastCheck:null})}><IconArrowBackUp/>{tr('还原试算前配置|Restore baseline')}</button>
+      <button onClick={()=>set({p:v.p,option:v.option,lastCheck:null})}><IconArrowBackUp/>{tr('还原模拟前配置|Restore baseline')}</button>
     </div>}
     <button className="traceLaunch" onClick={open}>{tr(s.week.gap?'对比措施并核验首台风险工单|Compare actions for first at-risk rig':'核对末台工单及资源方案|Verify last rig & resources')}<IconArrowRight/></button>
   </>
@@ -73,7 +73,7 @@ export function DecisionHud({ctx}){
   return <section className="decisionHud">
     <div className="traceBack"><button onClick={close}><IconChevronLeft/>{tr('七日预测|Forecast')}</button>
       <code>{dateOf(1)} — {dateOf(7)}</code></div>
-    <div className="traceHero"><div><b>{code}</b><code>{before.ready} / 10 {tr('齐套|ready')}</code></div>
+    <div className="traceHero"><div><b>{code}</b><code>{before.ready} / 10 {tr('备齐|ready')}</code></div>
       <p>{tr(reason)}</p>
       {base.hold&&<p>{base.hold.serial} · {tr(base.hold.vehicle?'待签收|In transit':'缺料模拟|Simulated hold')}</p>}
       <div>{tr('预计缺件|Missing')}<code>{before.missing.map(v=>v.lot).join(' · ')||'—'}</code></div>
@@ -81,7 +81,7 @@ export function DecisionHud({ctx}){
     <div className="sub">{tr('保持订单与截止日不变|Fixed order & due date')}<code>{base.output} / {base.total}</code></div>
     <div className="decisionOptions">
       {cases.map(c=><button aria-pressed={test===c} key={c.key} onClick={()=>set({trialId:c.key})}>
-        <span>{tr(c.title)}</span><small>{c===best?tr('优先试算|First pick'):''}</small><code>{c.gain>0?'+':''}{c.gain}</code></button>)}
+        <span>{tr(c.title)}</span><small>{c===best?tr('优先模拟|First pick'):''}</small><code>{c.gain>0?'+':''}{c.gain}</code></button>)}
     </div>
     <p className="footnote">{tr(best?'优先选择七日增产最多的方案，同等效果优先少改一项。未比较成本。|Largest output gain, fewer changes on ties. Costs excluded.':'所列措施均未提高七日完工量。|No tested option raises seven-day output.')}</p>
     {test&&<>
@@ -89,16 +89,16 @@ export function DecisionHud({ctx}){
       <div className="verification">
         <h3>{tr(test.title)}</h3>
         <div className="lineText">{tr('预计装机日|Fit date')} <code>{due(before.fitted,tr)} → {due(test.after.fitted,tr)}</code></div>
-        <div className="lineText">{tr('部件齐套数|Ready assemblies')} <code>{before.ready} → {test.after.ready} / 10</code></div>
+        <div className="lineText">{tr('备齐零件数|Ready assemblies')} <code>{before.ready} → {test.after.ready} / 10</code></div>
         <div className="lineText">{tr('整批预计完工|Batch forecast')} <code>{base.output} → {test.w.output} / {base.total}</code></div>
         <div className="lineText">{tr('剩余完工缺口|Shop gap')} <code className={test.w.gap?'caution':'mint'}>{test.w.gap}</code></div>
         <div className="lineText">{tr('按期签收|On-time receipts')} <code>{base.promise.received} → {test.w.promise.received}</code></div>
         <div className="compareDays">{test.w.days.map((d,j)=><div key={j}>
           <code>{d.assembled}</code><div><i style={{height:100*base.days[j].assembled/base.total+'%'}}/><i style={{height:100*d.assembled/base.total+'%'}}/></div>
           <small>{dateOf(j+1).slice(-2)}</small></div>)}</div>
-        <p className="footnote">{tr('每日累计装机 · 灰为原方案，绿为试算。仅预测厂内完工。|Cumulative fit. Grey baseline, green trial. Factory completion only.')}</p>
+        <p className="footnote">{tr('每日累计装配 · 灰为原方案，绿为模拟。仅预测厂内完工。|Cumulative fit. Grey baseline, green trial. Factory completion only.')}</p>
       </div>
-      <button className="traceLaunch" onClick={commit}><IconCheck/>{tr('带入七日试算|Preview in weekly plan')}</button>
+      <button className="traceLaunch" onClick={commit}><IconCheck/>{tr('带入七日模拟|Preview in weekly plan')}</button>
       <button className="wide" onClick={()=>download(code+'-scenario',[
         ['Simulation',code,tr(test.title),base.total,s.revision],['Date','Target','Before','Trial','Kits before','Kits trial','Gap after'],
         ...test.w.days.map((d,i)=>[dateOf(d.d),d.plan,base.days[i].assembled,d.assembled,base.days[i].kits,d.kits,d.short])

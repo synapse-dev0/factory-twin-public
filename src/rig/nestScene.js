@@ -2,6 +2,7 @@ import * as T from 'three'
 import {form,stockOf,heightOf,sheetYield,sheetSize,unit,gap,kerfMm,commonEdge,serial} from './plateNesting.js'
 import {colours} from './engineeringBatch.js'
 import {sheetId,partKey} from './batchOrders.js'
+import {bindContextGuard} from './webglGuard.js'
 
 // Local coordinates match the nest, with only the drawing Y axis inverted.
 // Moving between layouts interpolates the visual poses, never the NC data.
@@ -28,6 +29,17 @@ function createStage(host){
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
   if(!gl)return {update:()=>host.classList.add('mxNoGL'),dispose(){}}
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
+  let lost=false,hiddenAt=0
+  const unbindContext=bindContextGuard(canvas,{
+    onLost:()=>{lost=true},
+    onRestored:()=>{lost=false;invalidate()}
+  })
+  const onVisibility=()=>{
+    if(document.hidden){hiddenAt=performance.now();return}
+    if(hiddenAt){started+=performance.now()-hiddenAt;hiddenAt=0}
+    invalidate()
+  }
+  document.addEventListener?.('visibilitychange',onVisibility)
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
   const labels=document.createElement('div')
   labels.className='mxPins'
@@ -252,7 +264,7 @@ function createStage(host){
   }
   function draw(now){
     frame=0
-    if(!w||!h||!cfg)return
+    if(lost||document.hidden||!w||!h||!cfg)return
     const duration=cfg.mode==='process'?3550:1120
     const t=cfg.static?duration:Math.min(duration,Math.max(0,now-started))
     for(const move of motions)move(t)
@@ -318,7 +330,7 @@ function createStage(host){
   canvas.onpointercancel=()=>{drag=null}
   canvas.onwheel=e=>{e.preventDefault();e.stopPropagation();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.55,3.25);invalidate()}
   return {update,dispose(){
-    cancelAnimationFrame(frame);resize.disconnect();clear();mill.dispose();renderer.dispose()
+    cancelAnimationFrame(frame);document.removeEventListener?.('visibilitychange',onVisibility);unbindContext();resize.disconnect();clear();mill.dispose();renderer.dispose();renderer.forceContextLoss?.()
     canvas.remove();labels.remove()
   }}
 }

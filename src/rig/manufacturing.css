@@ -1,0 +1,15 @@
+.rigapp .mpStats,.rigapp .mpGates{display:flex;align-items:stretch;gap:5px;margin:8px 0;flex:none}
+.rigapp .mpStats span{flex:1;color:#b2ccda;font-size:.92em;border-left:2px solid #68d6c88a;padding-left:7px}
+.mpStats b{font:500 1.12em var(--serial);color:#9ff5df}
+.rigapp .mpGates button,.rigapp .mpResume{flex:1;min-width:0;min-height:31px;padding:6px 3px;line-height:1.42;font-size:.94em;border:1px solid #b9dfff30;background:#071b2d80;color:#bbd2dd;border-radius:4px}
+.rigapp button.mpResume{display:block;width:100%;padding:8px 10px;text-align:left;color:#8ce9d6;margin-top:6px}
+.rigapp .mpGates button:is([aria-pressed=true],:hover),.rigapp .mpResume:hover{border-color:#58cebf9c;color:#90f4df;background:#307f7a38}
+.rigapp .mpGates button[data-warn=true],.pwResult strong[data-warn=true]{color:#ffac79;border-color:#f99971aa}
+.rigapp .mpGates button:disabled,.rigapp .pwPart:disabled,.rigapp .pwModes button:disabled{opacity:.48;cursor:default}
+.rigapp .mpTree{padding:0 12px;margin:3px 0 7px}
+.rigapp .pwRight .pwModes{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding-inline:8px}
+.rigapp .pwRight .pwModes button{font-size:clamp(11px,.72vw,13px);padding:9px 1px;position:relative;white-space:normal;overflow-wrap:anywhere}
+.rigapp .pwRight .pwModes svg{position:absolute;right:0;top:0;width:11px}
+.rigapp .mpDrafts summary,.pwRight details summary{color:#98e6da;cursor:pointer;padding:6px 0}
+.rigapp .mpDrafts{margin-bottom:8px}
+.pwRight .diContext .pwCompare{width:100%}

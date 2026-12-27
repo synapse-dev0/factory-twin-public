@@ -109,11 +109,11 @@ test('Four department desks and inline tasks render in both languages for every 
     const desk=draw()
     if(section===1){
       assert.doesNotMatch(desk,/产品系列/)
-      assert.match(desk,/rdModelView.*工艺与工装工作台.*工艺流程与成果.*工程任务<small>8/)
+      assert.match(desk,/rdModelView.*工艺与工装工作台.*工艺流程与成果.*工程任务<small>0.*工艺示例 · 待设计签发<small>8/)
       assert.match(desk,/旋挖钻机 · SF-SG.*小型挖掘机 · EX-S-BM06.*中型挖掘机 · EX-M-ST04/)
     }else if(section===2){
       assert.doesNotMatch(desk,/产品系列|钻机原图/)
-      assert.match(desk,/单图试排.*示例图纸<small>8/)
+      assert.match(desk,/单图排样.*示例图纸<small>8/)
       assert.doesNotMatch(desk,/待本部门处理|niBatch/)
       assert.match(desk,/旋挖钻机 · SF-SG.*小型挖掘机 · EX-S-BM06.*中型挖掘机 · EX-M-ST04/)
     }else if(section===3){
@@ -315,6 +315,6 @@ test('Nesting intake reflects the actual batch, shows review work separately and
   engineering.cutting=dispatchCut(engineering.cutting)
   assert.match(draw(),/切割中.*查看下料进度/)
   for(const board of layout.boards)engineering.cutting=recordSheet(engineering.cutting,board,1)
-  assert.match(draw(),/已报工.*查看报工记录/)
+  assert.match(draw(),/已登记.*查看进度记录/)
   assert.doesNotMatch(draw(),/进入套料编程工作台|待套料|前往制造办公室派工/)
 })

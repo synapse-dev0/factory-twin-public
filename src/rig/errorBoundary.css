@@ -1,0 +1,30 @@
+.errorFallback{
+  position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 45%,#0f1f29e8,#081118f5);
+  backdrop-filter:blur(12px);color:#e4f2f4
+}
+.errorFallback.rootFallback{position:fixed;z-index:100}
+.errorCard{
+  width:min(400px,calc(100vw - 32px));padding:22px 22px 20px;
+  border:1px solid #88eed544;border-radius:8px;
+  background:linear-gradient(125deg,#0d2029f5,#08151df5);
+  box-shadow:0 20px 48px #00000088;text-align:center
+}
+.errorCard strong{display:block;font-size:16px;font-weight:600;color:#f3fffd}
+.errorCard p{margin:10px 0 18px;font-size:13px;line-height:1.55;color:#a5bdc4}
+.errorActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.errorActions button{
+  padding:7px 14px;border-radius:5px;font-size:12.5px;cursor:pointer;
+  border:1px solid #96c7cf3d;background:#112630cc;color:#dceef1;
+  transition:border-color .16s,background .16s,color .16s
+}
+.errorActions button:is(:hover,:focus-visible){border-color:#88eed588;color:#fff}
+.errorActions button.primary{
+  border-color:#85ecd377;background:#72ecd022;color:#7ff0d6
+}
+.errorActions button.primary:is(:hover,:focus-visible){background:#7ff0d6;color:#06211e}
+.loadingRetry{
+  margin-top:4px;padding:6px 14px;border-radius:5px;font-size:12.5px;
+  border:1px solid #88eed566;background:#72ecd01c;color:#82f0d6
+}
+.loadingRetry:is(:hover,:focus-visible){background:#82f0d6;color:#06211e}

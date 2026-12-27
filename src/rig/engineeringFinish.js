@@ -54,9 +54,19 @@ export function* engineeringFinish(scene,snapshot,texture,rand){
     })
     flecks.wrapS=flecks.wrapT=T.RepeatWrapping
     flecks.repeat.set(.68,.68);tile.map=flecks;owned.add(flecks)
-    const map=plant.floor.roughnessMap.clone()
+    // Direct department previews can mount before the plant's JPEG arrives.
+    // Share its source, but defer the office UV variant's first GPU upload.
+    const source=plant.floor.roughnessMap
+    const map=new T.Texture()
+    map.source=source.source
     map.wrapS=map.wrapT=T.RepeatWrapping
-    map.anisotropy=8;map.repeat.set(.32,.32);map.needsUpdate=true
+    map.anisotropy=8;map.repeat.set(.32,.32)
+    if(map.image)map.needsUpdate=true
+    else tile.onBeforeRender=()=>{
+      if(!map.image)return
+      map.needsUpdate=true
+      delete tile.onBeforeRender
+    }
     tile.roughnessMap=map;owned.add(map)
     tile.bumpMap=tile.roughnessMap;tile.bumpScale=.0006
   }

@@ -2,7 +2,8 @@ import {Scrap,Torch} from './PlateInk'
 import React from 'react'
 import {models} from './engineeringBatch'
 import {tag,blockTime} from './ncPlan'
-import {packetName,packageCut,sheetStock} from './mixedCut'
+import {packetName,availablePlates,plateDims} from './mixedCut'
+import {cutStamp,cutConflict,submitCut} from './cutFlow'
 import {Choices} from './TeamStudies'
 import {IconArrowRight,IconCheck,IconChevronRight,IconRotateClockwise} from '@tabler/icons-react'
 import './mixedCut.css'
@@ -35,7 +36,7 @@ export function CutOrders({ctx,nc,edit,review}){
       const selected=review.search?review.highlightOrder===l.order:l===item?.line
       const ids=board.items.filter(a=>a.line===l)
       return <button key={l.unit} style={{'--tint':l.color}} className="mixRow" aria-pressed={selected} onClick={()=>focus(l)}>
-        <span><code>{l.order}</code><small>{l.replenish&&tr('补件|Replenishment')+' · '}{tr('需料日|Need')} {l.need}</small></span>
+        <span><code>{l.order}</code><small>{l.repair?tr('补切|Re-cut')+' · ':l.accepted?tr('签收|Issued')+' · ':l.replenish&&tr('补件|Replenishment')+' · '}{tr('需料日|Need')} {l.need}</small></span>
         <b>{tr(models[l.file.model])} · {tr(l.part.label)}<em>× {l.qty}</em></b>
         <span><code>{l.part.id} · R{tag(l.version-1)}</code><small>{review.search?tr(selected?'取消高亮|Clear':'高亮板件|Highlight'):<>{tr('本板|Here')} {ids.length}</>}</small></span>
       </button>
@@ -45,9 +46,10 @@ export function CutOrders({ctx,nc,edit,review}){
       <IconArrowRight/>
       <span>{tr(cfg.separate?'当前排版|Current':'合并排版|Mixed')}<strong>{layout.boards.length} {tr('张|sheets')}</strong></span>
     </div>}
+    {batch.lines.some(l=>l.repair)&&<p className="ncWarn">{tr('仅补切报废件，合格后回填原工单。|Re-cut rejects only. Restore the original order on acceptance.')}</p>}
     <p>{tr('工单采用模拟基准图或工厂已签收的版本。|Sample drawings or latest accepted revisions.')}</p>
     {!ctx.engineering.cutting?.started&&<button className="mixLink" onClick={()=>ctx.visitCut(false)}>{tr('查看制造办公室需求|Review plant demand')}<IconChevronRight/></button>}
-    {review.batchCfg&&<button className="mixReset" onClick={()=>{seek(0);edit({search:false,batchCfg:null,sheet:0,slot:null,tab:'nest',check:null,follow:false})}}>{tr('重置本批试排|Reset batch')}</button>}
+    {review.batchCfg&&<button className="mixReset" onClick={()=>{seek(0);edit({search:false,batchCfg:null,sheet:0,slot:null,tab:'nest',check:null,follow:false})}}>{tr('重置本批排样|Reset batch')}</button>}
   </div>
 }
 export function BatchOptions({nc,tr,update}){
@@ -57,13 +59,13 @@ export function BatchOptions({nc,tr,update}){
     {batch.lines.length>1&&<Choices tr={tr} label="排版方式|Grouping" values={['跨单混排|Combine','按单分排|Separate']} value={+cfg.separate} select={i=>update({separate:!!i})}/>}
     <h4>{tr('库存板材|Sheet stock')}<span>{stock.id}</span></h4>
     <select className="ncStock" aria-label={tr('库存板材|Sheet stock')} value={cfg.stock} onChange={e=>update({stock:+e.target.value})}>
-      {sheetStock.map(s=><option value={s.stock} key={s.id}>{tr(s.offcut?'余料|Offcut':'原板|Stock')} · {s.stock===2?'3000 × 1500':s.stock===3?'2000 × 1000':'1780 × 1000'} mm　× {s.qty}</option>)}
+      {availablePlates(batch).map(s=><option value={s.stock} disabled={!s.qty} key={s.id}>{s.dims?s.id+' · ':''}{tr(s.offcut?'余料|Offcut':'原板|Stock')} · {plateDims(s).join(' × ')} mm　× {s.qty}</option>)}
     </select>
   </>
 }
 export function CutOptions({nc,tr,update}){
   const {item,layout:{cfg},pose}=nc
-  if(!item||!pose)return null
+  if(!item||!pose)return <Choices tr={tr} label="引线长度|Lead length" values={['3 mm','5 mm','8 mm']} value={[3,5,8].indexOf(cfg.lead)} select={i=>update({lead:[3,5,8][i]})}/>
   return <>
     <h4>{tr('切入位置|Lead position')}<span>#{tag(item.i)} · {item.row.id}</span></h4>
     <button className="mixLink" onClick={()=>update({first:cfg.first===item.i?null:item.i})}>{tr(cfg.first===item.i?'取消优先切割|Clear priority':'优先切割此件|Cut this part first')}<IconChevronRight/></button>
@@ -71,6 +73,8 @@ export function CutOptions({nc,tr,update}){
       <button className="mixEdge" onClick={()=>update({edges:{...cfg.edges,[item.i]:((cfg.edges[item.i]||0)+1)%item.poly.length}},item.i)}>
         <IconRotateClockwise/>{tr('换边|Next edge')} · {(cfg.edges[item.i]||0)+1}/{item.poly.length}</button></div>
     <Choices tr={tr} label="轮廓方向|Direction" values={['顺时针|CW','逆时针|CCW']} value={+cfg.ccw} select={i=>update({ccw:!!i},item.i)}/>
+    <h4>{tr('单件微连接|Retention bridge')}<span>{tr('模拟留桥 · 分拣前去除|Simulated · remove before sorting')}</span></h4>
+    <Choices tr={tr} label="单件微连接|Retention bridge" values={['关闭|Off','2 mm','4 mm']} value={(cfg.tabs?.[item.i]||0)/2} select={i=>update({tabs:{...cfg.tabs,[item.i]:i*2}},item.i)}/>
     <h4>{tr('引入与引出|Lead in / out')}<span>{tr('割缝补偿|Offset')} ±{cfg.kerf/2} mm</span></h4>
     <Choices tr={tr} label="引线长度|Lead length" values={['3 mm','5 mm','8 mm']} value={[3,5,8].indexOf(cfg.lead)} select={i=>update({lead:[3,5,8][i]},item.i)}/>
   </>
@@ -78,11 +82,13 @@ export function CutOptions({nc,tr,update}){
 export function CheckCut({ctx,nc,review,edit}){
   const {tr,engineering:e,updateEngineering}=ctx,{layout,blocked,seek,tab}=nc
   const state=e.cutting
-  const stamp=layout.batch.id+JSON.stringify(layout.cfg)
-  const sent=!!state?.layout&&state.layout.batch.id===layout.batch.id&&JSON.stringify(state.layout.cfg)===JSON.stringify(layout.cfg)
+  const stamp=cutStamp(layout)
+  const conflict=!state?.started&&cutConflict(e,layout.batch)
+  if(conflict)return <button className="pwFix" onClick={()=>ctx.visitCut(false)}>{conflict[0].part.id} · {tr(conflict[1])} ↗</button>
+  const sent=!!state?.layout&&cutStamp(state.layout)===stamp
   const checked=review.check===stamp||sent
   if(state?.started||sent)return <>{state.started&&<div className="mixHint">{tr('已派工 · 试调不会修改车间任务|Dispatched · trials do not alter production')}</div>}<button className="mixPrimary" onClick={()=>ctx.visitCut(false)}>
-    {packetName(state)} · {tr(state.started?'查看报工|Shop reports':'前往制造办公室|Open plant office')}<IconArrowRight/></button></>
+    {packetName(state)} · {tr(state.started?'查看进度|Shop reports':'前往制造办公室|Open plant office')}<IconArrowRight/></button></>
   if(blocked)return null
   if(tab!=='sim')return <div className="mixHint">{tr('完成套料和编程后，在三维仿真中校验整批。|Check the batch in 3D simulation before sending.')}</div>
   if(!checked)return <button className="mixPrimary" onClick={()=>{seek(nc.u);edit({check:stamp})}}>
@@ -91,7 +97,7 @@ export function CheckCut({ctx,nc,review,edit}){
     <div className="mixHint ok">{tr('已核对工单件数、路径边界、重切与漏切|Quantities, bounds and path coverage verified')}</div>
     <button className="mixPrimary" onClick={()=>{
       seek(nc.u)
-      updateEngineering(prev=>({...prev,cutting:packageCut(prev.cutting,layout)}))
+      updateEngineering(prev=>submitCut(prev,layout))
 
     }}>{tr(state?.layout?'更新任务包至制造办公室|Replace office package':'发送任务包至制造办公室|Send package to office')}<IconArrowRight/></button>
   </>
@@ -181,13 +187,13 @@ export function CutDrawing({nc,move,select,tr,update}){
           const bright=plan||finished
           const tone=error?'#ff8068':a.line.color
           return <g key={a.i} role="button" aria-label={tr('选择板件|Select blank')+' '+tag(a.i)} tabIndex={0}
-            aria-pressed={selected} className="mixPiece" style={{color:tone,cursor:plan?'grab':'pointer'}}
+            aria-pressed={selected} className="mixPiece" style={{color:tone,cursor:plan&&!cfg.pins?.[a.i]?'grab':'pointer'}}
             onKeyDown={e=>{if(e.key==='Enter')plan?select(a):pick(b)}}
-            onPointerDown={e=>{if(plan)grab(e,a,move,select)}} onClick={()=>{if(!plan)pick(b)}}>
-            <polygon points={a.poly.join(' ')} fill="currentColor" fillOpacity={bright?(selected?1:.94):(selected?.38:.18)}
+            onPointerDown={e=>{if(plan)cfg.pins?.[a.i]?select(a):grab(e,a,move,select)}} onClick={()=>{if(!plan)pick(b)}}>
+            <polygon points={a.poly.join(' ')} strokeDasharray={cfg.pins?.[a.i]?'11 5':undefined} fill="currentColor"  fillOpacity={bright?(selected?1:.94):(selected?.38:.18)}
               stroke={selected?'#fff2c7':plan?'#101c28':tone} strokeWidth={(selected?4:2)*k}/>
             <g transform={'translate('+label.x+' '+label.y+') scale(1 -1)'} pointerEvents="none" textAnchor="middle">
-              <text y={(label.short?9:-6)*k} fontSize={26*k} fill={bright?'#101c28':'#f4fbff'} fontWeight="600">{plan?'#'+tag(a.i)+(label.short?'':'  '+a.row.id):tr('顺序 |Cut ')+tag(sequence.indexOf(b))}</text>
+              <text y={(label.short?9:-6)*k} fontSize={26*k} fill={bright?'#101c28':'#f4fbff'} fontWeight="600">{plan?'#'+tag(a.i)+(label.short?'':'  '+a.row.id):b?tr('顺序 |Cut ')+tag(sequence.indexOf(b)):'—'}</text>
               {!label.short&&<text y={25*k} fontSize={23*k} fill={bright?'#101c28':'currentColor'}>{a.line.order}</text>}
             </g>
             {a.holes.map(([x,y,r],i)=><circle key={i} cx={x} cy={y} r={r} stroke="currentColor" strokeWidth={2*k} fill="#091723" onClick={e=>{
@@ -207,6 +213,7 @@ export function CutDrawing({nc,move,select,tr,update}){
           const a=b.points[middle],d=b.points[middle+1]
           return <g key={b.code}>
             {paths&&<path d={linePath([b.from,b.points[0]])} stroke="#bbcde0" strokeOpacity=".74" strokeWidth={1.5*k} strokeDasharray="8 8"/>}
+            {!!b.bridge&&<path d={linePath([b.points.at(-1),b.points[1]])} stroke="#ff8068" strokeWidth={7*k} strokeLinecap="round"/>}
             <path d={linePath(b.points)} stroke={chosen?'#ffc669':b.index<pose.done?'#7eebbe':'#91d7ec'} strokeWidth={(chosen?5:2)*k}/>
             <path d={linePath([a,[(a[0]+d[0])/2,(a[1]+d[1])/2]])} markerEnd="url(#mixArrow)"/>
             <circle cx={b.points[0][0]} cy={b.points[0][1]} r={5*k} fill="#ffbb55"/>

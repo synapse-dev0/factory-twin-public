@@ -5,19 +5,12 @@ export const symbols=[IconBox,IconTool,IconCut,IconAssembly,IconClipboardCheck]
 
 // The floor is a department directory. Only the tour has a sequence.
 export const departmentInfo=[
-  {name:'产品研发|Product R&D',output:'整机设计与图纸|Design & drawings',
-    lead:'从整机需求出发，向工艺工装部签发图纸，向项目管理部提交外购要求。|Issue drawings to Process & Tooling and purchase specifications to Project Management.'},
-  {name:'工艺工装|Process & Tooling',output:'工艺规划与工装|Routes & fixtures',
-    lead:'根据产品图纸编制工艺卡，向套料编程部提供下料要求，向自动化工程部提供工装方案。|Turn drawings into cutting requirements for Nesting and fixture plans for Automation.'},
-  {name:'套料编程|Nesting',output:'排样与切割校验|Layouts & toolpaths',
-    lead:'按研发图纸和工艺要求提前试排。收到生产需求后，按材质和板厚跨产品混排，向制造办公室回传切割程序。|Trial drawings before production. Combine compatible orders across products and return programs to the plant office.'},
-  {name:'自动化工程|Automation',output:'机器人仿真与节拍|Robots & cycles',
-    lead:'根据工艺与工装方案模拟机器人动作，检查焊枪与夹具是否碰撞，向项目管理部提交验证报告。按制造办公室反馈优化工位节拍。|Review tool paths with Project Management and improve cycle times for the plant office.'},
-  {name:'项目管理|Project Management',output:'联合评审与发布|Review & release',
-    lead:'协调项目进度和工程变更，组织联合评审，向制造办公室发送试制要求并复核工厂回报。|Coordinate changes, review milestones and follow pilot results with the plant office.'}
+  {name:'产品研发|Product R&D',output:'整机设计与图纸|Design & drawings'},
+  {name:'工艺工装|Process & Tooling',output:'工艺规划与工装|Routes & fixtures'},
+  {name:'套料编程|Nesting',output:'排样与切割校验|Layouts & toolpaths'},
+  {name:'自动化工程|Automation',output:'机器人动作与耗时|Robots & cycles'},
+  {name:'项目管理|Project Management',output:'联合评审与发布|Review & release'}
 ]
-export const officeRole='制造办公室接收工程文件，按生产计划发起下料工单，收到切割程序后组织现场派工。|The plant office receives releases, issues plate orders and dispatches the returned programs.'
-export const overviewTitle='五个部门协同完成整机研发，支持工厂生产计划。选择部门，或从工程导览开始。|Five teams develop machines and support production. Select a team or start the guided tour.'
 const shortNames=['研发|R&D','工艺|Process','套料|Nesting','自动化|Robots','项目|PM','工厂|Plant']
 export function roleEvents(i,inspect){
   return {
@@ -51,19 +44,21 @@ export function BusinessRoute({tr,lit,plant,tour,playOverview,stopOverview,inspe
     </div>
     <button {...entry(5)} aria-label={tr('前往制造办公室|Go to plant office')} aria-current={plant?'true':undefined}
       className={'rdDelivery'+(plant?' lit':'')}><IconBuildingFactory2/><span><b>{tr('制造办公室|Plant office')}</b>
-      <b className="rdShort">{tr(shortNames[5])}</b><small>{tr('工单与现场派工|Orders & dispatch')}</small></span></button>
+      <b className="rdShort">{tr(shortNames[5])}</b><small>{tr('工单与派工|Orders & dispatch')}</small></span></button>
   </div>
 }
-export function SceneSettings({s,tr,set}){
+export function SceneSettings({s,tr,set,learning,learn}){
   const label=tr('场景设置|Scene settings')
   const motion=tr('模型自转与人员活动|Turntables and staff motion')
-  const auto=tr('空闲 5 秒后播放导览|Start tour after 5 s idle')
   return <>
     <button popoverTarget="rdSettings" title={label} aria-label={label}><IconAdjustmentsHorizontal/></button>
     <div id="rdSettings" popover="auto" className="rdSettings">
       <b>{label}</b>
       <button aria-pressed={s.autoMotion} onClick={()=>set({autoMotion:!s.autoMotion})}>{motion}<IconCheck/></button>
-      <button disabled={s.reducedMotion} aria-pressed={!s.reducedMotion&&s.autoTour!==false} onClick={()=>set({autoTour:s.autoTour===false})}>{auto}<IconCheck/></button>
+      {learning&&<>
+        <button aria-pressed={!learning.muted} onClick={()=>learn('mute')}>{tr('新手操作提示|Quick start hints')}<IconCheck/></button>
+        <button onClick={()=>learn('reset')}>{tr('重置研发中心新手引导|Reset R&D quick start')}</button>
+      </>}
       {s.reducedMotion&&<small>{tr('系统已开启减少动态效果|Reduced motion is enabled')}</small>}
     </div>
   </>
@@ -87,13 +82,13 @@ const roles=[
   ]],
   null, // NestingIntake pairs each input with its own destination.
   ['仿真验证与交付|Simulation and handoff',[
-    ['制造办公室 · 焊接工位改善|Plant office · Welding request',5,'比选双机分工和输送时序，回传节拍与试运行方案|Compare cell timings and return a trial plan'],
-    ['工艺工装部 · 工艺路线与工装方案|Process & Tooling · Routing and fixtures',4,'模拟机器人动作，检查焊枪与夹具是否碰撞，交付机器人程序、干涉报告与工位节拍|Robot programs, collision checks and line cycle times']
+    ['制造办公室 · 焊接工位改善|Plant office · Welding request',5,'比较两台机器人的分工和上料顺序，反馈单件耗时与试运行方案|Compare cell timings and return a trial plan'],
+    ['工艺工装部 · 工艺路线与工装方案|Process & Tooling · Routing and fixtures',4,'模拟机器人动作，检查焊枪与夹具是否碰撞，交付机器人程序、碰撞检查报告和单件耗时|Robot programs, collision checks and line cycle times']
   ]],
   ['项目协同与交付|Coordination and delivery',[
-    ['工程变更 · 零部件或供货规格调整|Change · Part or supplier revision',1,'分派影响核查任务，收集各专业验证结果|Collect checks from each engineering team'],
+    ['工程变更 · 零部件或供货规格调整|Change · Part or supplier revision',1,'请各部门核对变更影响，汇总验证结果|Collect checks from each engineering team'],
     ['车间试制 · 首件检验记录|Pilot · Inspection result',0,'超限时发起整改，合格后复核量产准备条件|Resolve issues or confirm readiness'],
-    ['产品研发部与工艺工装部 · 图纸、工艺及外购要求|R&D and Tooling · Drawings, process and purchase specifications',5,'联合评审通过后发布工程文件，供工厂齐套与排产|Release approved files to plan kits and production']
+    ['产品研发部与工艺工装部 · 图纸、工艺及外购要求|R&D and Tooling · Drawings, process and purchase specifications',5,'联合评审通过后，将工程文件交给制造办公室备料和排产|Release approved files to plan kits and production']
   ]]
 ]
 export function DepartmentRole({tr,k,navigate,model,trial}){
@@ -110,7 +105,7 @@ export function DepartmentRole({tr,k,navigate,model,trial}){
             {name}<IconChevronRight/>
           </button>
         </div>
-        {k===4&&j===2&&<small>{tr('套料编程部与自动化工程部 · 按需提供试排和机器人仿真报告|Nesting and Automation · Layout and robot studies where required')}</small>}
+        {k===4&&j===2&&<small>{tr('套料编程部与自动化工程部 · 按需提供排样结果和机器人仿真报告|Nesting and Automation · Layout and robot studies where required')}</small>}
         {k===0&&j===0&&<small>{tr(designInputs[model])}</small>}
         <p>{tr(result)}</p>
       </li>

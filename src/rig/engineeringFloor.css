@@ -294,3 +294,18 @@
 @media(max-width:620px){
   .rigapp .waTop:has(.rdFloorLink)>strong,.rigapp.rdWorkbench .workbenchPath:has(.rdFloorLink) .pathDept{display:none}
 }
+
+/* Same hit area as the site name, with the campus overview affordance. */
+.rdFloorLink .rdOverviewBack{
+  display:inline-flex;align-items:center;height:26px;padding:0 10px 0 6px;gap:4px;
+  margin-right:12px;font:500 12px var(--ui);letter-spacing:.03em;
+  color:var(--mint);border:1px solid #8bf3d755;border-radius:2px;
+  background:linear-gradient(105deg,#0b171be6,#112025d6);text-shadow:none
+}
+.rdOverviewBack svg{width:14px;height:14px}
+.rigapp .rdFloorLink:is(:hover,:focus-visible) .rdOverviewBack{color:#d6fff4;border-color:#9af6de;background:#132a2be6}
+@media(max-width:1100px){
+  .workbenchPath .rdFloorLink .rdSiteTitle,.ncPath .rdFloorLink .rdSiteTitle{display:none}
+  .rdFloorLink .rdOverviewBack{margin-right:0}
+  .engHeading .rdFloorLink .rdOverviewBack{margin-right:8px}
+}

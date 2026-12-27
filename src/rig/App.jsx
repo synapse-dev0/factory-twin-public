@@ -1,3 +1,4 @@
+import {taskKey} from './engineeringProjects'
 import {dispatch,nextOperation as nextOrderOperation,programFor,recordOperation,orderId,frameId,sheetId} from './batchOrders'
 import {OrderShop} from './OrderGraphics'
 import {FloorLink} from './DepartmentControls'
@@ -10,7 +11,8 @@ import {PilotInbox} from './ProjectHub'
 import {programs,projectTab} from './projectPlan'
 import {TwinMark} from '../TwinMark'
 import {FactoryMap,MapControl} from './FactoryMap'
-import {plantRequest,packetName,shopUnits} from './mixedCut'
+import {packetName} from './mixedCut'
+import {productionRequest} from './cutFlow'
 import {AutomationBench} from './AutomationBench'
 import {WeldEntry} from './PlantWeld'
 import {transition} from './weldStudy'
@@ -23,10 +25,15 @@ import {passport} from './materials'
 import {FleetPick} from './MaterialHud'
 import {places} from './sitePlan'
 import {BusinessDesk,DateNote,DayRail,Engineer} from './Control'
+import {loadLearning,saveLearning,learn as changeLearning,cueFor} from './rdLearning'
+import {RdCue,anchorCue} from './RdExplorer'
+import {WorkTrace} from './ProductionTrace'
+import {launchJob,reportJob,projectedReceipts} from './shopExecution'
+import {JobHud,ShopInbox} from './ShopDispatch'
 import {options,paths,lotInfo,evaluateWeek,dateOf,ops,codeOf,assemblyStep} from './horizon'
-import {IconSparkles,IconLayoutBottombarCollapse,IconLayoutBottombarExpand} from '@tabler/icons-react'
+import {IconSparkles} from '@tabler/icons-react'
 import React,{useEffect,useState,useRef,useMemo,useLayoutEffect} from 'react'
-import {IconBuildingFactory2,IconAssembly,IconTimeline,IconInfoCircle,IconMaximize,IconRoute,IconBoxMultiple,IconChevronDown,IconChevronRight,IconChevronLeft,IconPlayerPlayFilled,IconPlayerPauseFilled,IconRotateClockwise,IconX,IconArrowRight,IconAdjustmentsHorizontal,IconCube} from '@tabler/icons-react'
+import {IconBuildingFactory2,IconAssembly,IconTimeline,IconInfoCircle,IconMaximize,IconRoute,IconChevronRight,IconChevronLeft,IconPlayerPlayFilled,IconPlayerPauseFilled,IconX,IconArrowRight,IconAdjustmentsHorizontal,IconCube} from '@tabler/icons-react'
 import {defaults,run,shiftLoads,duration,parts,stages,operators,clock,operation,stationPart,partStation,WHOLE,fittingPart} from './simulation'
 import {Desk,Knob} from './Desk'
 import {createWorld,showsProjection} from './view'
@@ -37,10 +44,11 @@ import {HudOpen,WeldHud} from './Hud'
 import './hud.css'
 import {Briefing} from './Briefing'
 import {investigation,reviewScene,segmentBounds} from './delivery'
-import {CampusHud,CampusAnchors,CampusSettings,campusTourSteps,MotionControl,SceneAccess,OfficeTargets} from './CampusHud'
+import {CampusHud,CampusAnchors,CampusSettings,campusTourSteps,MotionControl,SceneAccess,OfficeTargets,ViewDock,CampusRoute} from './CampusHud'
 import './briefing.css'
 import './campus.css'
 import './management.css'
+import {draftKey,designBrief} from './designPolicy'
 import {productBook,commitPart,issueDesign} from './workbench.js'
 import {excavatorBook} from './excavatorBook.js'
 import {PartsPanel,PartCaption} from './PartsPanel'
@@ -62,13 +70,16 @@ import './engineeringGuide.css'
 import './engineeringOverview.css'
 import {CloudTransit,SiteControl} from './RegionalMap'
 import {runFlight,atSite} from './cloudFlight'
+import {loadOnboarding,detectOnboarding,clearOnboarding,dismissTip} from './campusOnboarding'
+import {CampusGuide,CampusGuideToggle,ContextualTip,CausalToast} from './CampusGuide'
+import './campusGuide.css'
 import './regional.css'
 import './operationsWorkbench.css'
 import './industrialUI.css'
 const systemName='工程装备制造数字孪生|Construction Equipment Manufacturing Digital Twin'
-const leaveDetail={campusTour:null,campusAdjusted:false,mxJob:null,track:null,pmDesk:null,weldView:null,designModel:0,ncDesk:null,productDesk:null,designDraft:null,bomFilter:'',bomChangedOnly:false,bomOpen:false,officeDesk:-1,officeTask:null,region:null,lab:false,dispatchBatch:false,unitFocus:false,partFocus:false,stopAtJoint:false,orbitActive:false,spread:0,scope:0,sequence:0,pausedDir:0,freeze:false,backOnly:false,spotlight:-1,openBudget:false,previewFloor:false,dispatchView:false,traveler:null,partMode:0,parallel:false,consignment:false,ticketId:null,routePlay:false,routeU:0,audit:null,routing:null,material:null,reference:false,drill:false,cutJob:null,nestPlay:false,scrub:0,nestError:'',boardZoom:1}
-const initial={limits,stockRev:1,journal:{},...leaveDetail,drawing:'',occurrence:0,query:'',layouts:{},layer:0,sceneMenu:false,compactHud:false,fold:false,shot:"auto",inspect:0,page:0,en:false,stage:-1,u:0,running:false,chain:0,speed:1,selected:WHOLE,over:-1,
-  explode:0,autoMotion:true,autoOrbit:true,top:false,flow:false,hours:4,linePlay:false,tab:0,study:5,info:false,menu:false,pop:false,
+const leaveDetail={floorTask:null,shiftFocus:false,campusTour:null,campusAdjusted:false,mxJob:null,track:null,pmDesk:null,weldView:null,autoTask:null,designModel:0,ncDesk:null,productDesk:null,designDraft:null,bomFilter:'',bomChangedOnly:false,bomOpen:false,officeDesk:-1,officeTask:null,region:null,lab:false,dispatchBatch:false,unitFocus:false,partFocus:false,stopAtJoint:false,orbitActive:false,spread:0,scope:0,sequence:0,pausedDir:0,freeze:false,backOnly:false,spotlight:-1,openBudget:false,previewFloor:false,dispatchView:false,traveler:null,partMode:0,parallel:false,consignment:false,ticketId:null,routePlay:false,routeU:0,audit:null,routing:null,material:null,reference:false,drill:false,cutJob:null,cutReject:null,nestPlay:false,scrub:0,nestError:'',boardZoom:1}
+const initial={floorOrders:{},limits,stockRev:1,journal:{},...leaveDetail,drawing:'',occurrence:0,query:'',layouts:{},layer:0,sceneMenu:false,compactHud:false,fold:false,shot:"auto",inspect:0,page:0,en:false,stage:-1,u:0,running:false,chain:0,speed:1,selected:WHOLE,over:-1,
+  explode:0,autoMotion:true,autoOrbit:true,top:false,flow:false,hours:4,linePlay:false,tab:0,study:5,info:false,menu:false,pop:false,guideOpen:false,causalToast:null,onboarding:{done:{},dismissed:{}},
   option:options,appliedOption:options,day:0,unit:1,node:0,journey:false,engineer:false,walk:-1,applied:defaults,p:defaults,version:1}
 export const lang=(label,en)=>label?.split('|')[+en]||label?.split('|')[0]
 const pad=n=>String(n).padStart(2,'0')
@@ -76,7 +87,7 @@ const tours=['六道工序巡览|Shop tour','结构件焊接|Structural welding'
 const tourStops=[[0,'receive'],[6,2],[7,'test']]
 export function PlaybackStats({stats={},tr}){
   const views=[['aerial','动态鸟瞰|Aerial'],['flow','工艺流向|Process flow'],['entry','进入工位|Approach'],['weld','焊接演示|Welding']]
-  for(const [key,label] of [['cut',stages[0]],['prep',stages[1]],['mill',stages[3]],['paint',stages[4]],['assembly',stages[5]],['line','工位分解|Stations'],['parallel','支线同屏|Parallel'],['dispatch','主机出厂|Dispatch']]){
+  for(const [key,label] of [['cut',stages[0]],['prep',stages[1]],['mill',stages[3]],['paint',stages[4]],['assembly',stages[5]],['line','工位分解|Stations'],['parallel','多线同屏|Parallel'],['dispatch','主机出厂|Dispatch']]){
     if(stats[key])views.push([key,label])
   }
   return <section className="playbackStats">
@@ -99,18 +110,24 @@ export function App(){
     // A direct local review link opens the same workbench as the R&D floor.
     const preview=devPreview()
     const start=preview==='coordination'?{...initial,track:{id:'EM-S01',mode:'plan',cell:false}}:
+      preview==='rd-home'?{...initial,page:2,tab:2,flow:true,businessOverview:true,lab:{section:-1,current:-1,tool:''}}:
       preview==='orders'?{...initial,page:2,tab:2,flow:true,businessOverview:true,lab:{section:2,current:2,tool:'program',manual:true,review:{mixed:true,tab:'nest'}}}:
       preview==='nesting'?{...initial,page:2,tab:2,flow:true,businessOverview:true,lab:{section:2,current:2,tool:'',manual:true,review:{pilot:true,openPilot:true}}}:
+      preview==='automation-home'?{...initial,page:2,tab:2,flow:true,lab:{section:3,current:3,tool:''}}:
       preview==='automation'?{...initial,page:2,tab:2,flow:true,lab:{section:3,current:3,tool:''},weldView:'study'}:
+      preview==='project-home'?{...initial,page:2,tab:2,flow:true,lab:{section:4,current:4,tool:''}}:
       preview==='project'?{...initial,page:2,tab:2,flow:true,lab:{section:4,current:4,tool:'',pmModel:2},pmDesk:{model:2,tab:'impact',shop:false}}:
       preview==='process'?{...initial,page:2,tab:2,flow:true,lab:{section:1,current:1,tool:'route',review:{model:0,job:0}}}:initial
-    try{return {...start,autoMotion,autoOrbit:autoMotion,en:localStorage.getItem('rig-language')==='en'}}catch{return {...start,autoMotion,autoOrbit:autoMotion}}
+    try{return {...start,autoMotion,autoOrbit:autoMotion,en:localStorage.getItem('rig-language')==='en',onboarding:loadOnboarding()}}catch{return {...start,autoMotion,autoOrbit:autoMotion}}
   })
   const [raw,commitEngineering]=useState(()=>{
     const engineering={width:600,release:null,applied:null,model:0}
     if(devPreview()==='automation')return reconcile(engineering,{...engineering,weldCase:transition(undefined,'request')},initial.p)
     return devPreview()==='coordination'?factoryAction(engineering,'','seed'):engineering
   })
+  const [learning,updateLearning]=useState(loadLearning)
+  const learn=(type,id)=>updateLearning(old=>changeLearning(old,type,id))
+  useEffect(()=>{saveLearning(learning)},[learning.done,learning.hidden,learning.muted])
   const updateEngineering=fn=>commitEngineering(old=>reconcile(old,typeof fn==='function'?fn(old):fn,data.p))
   const engineering=useMemo(()=>raw.pilots?{...raw,projects:{...raw.projects,...raw.pilots}}:raw,[raw])
   const joint=useMemo(()=>raw.factory?scheduleLoad(raw.factory):null,[raw.factory])
@@ -153,7 +170,18 @@ export function App(){
     // Navigation leaves them intact, changing those inputs invalidates them.
     const newInputs=['option','p','applied','appliedOption','journal'].some(k=>k in result&&result[k]!==d[k])
     // A manual plan edit supersedes the reversible resource preview.
-    return {...d,...(leavePreview?{designDraft:null}:{}),...(newInputs&&d.meeting?{meeting:null}:{}),...(('p' in result||'option' in result||'journal' in result||'applied' in result)?{confirmation:null,offer:null}:{}),...(('p' in result||'option' in result||'journal' in result)&&!('lastCheck' in result)?{lastCheck:null}:{}),...(result.page!=null?{sceneMenu:false}:{}),...(result.option?{previousOption:null}:{}),...result}
+    let held=d.designHolds
+    if(d.productDesk&&d.designDraft&&(leavePreview||result.designDraft===null)){
+      const draft=d.designDraft,key=draftKey(d.designModel,draft.id)
+      held={...held}
+      if(result.discardDraft||!draft.dirty)delete held[key]
+      else held[key]=draft
+    }
+    const {discardDraft,...next}=result
+    const updated={...d,designHolds:held,...(leavePreview?{designDraft:null}:{}),...(newInputs&&d.meeting?.phase<2?{meeting:null}:{}),...(result.version&&result.version!==d.version?{meeting:null}:{}),...(('p' in result||'option' in result||'journal' in result||'applied' in result)?{confirmation:null,offer:null}:{}),...(('p' in result||'option' in result||'journal' in result)&&!('lastCheck' in result)?{lastCheck:null}:{}),...(result.page!=null?{sceneMenu:false,guideOpen:false}:{}),...(result.option?{previousOption:null}:{}),...next}
+    if('onboarding' in result)return updated
+    const onboarding=detectOnboarding(updated)
+    return onboarding===updated.onboarding?updated:{...updated,onboarding}
   })
   const {en,page,stage:i,u,running,version,selected}=data
   const stock=useMemo(()=>ledger(journal,data.stockRev,Math.min(4,data.p.fleet+data.option.vehicle),data.p.travel),
@@ -169,8 +197,10 @@ export function App(){
   const loads=useMemo(()=>shiftLoads(sim),[sim])
   const week=useMemo(()=>evaluateWeek(p,data.option),[p,data.option])
   const appliedWeek=useMemo(()=>evaluateWeek(applied,data.appliedOption),[applied,data.appliedOption])
-  const cutRequest=useMemo(()=>engineering.cutting?.request||plantRequest(engineering,applied,appliedWeek,shopUnits),
-    [engineering.cutting?.request,engineering.inbox,applied,appliedWeek])
+  const reportedWeek=data.meeting?.observed??appliedWeek
+  const reported=useMemo(()=>projectedReceipts(reportedWeek,data.floorOrders,applied),[reportedWeek,data.floorOrders,applied])
+  const cutRequest=useMemo(()=>productionRequest(engineering,applied,appliedWeek),
+    [engineering.cutting,engineering.inbox,engineering.factory?.orders,engineering.cutHistory,engineering.programs,engineering.stockMoves,engineering.issuedStock,applied,appliedWeek])
   const lots=useMemo(()=>parts.map((_,i)=>lotInfo(week,data.unit,i,Math.max(0,data.day))),[week,data.unit,data.day])
   const tracking=planning&&data.tab===4,route=tracking&&selected!==WHOLE,office=planning&&data.tab===2,forecast=planning&&data.tab===3
 
@@ -260,7 +290,7 @@ export function App(){
   const sceneWeek=compare?(data.previewFloor?compare.after:compare.before):week
   const dispatchView=data.consignment&&data.dispatchView&&!!sceneWeek.promise.rows[data.unit-1]?.finish
   const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
-  const s={...data,joint,excavator,designBook,engineering,reducedMotion,recovery,choice:guided?data.choice:choice,proposal,compare,sceneWeek,dispatchView,outboundStudy,ticket,work,stock,p,applied,drill,studio,trial,pattern,scheduleLinked,rows,plates,piece,blank,batch,otherBatch,board,active,nest,loads,week,appliedWeek,lots,route,office,forecast,spot,nodeKey:node,sim,changed,revision,panel:(design||planning)&&!data.fold,over:tourZone!=null?tourZone:data.over,focus:tourZone!=null?(tourZone<6?tourZone:-1):zoom||office||data.over===6?-1:route?spot:planning&&data.tab===1?data.study:data.over}
+  const s={...data,reported,receiptSignal:changed?week.promise:reported,joint,excavator,designBook,engineering,reducedMotion,recovery,choice:guided?data.choice:choice,proposal,compare,sceneWeek,dispatchView,outboundStudy,ticket,work,stock,p,applied,drill,studio,trial,pattern,scheduleLinked,rows,plates,piece,blank,batch,otherBatch,board,active,nest,loads,week,appliedWeek,lots,route,office,forecast,spot,nodeKey:node,sim,changed,revision,panel:(design||planning)&&!data.fold,over:tourZone!=null?tourZone:data.over,focus:tourZone!=null?(tourZone<6?tourZone:-1):zoom||office||data.over===6?-1:route?spot:planning&&data.tab===1?data.study:data.over}
   if(data.track){
     const order=orderBy(engineering,data.track.id)
     s.focus=data.track.stage??currentStep(order)?.stage??5
@@ -269,15 +299,22 @@ export function App(){
   const weldLink=useRef(),canvas=useRef(),zone=useRef(),pin=useRef(),pins=useRef([]),world=useRef(null),floor=useRef(null),live=useRef(s),act=useRef(),[status,ready]=useState('load')
   const edit=patch=>set(d=>({previousOption:null,nestPlay:false,scrub:0,nestError:'',
     layouts:['edge','gap','length'].some(k=>k in patch)?Object.fromEntries(Object.entries(d.layouts).map(([id,v])=>[id,{...v,moves:{}}])):d.layouts,p:{...d.p,...patch},running:false,linePlay:false,chain:0}))
-  const apply=()=>set(d=>{
+  const apply=(silent)=>set(d=>{
     if(studio||d.lab)return {}
+    const quiet=silent===true
     const next=d.p
     const stockChanges=next.length!==d.applied.length||next.hole!==d.applied.hole||next.programs!==d.applied.programs
-    return {previousOption:null,appliedOption:d.option,applied:next,stockRev:stockChanges?d.version+1:d.stockRev,version:d.version+1}
+    const rev='R'+pad(d.version+1)
+    const toast=!quiet&&d.page===2?{
+      text:`已应用排产 ${rev} · 七日完工 ${appliedWeek.output} → ${week.output} 台，按期签收 ${appliedWeek.promise.received} → ${week.promise.received} 台|Applied ${rev} · Built ${appliedWeek.output} → ${week.output}, on-time ${appliedWeek.promise.received} → ${week.promise.received}`,
+      cta:'前往 03 焊接工位看耗时|Inspect 03 Welding',
+      action:'weldCell'
+    }:d.causalToast
+    return {trialUnit:null,previousOption:null,appliedOption:d.option,applied:next,stockRev:stockChanges?d.version+1:d.stockRev,version:d.version+1,...(!quiet&&d.page===2?{causalToast:toast}:{})}
   })
   const restore=()=>set(d=>studio?
     {nestPlay:false,scrub:0,nestError:'',layouts:{...d.layouts,[groupKey]:baselineNest}}:
-    {previousOption:null,option:d.appliedOption,unit:Math.min(d.unit,d.appliedOption.order),p:d.applied,running:false,linePlay:false})
+    {previousOption:null,option:d.appliedOption,unit:Math.min(d.trialUnit??d.unit,d.appliedOption.order),trialUnit:null,p:d.applied,running:false,linePlay:false})
   function inspectPart(j,row,occurrence=0){
     if(j===WHOLE){choose(j);return}
     const entry=selectedEntry(s,j,row??excavator?.groups[j][0],row?occurrence:undefined)
@@ -385,14 +422,18 @@ export function App(){
     // The two annex stops belong specifically to the mast route.
     if(n===2&&k>=8)part=4
     const {times}=operation(n,part,0)
-    set({...leaveDetail,page:3,compactHud:n===2&&k===4,shot:"auto",walk:-1,tab:0,node:0,journey:false,inspect:0,stage:n,study:n,linked,selected:part,u:times[k]??0,running:play,chain,top:false,flow:false,over:-1,menu:false,pop:false,linePlay:false,explode:0})
+    set({...leaveDetail,page:3,compactHud:false,shot:"auto",walk:-1,tab:0,node:0,journey:false,inspect:0,stage:n,study:n,linked,selected:part,u:times[k]??0,running:play,chain,top:false,flow:false,over:-1,menu:false,pop:false,linePlay:false,explode:0})
   }
-  function openProduct(model,orderExploded=false){
+  function openProduct(model,orderExploded=false,task=null,issueId=null){
+    const row=task?.part||task?.book?.find(r=>r.id===(task.index===7?'DH-03':'KB-01'))
+    const focus=row?{...focusDrawing({...s,productDesk:true},selectedEntry(s,row.index,row,0)),partFocus:true}:null
+    const subject=row?{id:row.id,brief:designBrief({...task.p,issueId:issueId||task.p.issueId}),key:task.key,issueId}:null
     choose(WHOLE)
-    set({designModel:model,productDesk:{...s.lab,section:0,current:0,...(orderExploded?{tool:'batch',orderExploded:true}:{})},query:'',drawing:'',occurrence:0,
-      ...(s.reducedMotion?seekRig(s,1):{sequence:1})})
+    set({designModel:model,productDesk:{...s.lab,section:0,current:0,...(subject?{subject}:{}),...(orderExploded?{tool:'batch',orderExploded:true}:{})},query:'',drawing:'',occurrence:0,
+      ...(focus||(s.reducedMotion?seekRig(s,1):{sequence:1}))})
   }
   function locateDrawing(row,assemblyOnly=false){
+    if(rdWorkbench&&!assemblyOnly)learn('done',0)
     // The BOM can address a part even while its parent is still assembled.
     set({...focusDrawing(s,selectedEntry(s,row.index,row,0)),...(assemblyOnly?{partFocus:false}:{}),
       designDraft:null,fold:false,bomOpen:false,bomFilter:rdWorkbench?s.bomFilter:''})
@@ -402,7 +443,7 @@ export function App(){
     if(!change?.changed||change.error)return
     updateEngineering(e=>commitPart(e,designBook.model,change))
     const restored=change.values.every((v,i)=>v===change.original[i])
-    set({designDraft:null,businessOverview:false,...(restored?{bomChangedOnly:false}:{}),
+    set({designDraft:null,discardDraft:true,businessOverview:false,...(restored?{bomChangedOnly:false}:{}),
       ...(rdWorkbench&&s.partFocus?{scope:s.designDraft.scope}:{})})
   }
   function issueDrawing(study){
@@ -420,7 +461,7 @@ export function App(){
   }
   function returnToProductDesk(desk){
     enterLab(0,false)
-    if(desk)set({lab:desk})
+    if(desk){const {subject,...lab}=desk;set({lab})}
   }
   function choose(j){
     if(j===WHOLE&&design&&!s.inspect){set(overviewRig());return}
@@ -438,11 +479,12 @@ export function App(){
     if(r.to||r.office)go(2,2)
     else go(0)
     set({lab:r.to?r.cut?{section:2,current:2,tool:'program',review:{model:0,job:0,mixed:true}}:{section:r.section,tool:r.batch?'batch':''}:false,
+      ...(r.weekly?{unit:r.weekly,...(!r.to?{officeDesk:3,fold:false}:{})}:{}),
       ...(r.mxOffice?{dispatchBatch:true,fold:false,officeDesk:-1}:{}),
       ...(r.cut&&!r.to?{officeDesk:1,officeTask:'cut',fold:false}:{}),
       ...(r.follow?{track:r.follow,page:0,lab:false,over:-1,flow:false}:{}),
       ...(r.issue?{lab:{section:r.issue.owner,current:r.issue.owner,tool:'',issue:r.issue.id}}:{}),
-      ...(r.pm!=null?r.to?{lab:{section:4,current:4,pmModel:r.pm,tool:''},pmDesk:{model:r.pm,tab:projectTab(engineering.programs?.[r.pm]?.phase||'draft'),shop:false}}:{officeDesk:2,fold:false}:{}),
+      ...(r.pm!=null?r.to?{lab:{section:4,current:4,pmModel:r.pm,tool:''},pmDesk:{model:r.pm,tab:projectTab(engineering.programs?.[r.pm]?.phase||'draft'),shop:false}}:{officeDesk:r.desk??2,fold:false}:{}),
       ...(r.weld?r.to?{lab:{section:3,current:3,tool:''},weldView:'study'}:{officeDesk:3,officeTask:'weld',fold:false}:{}),region:keepFlying?r:null,atlas:false,origin:null,
       ...(r.to?{selected:WHOLE,drawing:'',occurrence:0}:{})})
   }
@@ -451,17 +493,23 @@ export function App(){
   }
   function orderAct(id,action,payload){
     updateEngineering(e=>factoryAction(e,id,action,payload,s.p))
-    set({meeting:null,confirmation:null,offer:null})
+    set({...(s.meeting?.phase<2?{meeting:null}:{}),confirmation:null,offer:null})
   }
-  function followOrder(id,mode='route',cell=false){
+  function followOrder(id,mode='route',cell=false,index=null){
     const first=activeOrders(engineering).find(o=>!complete(o))||activeOrders(engineering)[0]
-    const track={id:id||first?.id||'',mode,cell}
+    const track={id:id||first?.id||'',mode,cell,index,fromDesk:s.page===2&&s.tab===2?s.officeDesk:-1}
     if(s.lab){
-      const r={...atSite(1,-1),follow:track}
+      const r={...atSite(1,-1),follow:track,pilotTransfer:!!s.pmDesk}
       if(s.reducedMotion)return arrive(r)
       return set({region:r,info:false,engineer:false,atlas:false,sceneMenu:false,menu:false})
     }
     go(0);set({track})
+  }
+  function reviewTrip(unit,owner){
+    if(s.region)return
+    const r={...atSite(owner==null?1:0,owner??-1),weekly:unit,office:owner==null}
+    if(s.reducedMotion)return arrive(r)
+    set({region:r,info:false,sceneMenu:false,menu:false})
   }
   function visitIssue(o){
     const owner=o.hold.owner
@@ -471,7 +519,8 @@ export function App(){
     set({region:r,info:false,atlas:false,menu:false})
   }
   function visitTeam(i,k){
-    if(k===4)return toPM(i,false)
+    if(k===4)return toPM(i,false,0)
+    if(k===3)return openWeld('study',{model:i,job:programs[i].job,pilot:i})
     const {job}=programs[i]
     const fit=k===1&&engineering.programs[i]?.source===2
     const tool=fit?'':['design','route','program','robot'][k]
@@ -485,23 +534,22 @@ export function App(){
     }else set(d=>({lab:{...d.lab,section:4,current:4,pmModel:model,tool:'',review:null,linked:null}}))
     set({pmDesk:{model,tab,shop},engineer:false,info:false,running:false,linePlay:false,atlas:false,menu:false,sceneMenu:false})
   }
-  function toPM(model,to){
+  function toPM(model,to,desk=2){
     if(s.region)return
-    if(!to&&!s.lab){go(2,2);set({officeDesk:2,fold:false});return}
-    const r={...atSite(to?0:1,to?4:-1),pm:model,office:!to}
+    if(!to&&!s.lab){go(2,2);set({officeDesk:desk,fold:false});return}
+    const r={...atSite(to?0:1,to?4:-1),pm:model,office:!to,desk}
     if(s.reducedMotion)return arrive(r)
     set({region:r,info:false,engineer:false,atlas:false,sceneMenu:false,menu:false,pop:false})
   }
   function weldAction(action,cfg){
     updateEngineering(e=>({...e,weldCase:transition(e.weldCase,action,cfg)}))
   }
-  function openWeld(view='study'){
+  function openWeld(view='study',ref={}){
     if(view==='trial'){
       if(!engineering.weldCase?.packet)return
       start(2,0,false,6,0,false,false)
     }else{
-      weldAction('request')
-      set(d=>({lab:{...d.lab,section:3,current:3,tool:'',review:null}}))
+      set(d=>({pmDesk:null,autoTask:ref,lab:{...d.lab,section:3,current:3,tool:'',linked:ref.pilot??null,review:{brief:ref.order??(ref.model!=null?taskKey(ref.model,ref.job):'WA-01'),auto:ref}}}))
     }
     set({weldView:view,engineer:false,info:false,running:false,linePlay:false,atlas:false,menu:false,sceneMenu:false})
   }
@@ -514,6 +562,7 @@ export function App(){
   }
   function visitCut(to){
     if(s.region)return
+    if(!to&&!s.lab){go(2,2);openDesk(1,'cut');return}
     if(to&&s.lab){
       set({lab:{section:2,current:2,tool:'program',review:{model:0,job:0,mixed:true}},atlas:false})
       return
@@ -560,7 +609,7 @@ export function App(){
   }
   function openRegion(section=-1,office=false,mxOffice=false){
     if(s.region)return
-    const r=atSite((s.lab||design||studio)?1:0,section)
+    const r=atSite((s.lab||s.productDesk||s.ncDesk)?1:0,section)
     if(office&&!r.to)r.office=true
     if(mxOffice)r.mxOffice=true
     if(section>=0)r.batch=true
@@ -589,7 +638,24 @@ export function App(){
     else arrive(atSite(0,section))
   }
   function openDesk(i,officeTask=null){
-    set({officeDesk:i,officeTask,fold:false,dispatchBatch:false,sceneMenu:false,engineer:false})
+    set(d=>({officeDesk:i,officeTask,day:d.day>0?d.day:1,fold:false,dispatchBatch:false,sceneMenu:false,engineer:false}))
+  }
+  function backToDesk(i=2){
+    go(2,2)
+    openDesk(i)
+  }
+  function runFloorJob(){
+    const launch=launchJob(s)
+    if(!launch)return
+    const n=launch.floorTask.stage
+    start(n,0,!s.reducedMotion,n===5?WHOLE:4,0,false,false)
+    set({...launch,speed:2,compactHud:false})
+  }
+  function reportFloorJob(failed=false){
+    const orders=reportJob(s,s.floorTask,failed)
+    if(!orders)return
+    set(d=>({floorOrders:reportJob(d,s.floorTask,failed)??d.floorOrders,running:false}))
+    if(failed)backToDesk(3)
   }
   function openLine(key=lineOf(selected)){
     const spec=routesByLine[key],j=spec.index
@@ -658,7 +724,8 @@ export function App(){
       if(ended){ctrl.dispose();return}
       world.current=ctrl
       floor.current=createFloorCache(ctrl,()=>live.current)
-      if(!ctrl.signalsFirstPaint)ready('ok')
+      // A direct engineering preview skips the plant render loop entirely.
+      if(!ctrl.signalsFirstPaint||live.current.lab)ready('ok')
     }).catch(e=>{console.error(e);ready('error')})
     const key=e=>{
       if(live.current.track&&!live.current.region&&e.key==='Escape'&&!e.repeat){
@@ -682,7 +749,7 @@ export function App(){
         if(a.atlas){set({atlas:false});return}
         if(a.sceneMenu){
           set({sceneMenu:false})
-          canvas.current.parentElement.querySelector('.sceneAccess button')?.focus()
+          canvas.current?.parentElement?.querySelector('.sceneAccess button')?.focus()
           return
         }
         if(a.chapter!=null){
@@ -691,15 +758,16 @@ export function App(){
           return
         }
         if(a.dispatchView&&!a.info&&!a.engineer){set({dispatchView:false,routePlay:false,routeU:0});return}
-        if(a.walk>=0||a.journey||a.engineer||a.info||a.pop||a.menu)set({walk:-1,journey:false,engineer:false,info:false,pop:false,menu:false})
+        if(a.walk>=0||a.journey||a.engineer||a.info||a.pop||a.menu||a.guideOpen||a.causalToast)set({walk:-1,journey:false,engineer:false,info:false,pop:false,menu:false,guideOpen:false,causalToast:null})
+        else if(a.floorTask||a.shiftFocus)backToDesk()
         else if(a.mxJob)backOrders()
         else if(a.ncDesk)returnToNC(a.ncDesk)
         else if(a.page===1&&a.bomOpen)set({bomOpen:false})
         else if(a.productDesk&&a.designDraft)set({designDraft:null,scope:a.designDraft.scope,fold:false})
-        else if(a.page===1&&!a.inspect)returnToProductDesk(a.productDesk)
+        else if(a.page===1&&!a.inspect)(a.productDesk?returnToProductDesk(a.productDesk):go(0))
         else if(a.drill)set(overviewRig())
         else if(a.stage>=0&&a.compactHud)set({compactHud:false})
-        else if(a.office&&a.officeDesk>=0)openDesk(a.officeTask?a.officeDesk:-1)
+        else if(a.office&&a.officeDesk>=0)openDesk(a.officeTask==='impact'?3:a.officeTask?a.officeDesk:-1)
         else if(a.panel)set({fold:true})
         else go(a.stage>=0?3:0)
       }
@@ -744,7 +812,7 @@ export function App(){
   useEffect(()=>{
     if(!overview||!data.campusTour||typeof window==='undefined')return
     const stopOnInput=e=>{
-      if(e.target?.closest?.('.campusRoute,.campusTourNote,header,#campusSettings,.mapLayers'))return
+      if(e.target?.closest?.('.campusRoute,.campusTourNote,.campusGuide,.contextualTip,.causalToast,header,#campusSettings,.mapLayers'))return
       stopCampusTour()
     }
     window.addEventListener('wheel',stopOnInput,{capture:true,passive:true})
@@ -765,7 +833,7 @@ export function App(){
       const a=live.current,dt=Math.min(.28,(now-t)*.001)
       if(dt<(a.sequence?.014:.033)){timer=requestAnimationFrame(tick);return}
       t=now
-      if(world.current&&!world.current.moving()&&!document.hidden&&!a.info&&!a.atlas&&!a.region){
+      if(world.current&&!world.current.moving()&&!document.hidden&&!a.info&&!a.atlas&&!a.region&&!a.lab&&!a.pmDesk&&!a.weldView){
         if(a.sequence&&a.page===3&&!a.sceneMenu&&!a.engineer)set(d=>stepReveal(d,dt))
         if(a.sequence&&a.page===1&&!a.info&&!a.sceneMenu&&!a.engineer&&!a.inspect){
           set(d=>advanceRig(d,dt))
@@ -798,7 +866,7 @@ export function App(){
     timer=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(timer)
   },[running,s.linePlay,s.nestPlay,s.routePlay,s.sequence])
   useLayoutEffect(()=>{
-    if(zoom&&!guided)canvas.current.parentElement.querySelector('.stepRail .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+    if(zoom&&!guided)canvas.current?.parentElement?.querySelector('.stepRail .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
   },[op,i,s.compactHud])
   useEffect(()=>{
     if((!s.journey&&s.walk<0)||s.engineer||s.info||s.sceneMenu||s.atlas||s.region)return
@@ -820,11 +888,36 @@ export function App(){
     go(0)
     set({layer:2,ticketId:job.piece,unit:job.unit,hours:job.start/3600,linePlay:data.autoMotion})
   }
-  const ctx={s,base,tr,openOrders,backOrders,runOrderJob,reportOrderJob,showEngineeringFloor,followOrder,orderAct,visitIssue,visitTeam,pmSnapshot:()=>world.current.designSnapshot(s.p,sim.plan),pmAct,openPM,toPM,openWeld,visitWeld,weldAction,visitCut,cutRequest,runCut,openProduct,openNesting,locateDrawing,confirmDesign,issueDrawing,openRegion,skipTravel,cancelTravel,surfaceReady:status==='ok',floor:floor.current,engineering,updateEngineering,enterLab,angle:k=>world.current?.productView(k),stationForPiece,receipts,showTrip,openLine,followPlate,playPiece,material,edit,set,start,go,apply,restore,choose,trace,openStep,visit,openDesk,inspectPart,pickPiece,prepare,configure,pickBlank,cutBlank,fromNest,playCampusTour,stopCampusTour,tourProgress}
+  const resetOnboarding=()=>set({onboarding:clearOnboarding(),guideOpen:false,causalToast:null})
+  const dismissOnboardingTip=id=>set(d=>({onboarding:dismissTip(d.onboarding,id)}))
+  function runCausalAction(action){
+    if(action==='siteLoad'){go(0);set({layer:1,causalToast:null})}
+    else if(action==='weldCell'){start(2,0,true,4);set({causalToast:null})}
+    else{go(0);set({causalToast:null})}
+  }
+  const ctx={s,base,tr,backToDesk,runFloorJob,reportFloorJob,openOrders,backOrders,runOrderJob,reportOrderJob,showEngineeringFloor,followOrder,orderAct,visitIssue,visitTeam,pmSnapshot:()=>world.current?.designSnapshot(s.p,sim.plan),pmAct,openPM,toPM,openWeld,visitWeld,weldAction,visitCut,cutRequest,runCut,openProduct,openNesting,locateDrawing,confirmDesign,issueDrawing,openRegion,skipTravel,cancelTravel,surfaceReady:status==='ok',floor:floor.current,engineering,updateEngineering,enterLab,angle:k=>world.current?.productView(k),stationForPiece,receipts,showTrip,openLine,followPlate,playPiece,material,edit,set,start,go,apply,restore,choose,trace,openStep,visit,openDesk,inspectPart,pickPiece,prepare,configure,pickBlank,cutBlank,fromNest,playCampusTour,stopCampusTour,tourProgress,resetOnboarding,dismissOnboardingTip,runCausalAction}
   const snapshot=sim.at(s.hours*3600)
+  ctx.reviewTrip=reviewTrip
+  ctx.learning=learning
+  ctx.learn=learn
+  const deskId=rdWorkbench?0:automationWorkbench?3:projectWorkbench?4:ncWorkbench?2:processWorkbench?1:null
+  const learnerId=deskId??(s.lab&&!s.lab.tool&&s.lab.review?.brief==null?(s.lab.current??s.lab.section):-1)
+  const cue=(!s.region&&!s.track&&!s.info&&!s.ncDesk&&status==='ok'&&s.lab?.linked==null&&!guided)
+    ?cueFor(learning,learnerId,engineeringBench):null
+  const choosePart=learnerId===0&&cue==='hint'&&!!(s.drill||s.bomFilter?.trim()||s.bomChangedOnly)
+  const tip=useRef(null)
+  useLayoutEffect(()=>{
+    if(cue)return anchorCue(tip.current,learnerId,cue,choosePart)
+  },[cue,learnerId,choosePart,s.selected,s.bomOpen,s.bomFilter,s.designModel,s.fold,s.lab?.tool,s.lab?.review?.tab,s.lab?.review?.search,s.en])
+  useEffect(()=>{
+    if(!learning.receipt)return
+    if(deskId!==learning.receipt.id){learn('clear');return}
+    const timer=setTimeout(()=>learn('clear'),5500)
+    return ()=>clearTimeout(timer)
+  },[learning.receipt,deskId])
   return <main data-motion={s.autoMotion?'active':'paused'} onPointerDownCapture={e=>{
     if(s.sceneMenu&&!e.target.closest('.sceneAccess'))set({sceneMenu:false})
-    if(overview&&s.menu&&!e.target.closest('.viewDock'))set({menu:false})
+    if((overview||planView||page===3)&&s.menu&&!e.target.closest('.viewDock,.campusTourControls'))set({menu:false})
   }}
     className={'rigapp '+(s.mxJob?'mxWorking ':'')+(s.track?'trackingOrder ':'')+(s.region?'inFlight ':'')+(guided?'presenting act'+data.chapter+' ':'')+['home','design','plan','shop'][page]+(zoom?' closeup':'')+(en?' en':'')+(studio?' nestingStudio':'')+(unified||engineeringBench?' unified workbench':'')+(processWorkbench||operationsWorkbench?' processBench':'')+(operationsWorkbench?' operationsBench':'')+(engineeringBench?' rdWorkbench':'')+(unified&&s.designDraft?' changingDesign':'')+(drill?' partStudio':'')+(hero?' aerial':'')+(overview?' overview':'')+(planView?' sitePlan':'')+((design||planning)&&!s.panel?' folded':'')+(i===2?' welding':'')+(zoom&&s.compactHud?' compactHud':'')}>
     <header inert={!!s.region||!!s.track||!!s.info||(!operationsWorkbench&&!!(s.pmDesk||s.weldView))}>
@@ -837,17 +930,18 @@ export function App(){
         <span className="pathDept">{tr(benchDept)}</span>
         <strong>{tr(benchName)}</strong>
       </div>:<>
-      <button className="brand" title={tr('返回工厂总览|Factory overview')} aria-label={tr('返回工厂总览|Factory overview')} onClick={()=>overview&&!s.rail?world.current?.reset():navigate(0)}><TwinMark/><b>{tr(systemName)}</b></button>
+      <span className="brand"><TwinMark/><b>{tr(systemName)}</b></span>
       {!guided&&<SiteControl ctx={ctx}/>}
       {!s.lab&&<>
-      {(studio||design&&!!s.inspect)&&!guided&&<button className="engBack" onClick={()=>enterLab(studio?2:0,false)}><IconChevronLeft/>{tr(studio?'套料编程部|Nesting & Cutting':'产品研发部|Product R&D')}</button>}
+      {(studio||design&&!!s.inspect)&&!guided&&<button className="engBack" onClick={()=>go(0)}><IconChevronLeft/>{tr('返回厂区总览|Back to overview')}</button>}
       <MapControl ctx={ctx}/></>}
       </>}
       <div className="tools">
-        {!guided&&!s.lab&&!rdWorkbench&&!s.ncDesk&&<button className="ask" title={tr('数字工程师|Digital engineer')} onClick={()=>set({engineer:!s.engineer,menu:false,running:false,linePlay:false})}><IconSparkles/><b>{tr('数字工程师|Engineer')}</b></button>}
+        {!guided&&!s.lab&&!rdWorkbench&&!s.ncDesk&&<button className="ask" title={tr('数字工程师|Digital engineer')} onClick={()=>set({engineer:!s.engineer,menu:false,guideOpen:false,running:false,linePlay:false})}><IconSparkles/><b>{tr('数字工程师|Engineer')}</b></button>}
         <button onClick={()=>set({info:true,stats:engineeringBench?null:world.current?.frameStats()})} title={tr(engineeringBench?'工作台说明|Workbench help':'模拟范围与本机帧率|Simulation and frame rate')}><em/><span>{tr(engineeringBench?'工作台说明|Workbench help':'模拟数据|Simulation')}</span><IconInfoCircle/></button>
-        {overview&&!s.lab&&!guided&&<CampusSettings {...{s,tr,set}}/>}
-        {s.lab&&!processWorkbench&&!operationsWorkbench&&<SceneSettings {...{s,tr,set}}/>}
+        {!overview&&!s.lab&&!guided&&!rdWorkbench&&!s.ncDesk&&<CampusGuideToggle s={s} tr={tr} set={set}/>}
+        {!s.lab&&!guided&&!rdWorkbench&&!s.ncDesk&&<CampusSettings {...{s,tr,set,onResetOnboarding:resetOnboarding}}/>}
+        {s.lab&&!processWorkbench&&!operationsWorkbench&&<SceneSettings {...{s,tr,set,learn,learning}}/>}
         <button onClick={()=>set({en:!en})} className="language" aria-label={en?'中文':'English'}>{en?'中':'EN'}</button>
         <button title={tr('全屏|Full screen')} onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>set({info:true}))}><IconMaximize/></button>
       </div>
@@ -855,13 +949,13 @@ export function App(){
     <section hidden={operationsWorkbench} inert={!!s.region||!!s.pmDesk||!!s.weldView} className={'world'+(s.lab?' labOpen':'')}>
       {s.lab&&!s.pmDesk&&!s.weldView&&<EngineeringFloor ctx={ctx}/>}
       {s.consignment&&!s.dispatchView&&s.compare&&<div className="decisionLens">
-        <button className="swapPlan" onClick={()=>set({previewFloor:!s.previewFloor})}><IconTimeline/>{tr(s.previewFloor?'试算 · 切回原方案|Trial · Show current':'原方案 · 看试算|Baseline · Show trial')}</button>
+        <button className="swapPlan" onClick={()=>set({previewFloor:!s.previewFloor})}><IconTimeline/>{tr(s.previewFloor?'模拟结果 · 切回原方案|Trial · Show current':'原方案 · 看模拟|Baseline · Show trial')}</button>
         {(()=>{const d=sceneWeek.days[(s.day||7)-1]
           return <><code>{dateOf(d.d)}</code><span>{tr('班组|Teams')} <b>{sceneWeek.teams}</b></span><span>{tr('待焊|In queue')} <b>{d.waiting}</b></span><span>{tr('待发运|At gate')} <b>{d.assembled-d.shipped}</b></span><span>{tr('累计签收|Received')} <b>{d.received}</b></span></>})()}
       </div>}
       {work?.parallel&&parallelAt(work.timeline,s.routeU).map(({status,j,progress,op},branch)=>{
         const title=tr(work.timeline.sections[branch].name)
-        const state=tr(({offline:'停机|Down',blocked:'待齐套|Blocked',waiting:'待合流|Waiting',done:'已完成|Done'})[status]||op.label)
+        const state=tr(({offline:'停机|Down',blocked:'缺件等待|Blocked',waiting:'待合流|Waiting',done:'已完成|Done'})[status]||op.label)
         return <button key={branch} ref={el=>pins.current[22+branch]=el} className={'branchPin '+status}
           style={{'--pct':progress*100+'%'}} aria-label={title+' · '+state}
           onClick={()=>set({parallel:false,routeU:progress,routePlay:false,branch,operationNo:j,fold:false})}>
@@ -880,25 +974,24 @@ export function App(){
           <span>{s.traveler&&i<5&&s.partMode!==2?tr(s.traveler.row.label):partName}<small>{tr(design?stages[destination]:'产品设计|Product design')}</small></span><IconChevronRight/>
         </button>}
       </div>
-      {!overview&&!rdWorkbench&&!s.ncDesk&&<SceneAccess s={s} tr={tr} set={set} navigate={navigate} visitCut={visitCut} start={start}
+      {!overview&&!planView&&!rdWorkbench&&!s.ncDesk&&<SceneAccess s={s} tr={tr} set={set} navigate={navigate} visitCut={visitCut} start={start} openDesk={openDesk}
         reset={()=>{set({sceneMenu:false,boardZoom:1,top:false,shot:'auto'});world.current?.reset()}}/>}
       {guided?<Briefing receipts={receipts} s={s} tr={tr} set={set} visit={visit} close={closeReview} preview={preview}
         openPlan={()=>navigate(2,3)} traceRisk={traceRisk}/>:<>
       {!guided&&<FleetPick {...ctx} pins={pins}/>}
       {studio&&<BlankBoard {...ctx}/>}
-      {!design&&!overview&&!studio&&<div className="sceneTop">
-        <div className="eyebrow">{!zoom&&<button className="sceneBack" onClick={()=>go(0)}><IconChevronLeft/>{tr('返回厂区总览|Back to overview')}</button>}<i/>{tr(zoom?'工位演示|WORK CELL':office?'制造办公室|PLANT OFFICE':tracking?codeOf(s.unit):forecast?'生产预测|OUTLOOK':planning?'日计划推演|DAILY SIMULATION':page===3?'生产执行|SHOP FLOOR':planView?'模拟 GIS · 米制坐标|SIMULATED GIS · METRES':'车间剖视|PLANT CUTAWAY')}</div>
-        <h1>{zoom?<><button onClick={()=>s.mxJob?backOrders():go(3)} aria-label={tr(s.mxJob?'返回排产|Back to schedule':'返回车间|Back to plant')}><IconChevronLeft/></button>{tr(stages[i])}</>:record?tr(record.row.label)+' · '+tr(viewed.label):s.routing?tr(routesByLine[s.routing].name)+' · '+tr('产线工艺|Routing'):route?tr(parts[selected])+' · '+tr(ops[node]||stages[node]):tracking?tr('整机齐套|Rig readiness'):office?tr(s.officeDesk===3?'中央会议桌|Briefing table':'生产协调中心|Production control'):forecast?tr('七日生产推演|Seven-day outlook'):page===3?tr('生产执行|Manufacturing'):planView?tr('厂区总平面|Site plan'):tr('车间工艺流向|Process flow')}</h1>
+      {!design&&(!overview||s.rail)&&!studio&&<div className="sceneTop">
+        <div className="eyebrow"><button className="sceneBack" onClick={()=>overview&&s.rail?set({rail:false}):go(0)}><IconChevronLeft/>{tr('返回厂区总览|Back to overview')}</button><i/>{tr(overview&&s.rail?'产量时间轴|OUTPUT TIMELINE':zoom?'工位演示|WORK CELL':office?'制造办公室|PLANT OFFICE':tracking?codeOf(s.unit):forecast?'生产预测|OUTLOOK':planning?'日计划推演|DAILY SIMULATION':page===3?'生产车间|SHOP FLOOR':planView?'模拟 GIS · 米制坐标|SIMULATED GIS · METRES':'车间剖视|PLANT CUTAWAY')}</div>
+        <h1>{overview&&s.rail?tr('全厂按日演进|Daily plant output'):zoom?<>{(s.floorTask||s.mxJob)&&<button onClick={()=>s.floorTask?backToDesk():backOrders()} title={tr(s.floorTask?'返回现场调度|Back to dispatch':'返回排产|Back to schedule')} aria-label={tr(s.floorTask?'返回现场调度|Back to dispatch':'返回排产|Back to schedule')}><IconChevronLeft/></button>}{tr(stages[i])}</>:record?tr(record.row.label)+' · '+tr(viewed.label):s.routing?tr(routesByLine[s.routing].name)+' · '+tr('加工步骤|Process steps'):route?tr(parts[selected])+' · '+tr(ops[node]||stages[node]):tracking?tr('零件备齐|Parts ready'):office?tr(s.officeDesk===3?'中央会议桌|Briefing table':'生产协调中心|Production control'):forecast?tr('七日生产推演|Seven-day outlook'):page===3?tr('生产车间|Shop floor'):planView?tr('厂区总平面|Site plan'):tr('车间工艺流向|Process flow')}</h1>
 
-        {page===3&&!zoom&&<div className="crumb"><button onClick={()=>trace(WHOLE)}><code>{codeOf(s.unit)} · {revision}</code> {tr('整机工单|Rig order')}<IconChevronRight/></button></div>}
-        {s.mxJob?<div className="crumb"><code>MX-03 · R{pad(s.mxJob.revision)}　{ s.mxJob.id }</code>{tr('模拟执行|Simulated production')}</div>:sheetRun?<div className="crumb"><code>{s.cutJob.id}</code>{tr('整板加工 · 模拟执行|Full sheet · simulation')}</div>:zoom?<div className="crumb">
-          <button onClick={()=>trace(selected)}><code>{codeOf(s.unit)} · {revision}</code>
-            {s.traveler?s.traveler.serial:whole?(fit>=0?tr(parts[fit]):i===5?partName:tr('工艺示例|Sample')):selected===4&&i<2?current:partName}</button>
-          <IconChevronRight/> {i===2&&selected!==6&&tr(operators[op])+' · '}{tr(names[op])}</div>:record?<div className="crumb"><code>{record.serial}　/　{viewed.where}</code><button className="glass" onClick={()=>set({fold:false})}>{tr('物料在线|Trace')} <IconChevronRight/></button></div>:s.routing?<div className="crumb"><button className="glass" onClick={()=>set({fold:false})}>{tr(s.parallel?routesByLine[s.routing].name:routesByLine[s.routing].sections[s.branch].name)} · {tr(work.label)} <IconChevronRight/></button></div>:route?<div className="crumb"><code>{lots[selected].lot}</code>{s.node+1} / {paths[selected].length}<button className="glass" onClick={()=>set({journey:!s.journey,node:s.node===paths[selected].length-1?0:s.node,walk:-1})}>{tr(s.journey?'暂停|Pause':'路线回放|Play route')}</button><button className="glass" onClick={()=>openStep(node,selected)}>{tr('查看|View')} <IconChevronRight/></button></div>:null}
+        {s.floorTask?<div className="crumb"><code>{codeOf(s.unit)} · {revision} · {dateOf(s.day)}</code>{tr(i===5?'主机装调|Rig assembly':'中桅杆 · 模拟执行|Middle mast · simulation')}</div>:s.mxJob?<div className="crumb"><code>MX-03 · R{pad(s.mxJob.revision)}　{ s.mxJob.id }</code>{tr('模拟执行|Simulated production')}</div>:sheetRun?<div className="crumb"><code>{s.cutJob.id}</code>{tr('整板加工 · 模拟执行|Full sheet · simulation')}</div>:zoom&&s.traveler?<div className="crumb">
+          <button onClick={()=>trace(selected)}><code>{codeOf(s.unit)} · {revision}</code>{s.traveler.serial}</button>
+          <IconChevronRight/> {i===2&&selected!==6&&tr(operators[op])+' · '}{tr(names[op])}</div>:record?<div className="crumb"><code>{record.serial}　/　{viewed.where}</code><button className="glass" onClick={()=>set({fold:false})}>{tr('零件追踪|Part trace')} <IconChevronRight/></button></div>:s.routing?<div className="crumb"><button className="glass" onClick={()=>set({fold:false})}>{tr(s.parallel?routesByLine[s.routing].name:routesByLine[s.routing].sections[s.branch].name)} · {tr(work.label)} <IconChevronRight/></button></div>:route?<div className="crumb"><code>{lots[selected].lot}</code>{s.node+1} / {paths[selected].length}<button className="glass" onClick={()=>set({journey:!s.journey,node:s.node===paths[selected].length-1?0:s.node,walk:-1})}>{tr(s.journey?'暂停|Pause':'路线回放|Play route')}</button><button className="glass" onClick={()=>openStep(node,selected)}>{tr('查看|View')} <IconChevronRight/></button></div>:null}
       </div>}
       {design&&!s.inspect&&<><AssemblyTags {...ctx} pins={pins} returnToProductDesk={()=>returnToProductDesk(s.productDesk)}/><ExplodeHud {...ctx} resetView={()=>world.current?.reset()}/></>}
       {office&&<OfficeTargets {...ctx} pins={pins}/>}
       {overview&&!s.track&&<CampusHud {...ctx} reset={()=>world.current?.reset()}/>}
+      {!s.lab&&!guided&&!rdWorkbench&&!s.ncDesk&&!s.rail&&!s.track&&<><CampusGuide ctx={ctx} floating={overview}/><ContextualTip ctx={ctx}/><CausalToast ctx={ctx}/></>}
       {hero&&!s.track&&<CampusAnchors {...ctx} pins={pins}/>}
       {planView&&<>
         <div className="mapLegend">
@@ -912,6 +1005,8 @@ export function App(){
             {tr(label)}{link&&<IconChevronRight/>}
           </Tag>
         })}</div>
+        <ViewDock s={s} tr={tr} set={set} reset={()=>{set({menu:false,campusAdjusted:false});world.current?.reset()}}/>
+        {!guided&&!s.rail&&<div className="campusStrip sharedDock"><CampusRoute {...ctx} mode="plan" tour={tour}/></div>}
       </>}
       {!rdWorkbench&&!overview&&!studio&&!s.dispatchView&&<div className="pins" hidden={zoom||design||office||!!work||route&&s.spot<0}>{stages.map((stage,n)=>
         <button hidden={route&&spot!==n} data-stage={n} className={'pin '+(s.focus===n?'bright':'')} ref={el=>pins.current[n]=el} key={stage} onPointerEnter={()=>set({over:n})} onPointerLeave={()=>set({over:-1})}
@@ -930,8 +1025,6 @@ export function App(){
       </div>}
       {site&&s.rail&&<DateNote {...ctx}/>}
       {route&&spot<0&&<button className="pin offices" ref={el=>pins.current[7]=el} onClick={()=>record?set({fold:false}):openStep(node,selected)}><span>{tr(viewed?.label||ops[node])}<IconChevronRight/></span></button>}
-      {zoom&&i===1&&<div className="weldArea">{tr('本件演示坡口，折弯按零件图样选用|Bevel shown · bending depends on drawing')}</div>}
-      {zoom&&i===2&&<div className="weldArea">{tr(frameSample?'主厂房 · 架体与底座组焊|Main shop · frame fit-up':op>7?'辅助厂房 · 跨厂房转运示意|Annex · indicative transfer':selected===4?'主厂房 · 桅杆组焊|Main shop · mast fabrication':'同类桅杆工位示意|Representative mast cell')}</div>}
       {projection&&(!design||!!s.inspect)&&<div className="modelTitle">
         <div className="eyebrow"><i/>{tr(s.traveler&&i<5&&s.partMode!==2?'装配位置 · 示例|ASSEMBLY · SAMPLE':design?'设计模型|DESIGN MODEL':'整机投影 · 产品设计|RIG PROJECTION · DESIGN')}</div>
         {!s.inspect&&<MotionControl s={s} tr={tr} set={set}/>}
@@ -939,40 +1032,27 @@ export function App(){
         {drill&&<div className="pieceName">{partName}　/　<code>{instanceId(piece,s.occurrence)}</code>　{tr('示例|Sample')}</div>}
         {s.inspect>0&&<div className="dimLabel">{current}　{p.length} × 500 × 16 mm　·　{tr('孔心距|Offset')} {p.hole} mm</div>}
       </div>}
-      {page===3&&!s.mxJob&&!sheetRun&&<div className="modelTools">
-        {s.traveler&&i<5?<>{['跟随工序|Follow','分解|Explode','整机|Rig'].map((label,n)=><button key={n} className={s.partMode===n?'on':''} onClick={()=>set({partMode:n})}>{tr(label)}</button>)}</>:<>
-        <button onClick={s.traveler?pieceTrace:()=>trace(selected)}><IconRoute/>{tr('工单追踪|Trace')}</button>
-        <button className={data.explode===0?'on':''} onClick={()=>set({explode:0,freeze:false,sequence:0,pausedDir:0})}><IconCube/>{tr('整机|Rig')}</button>
-        <button className={s.explode||s.sequence?'on':''} onClick={()=>set(s.explode===1&&!s.sequence&&!s.pausedDir?
-          {explode:reducedMotion?0:1,sequence:reducedMotion?0:-1,freeze:false}:toggleReveal(s))}><IconBoxMultiple/>
-          {tr(s.sequence<0?'暂停合装|Pause':s.sequence?'暂停分解|Pause':s.pausedDir?'继续|Resume':s.explode===1?'一键合装|Reassemble':'爆炸分解|Explode')}</button></>}
-      </div>}
       {drill&&s.fold&&<PartCaption {...ctx}/>}
-      {page===3&&!zoom&&<div className="viewHint">{tr('左键旋转　·　滚轮缩放　·　右键平移|Drag to orbit　·　Scroll to zoom　·　Right-drag to pan')}</div>}
       {s.mxJob&&<OrderShop ctx={ctx} toggle={toggle} seek={seek}/>}
       {!s.mxJob&&sheetRun&&<ShopCut ctx={ctx} toggle={toggle} seek={seek}/>}
       {zoom&&!s.mxJob&&!sheetRun&&<>
         {i===2&&selected===4&&<WeldHud {...ctx} op={op}/>}
-        <div className="workOptions">
+        {s.floorTask?<JobHud ctx={ctx}/>:<div className="workOptions">
+          {!s.traveler&&!guided&&<ShopInbox ctx={ctx}/>}
           {i===0&&!s.traveler&&!guided&&<OpenShopCut ctx={ctx}/>}
           {!s.traveler&&!guided&&engineering.applied&&nextOrderOperation(engineering.mxRun)?.stage===i&&<button className="glass" onClick={runOrderJob}>MX-03 · {tr('继续本批|Resume order')}</button>}
           {!s.traveler&&!guided&&<FlowEntry ctx={ctx} station={i}/>}
           {i===5&&!s.traveler&&!guided&&<PilotInbox ctx={ctx} shop/>}
           {i===2&&!s.traveler&&!guided&&<WeldEntry ctx={ctx}/>}
-          {(i===1||i===2)&&<button className="glass" onClick={()=>openLine(i===1?'BL':lineOf(selected))}><IconRoute/>{tr('产线工艺|Line routing')}</button>}
+          {(i===1||i===2)&&<button className="glass" onClick={()=>openLine(i===1?'BL':lineOf(selected))}><IconRoute/>{tr('加工步骤|Process steps')}</button>}
           {s.traveler&&i<5&&<button className="glass followNext" onClick={()=>advance(s)}>{tr('下一工序|Next process')} <IconChevronRight/></button>}
           {s.traveler&&<button className="glass" onClick={pieceTrace}><IconRoute/>{tr('物料追溯|Trace piece')}</button>}
           {s.traveler&&<button className="glass" onClick={()=>{go(2,0);set({occurrence:s.traveler.i,unit:s.traveler.first})}}><IconChevronLeft/>{tr('返回套料|Back to nest')}</button>}
-          <button className="glass" onClick={()=>set({pop:!s.pop,running:false})}><IconAdjustmentsHorizontal/>{tr('工序试算|Trial')}</button>
-          {i===2&&week.gap>0&&week.issue===4&&week.days.at(-1).waiting>0&&<button
-            className="glass weldRisk" onClick={()=>visit(1)} title={tr('查看七日交付预警|Inspect 7-day risk')}>
-            {tr(`待焊 ${week.days.at(-1).waiting} 套|${week.days.at(-1).waiting} waiting`)}<IconChevronRight/>
-          </button>}
-          <button className="glass" onClick={()=>go(2,1)}><IconTimeline/>{tr('整线对比|Compare')}</button>
-        </div>
-        {s.pop&&<div className="popover" role="dialog" aria-label={tr('工序试算|Process trial')}>
-          <div className="lineText"><b>{tr(stages[i])} · {tr('试算|Trial')}</b><button onClick={()=>set({pop:false})}><IconX/></button></div>
-          {frameSample&&<p className="footnote">{tr('本次试算按单日参考线估算班产。滑轮架演示只联动焊速，不计入独立产能。|Shift output uses the reference line. Travel speed affects the frame demo without adding a separate capacity.')}</p>}
+          <button className="glass" onClick={()=>set({pop:!s.pop,running:false})}><IconAdjustmentsHorizontal/>{tr('参数模拟|Trial')}</button>
+        </div>}
+        {s.pop&&<div className="popover" role="dialog" aria-label={tr('参数模拟|Process trial')}>
+          <div className="lineText"><b>{tr(stages[i])} · {tr('参数模拟|Trial')}</b><button onClick={()=>set({pop:false})}><IconX/></button></div>
+          {frameSample&&<p className="footnote">{tr('本次模拟按单日参考线估算班产。滑轮架演示只联动焊速，不计入独立产能。|Shift output uses the reference line. Travel speed affects the frame demo without adding a separate capacity.')}</p>}
           <Knob i={i} p={p} edit={edit} tr={tr}/>
           {s.cutJob?<><div className="lineText"><b>{tr(s.cutJob.label)}</b><code>{s.cutJob.id}</code></div>
             <div className="lineText">{tr('零件尺寸|Part size')}<code>{s.cutJob.size} mm</code></div>
@@ -983,52 +1063,46 @@ export function App(){
           </>:<>
           <div className="lineText">{tr(frameSample?'参考线单套工时|Reference cycle':'单套工时|Kit cycle')} <code>{clock(sim.seconds[i])}</code></div>
           <div className="lineText">{tr('当班完成|Shift output')} <code>{base.output} → {sim.output}</code></div>
-          <div className="choices"><button onClick={restore}>{tr('撤销试改|Revert')}</button><button onClick={()=>{if(changed)apply();set({running:true,pop:false,u:u>=1?0:u})}}>{tr('应用并演示|Apply & play')}</button></div>
+          <div className="choices"><button onClick={restore}>{tr('撤销试改|Revert')}</button><button onClick={()=>{
+            let toast=null
+            if(changed){
+              apply(true)
+              toast={
+                text:`已应用${stages[i].split('|')[0]}参数模拟 · 单套 ${clock(base.seconds[i])} → ${clock(sim.seconds[i])}，当班 ${base.output} → ${sim.output} 台|Applied ${stages[i].split('|')[1]} · Cycle ${clock(base.seconds[i])} → ${clock(sim.seconds[i])}, shift ${base.output} → ${sim.output}`,
+                cta:'回厂区总览看负荷变化|Check site load',
+                action:'siteLoad'
+              }
+            }
+            set({running:true,pop:false,u:u>=1?0:u,...(toast?{causalToast:toast}:{})})
+          }}>{tr('应用并演示|Apply & play')}</button></div>
           </>}
         </div>}
-        <div className="stepRail">{names.map((name,k)=><button className={op===k?'active':''} key={name} onClick={()=>seek(times[k])}><code>{pad(k+1)}</code>{tr(name)}</button>)}</div>
-        <div className="playback">
-          <button title={tr('从头重播|Replay')} onClick={()=>set({u:0,running:true,pop:false})}><IconRotateClockwise/></button>
+        <div className="stepRail">{!s.floorTask&&<button className="stepPlay" onClick={toggle} title={tr(running?'暂停演示|Pause demo':'播放演示|Play demo')} aria-label={tr(running?'暂停|Pause':'播放|Play')}>{running?<IconPlayerPauseFilled/>:<IconPlayerPlayFilled/>}</button>}{names.map((name,k)=><button className={op===k?'active':''} key={name} onClick={()=>seek(times[k])}><code>{pad(k+1)}</code>{tr(name)}</button>)}</div>
+        {s.floorTask&&<div className="playback">
           <button className="amber" onClick={toggle} aria-label={tr(running?'暂停|Pause':'播放|Play')}>{running?<IconPlayerPauseFilled/>:<IconPlayerPlayFilled/>}</button>
-          <button className="moment" title={tr('切换工序导航|Toggle process navigation')} onClick={()=>set({compactHud:!s.compactHud})}>
-            <code>{pad(op+1)}</code>{tr(names[op])}<IconChevronDown/>
-          </button>
           <input aria-label={tr('演示进度|Playback position')} type="range" step=".001" min="0" max="1" value={u} onChange={e=>seek(+e.target.value)} style={{'--value':100*u+'%'}}/>
           <code>{Math.floor(100*u)}%</code>
           <button onClick={()=>set({speed:s.speed===4?.5:s.speed*2})}>{s.speed}×</button>
-          <button onClick={()=>set({chain:s.chain?0:1})} className={s.chain?'autoAdvance accent':'autoAdvance'}>{tr(s.chain===2?'焊接专场|Weld tour':'连续播放|Auto-next')}</button>
-          <button className="toggleRail" aria-expanded={!s.compactHud} title={tr(s.compactHud?'展开工序导航|Show process navigation':'收起工序导航|Hide process navigation')} onClick={()=>set({compactHud:!s.compactHud,menu:false,pop:false})}>
-            {s.compactHud?<IconLayoutBottombarExpand/>:<IconLayoutBottombarCollapse/>}
-            <span>{tr(s.compactHud?'工序导航|Processes':'精简视图|Focus')}</span>
-          </button>
-        </div>
+        </div>}
       </>}
       {!operationsWorkbench&&(design||planning)&&<>
         {!s.panel&&<HudOpen {...ctx}/>}
         {drill?<PartsPanel {...ctx}/>:design&&whole&&!s.inspect?<RigCard {...ctx}/>:studio?<BlankDesk {...ctx}/>:planning&&s.tab>=2?<BusinessDesk {...ctx}/>:<Desk {...ctx}/>}
       </>}
       {!studio&&planning&&s.tab<2&&<div className="planTag">
-        {s.tab===1?<button className="glass planBack" onClick={()=>go(0)}><IconChevronLeft/>{tr('返回总览|Overview')}</button>:<button className="glass" onClick={()=>go(1)}><IconAssembly/>{tr('返回设计|Design')}</button>}
+        {s.tab===0&&<button className="glass" onClick={()=>go(1)}><IconAssembly/>{tr('返回设计|Design')}</button>}
         {s.reference&&<button className="glass" onClick={()=>go(2,0)}>{tr('套料设计|Nesting')}</button>}
         {s.tab===1?<button className="glass" onClick={()=>set({linePlay:!s.linePlay,hours:s.hours===8?0:s.hours})}>{s.linePlay?<IconPlayerPauseFilled/>:<IconPlayerPlayFilled/>}{clock(s.hours*3600)}</button>:<button className="glass" onClick={()=>go(2,1)}><IconTimeline/>{tr('对比整线|Line trial')}</button>}
       </div>}
        {s.walk>=0&&<button className="tourStop" onClick={()=>set({walk:-1,journey:false})}>{tr('全程导览 · 结束自动切换|Tour · stop auto advance')} <IconX/></button>}
       {!rdWorkbench&&s.engineer&&<Engineer ctx={ctx} close={()=>set({engineer:false})}/>}
       </>}
-      {status!=='ok'&&<div className="loading"><TwinMark animated={status==='load'}/><p>{tr(status==='load'?'正在加载|Loading':'加载失败，请使用支持 WebGL 2 的浏览器打开完整文件。|Loading failed. Use a WebGL 2 browser and the complete file.')}</p></div>}
+    {!guided&&!s.mxJob&&!s.floorTask&&page===3&&!s.pmDesk&&!s.weldView&&<div className="campusStrip sharedDock"><CampusRoute {...ctx} mode="shop" tour={tour} tours={tours} canVisitStage={n=>!s.traveler||paths[selected].includes(n)} onStage={n=>s.traveler?playPiece(s.traveler,n,s.chain):start(n)}/></div>}
+      {status!=='ok'&&<div className="loading"><TwinMark animated={status==='load'}/><p>{tr(status==='load'?'正在加载|Loading':'加载失败，请使用支持 WebGL 2 的浏览器打开完整文件。|Loading failed. Use a WebGL 2 browser and the complete file.')}</p>{status==='error'&&<button type="button" className="loadingRetry" onClick={()=>window.location.reload()}>{tr('重新加载|Reload')}</button>}</div>}
     </section>
-    {!guided&&site&&(s.rail?<DayRail {...ctx} tour={tour}/>:!overview&&<footer className="siteRail">
-      <button className="fullTour" onClick={()=>tour(3)}><IconPlayerPlayFilled/>{tr('全程导览|Full tour')}</button>
-      <div className="lineSteps">{stages.map((stage,n)=><button key={n} className={s.focus===n?'current':''}
-        onPointerEnter={()=>set({over:n})} onPointerLeave={()=>set({over:-1})} onClick={()=>start(n)}>{tr(stage)}</button>)}</div>
-      <button className="timelineToggle" onClick={()=>set({rail:true})}><IconTimeline/>{tr('产量时间轴|Timeline')}</button>
-    </footer>)}
-    {!guided&&!s.mxJob&&page===3&&!s.pmDesk&&!s.weldView&&<footer>
-      <div className="tours"><button onClick={()=>tour(0)}><IconPlayerPlayFilled/>{tr('工序巡览|Shop tour')}</button><button aria-label={tr('演示路线|Tours')} onClick={()=>set({menu:!s.menu})}><IconChevronDown/></button>
-        {s.menu&&<div className="tourMenu">{tours.map((a,k)=><button key={a} onClick={()=>tour(k)}><IconPlayerPlayFilled/>{tr(a)}</button>)}</div>}
-      </div>
-      <div className="flowNav">{stages.map((a,n)=><button key={a} onMouseEnter={()=>set({over:n})} onMouseLeave={()=>set({over:-1})} className={i===n?'active':''} disabled={!!s.traveler&&!paths[selected].includes(n)} onClick={()=>s.traveler?playPiece(s.traveler,n,s.chain):start(n)}><code>{pad(n+1)}</code><b>{tr(a)}</b></button>)}</div>
-    </footer>}
+    {!guided&&site&&s.rail&&<DayRail {...ctx} tour={tour}/>}
+    {cue&&<RdCue tr={tr} kind={cue} id={learnerId} learn={learn} anchor={tip} choosePart={choosePart} pilot={!!s.lab?.mxBench} single={s.lab?.tool==='program'&&!s.lab.review?.mixed}/>}
+    {s.lab?.linked!=null&&<WorkTrace ctx={ctx}/>}
     {s.track&&<FlowCenter ctx={ctx} pins={pins}/>}
     {s.pmDesk&&<ProjectPilot ctx={ctx}/>}
     {s.weldView&&<AutomationBench ctx={ctx}/>}
@@ -1039,7 +1113,7 @@ export function App(){
       {automationWorkbench?<>
         <h2>{tr(benchName)}</h2>
         <p>{tr('在左侧选择设备可拉近镜头。点选或拖动底部时间轴，逐段检查两台焊接机器人的配合。|Choose equipment or select an action on the timeline. Scrub through the cycle to inspect the two robots together.')}</p>
-        <p>{tr('在右侧调整分工、焊接顺序和退枪确认，比较单件节拍和等待时间。验证通过后可将方案发给制造办公室。仿真数据仅用于演示。|Adjust work sharing, path order and retraction signals. Compare cycle and wait times, then verify before sending to the plant office. Simulation only.')}</p>
+        <p>{tr('在右侧调整分工、焊接顺序和焊枪撤回信号，比较单件耗时和等待时间。验证通过后可将方案发给制造办公室。仿真数据仅用于演示。|Adjust work sharing, path order and retraction signals. Compare cycle and wait times, then verify before sending to the plant office. Simulation only.')}</p>
       </>:projectWorkbench?<>
         <h2>{tr(benchName)}</h2>
         <p>{tr('左侧切换整机项目。点选甘特图中的任务，查看对应部件与部门工作。草案阶段可拖动任务条，观察后续任务和交期怎样变化。|Select a project and a task in the Gantt chart to inspect the part and team. Drag draft tasks to see how later work and delivery dates shift.')}</p>
@@ -1047,8 +1121,8 @@ export function App(){
       </>:ncWorkbench?<>
         <h2>{tr('套料编程工作台|Nesting & cutting workbench')}</h2>
         <p>{tr('选择左侧自制板件。精细套料沿用工艺卡的外形和预孔尺寸，可调整板幅、数量、间距和零件位置。每张板以左下角为坐标原点。|Choose a plate on the left. Nest the process profile and pilot bores, change the sheet, quantity and spacing or move parts. The lower left is the sheet datum.')}</p>
-        <p>{tr('选择同材同厚的制造工单，在整板图拖动板件。点孔或外形查看刀路，点边上圆点更换切入位置。校验后将任务包发回制造办公室，调度下料并按板报工。|Drag compatible parts, select a bore or edge, verify toolpaths, return the package to the office and report cutting by sheet.')}</p>
-        <p>{tr('混排按半割缝做刀路偏置，单图试排仅预留间隔。程序与工时均为模拟，未进行机床后处理或实机校验。|Mixed orders use half-kerf offsets. Single drawings reserve spacing only. Simulated blocks and times have no machine postprocessing or physical verification.')}</p>
+        <p>{tr('选择同材同厚的制造工单，在整板图拖动板件。点孔或外形查看刀路，点边上圆点更换切入位置。校验后将任务包发回制造办公室，安排下料并按钢板登记进度。|Drag compatible parts, select a bore or edge, verify toolpaths, return the package to the office and report cutting by sheet.')}</p>
+        <p>{tr('混排按半割缝做刀路偏置，单图排样仅预留间隔。程序与工时均为模拟，未进行机床后处理或实机校验。|Mixed orders use half-kerf offsets. Single drawings reserve spacing only. Simulated blocks and times have no machine postprocessing or physical verification.')}</p>
       </>:processWorkbench?<>
         <h2>{tr('工艺与工装工作台|Process & tooling workbench')}</h2>
         <p>{tr('左侧选择零件，底部点选或拖动切换工序。右侧的「路线编制」可以增减半精加工与中间检验，调整检验时点。「工序参数」联动三维模型。「方案验证」可对比工时和尺寸，定位冲突并预览工艺卡。|Select a part on the left and click or scrub the bottom rail. In Routing, add or remove semi-finishing and move an intermediate check. Parameters update the model. Validation compares times and sizes, locates conflicts and previews the process card.')}</p>
@@ -1063,18 +1137,18 @@ export function App(){
       <h2>{tr('模拟范围与数据来源|About the simulation')}</h2>
       <p>{tr('本原型用模拟订单演示工程装备制造流程。厂区布局、工位编号、物料记录和交付计划均为示例，未接入企业生产系统。|This prototype uses simulated orders to illustrate equipment manufacturing. The layout, station codes, material records and delivery plans are examples. No production system is connected.')}</p>
       <p>{tr('人形机器人负责组对、补焊、打磨和设备操作，工业机械臂执行预设焊接轨迹。焊接班组代表一组协同作业的机器人与配套设备。动作和产能均为模拟设定，未接入实体机器人。|Humanoids handle fit-up, touch-up welds, grinding and machine controls. Industrial arms follow preset weld paths. A welding team represents robots and their equipment. Motion and throughput are illustrative. No physical robot is connected.')}</p>
-      <p>{tr('完成移交后，可在楼层全景中打开交接记录。刷新页面后记录清空。工艺卡可设置首板切割后暂停 4 分钟进行首件确认，时长为演示假设。预评估与刀路发送后，由制造办公室试排并应用。|Transfer history is available on demand after a handoff and resets on reload. The optional first-piece check uses a simulated four-minute hold after the first sheet. The plant office loads and applies proposals.')}</p>
-      <p>{tr('工厂与研发中心的空间布局及转场路线均为模拟。MX-03 采用简化履带梁自制方案，按同材同厚的板件组合试排。套料尺寸为演示单位，载荷和编程为示意。该批独立于原旋挖钻机外购履带梁的周计划。|The site layouts and route are simulated. MX-03 is a separate illustrative make-in-house batch with simplified frames and matching steel. The original weekly rig schedule assumes bought-in frames. Layout sizes, load studies and programming are schematic.')}</p>
-      <p>{tr('本例采用三段桅杆与滑轮架，加长节、箱体仅作工艺对照。机械加工指零件机加，主机装调含整机装配与检查。默认缺件按台序等待，可切换齐套先装。七日交付以客户签收为准，厂内完工单独核算。|Three mast sections and sheave frame. Housing and extension are optional studies. Machining covers parts. Rig assembly includes final inspection. FIFO or ready-first. Delivery is measured at customer receipt, separately from completion.')}</p>
+      <p>{tr('完成移交后，可在楼层全景中打开交接记录。刷新页面后记录清空。工艺卡可设置首板切割后暂停 4 分钟进行首件确认，时长为演示假设。收到预估结果和刀路后，制造办公室先模拟排产，确认后再应用。|Transfer history is available on demand after a handoff and resets on reload. The optional first-piece check uses a simulated four-minute hold after the first sheet. The plant office loads and applies proposals.')}</p>
+      <p>{tr('工厂与研发中心的空间布局及转场路线均为模拟。MX-03 采用简化履带梁自制方案，将材质和厚度相同的板件组合排样。套料尺寸为演示单位，载荷和编程为示意。该批独立于原旋挖钻机外购履带梁的周计划。|The site layouts and route are simulated. MX-03 is a separate illustrative make-in-house batch with simplified frames and matching steel. The original weekly rig schedule assumes bought-in frames. Layout sizes, load studies and programming are schematic.')}</p>
+      <p>{tr('本例采用三段桅杆与滑轮架，加长节、箱体仅作工艺对照。机械加工指零件机加，主机装调含整机装配与检查。默认按整机顺序等待缺件，也可优先装配零件已备齐的整机。七日交付以客户签收为准，厂内完工单独核算。|Three mast sections and sheave frame. Housing and extension are optional studies. Machining covers parts. Rig assembly includes final inspection. FIFO or ready-first. Delivery is measured at customer receipt, separately from completion.')}</p>
       <PlaybackStats stats={s.stats} tr={tr}/>
       <p>{tr('七日预测基于 70 天模拟有效工时和十条示意供应路线。预测日期固定在 2026 年 12 月 22 日收班，次日起算。数字工程师采用本地规则。|Forecast uses 70 simulated days and ten illustrative supply routes with a fixed cut-off on Dec 22, 2026. The assistant uses local rules.')}</p>
       <p>{tr('鸟瞰中的物流车辆、行车和设备动作是循环演示，与排产时钟独立。拖动或缩放会暂时停止自动旋转。点击暂停键可停止自动旋转与厂区动态。|Yard traffic, cranes and machinery in the aerial view are illustrative loops independent of the schedule. Interaction suspends rotation. Pause stops ambient motion.')}</p>
       <p>{tr('总平面使用模拟 GIS，正北朝上。地块、周边道路、建筑尺寸和出入口按示例物流关系布置，未使用实测坐标。蓝线表示钢板入库，薄荷绿线表示跨厂转运和整机发运。|North is up in site plan mode. Parcels, roads, dimensions and gates use an illustrative local grid without survey coordinates. Blue shows steel arrivals. Mint shows transfers and dispatch.')}</p>
       <p>{tr('整机包含十类部件，配套供应与厂内制造路线均为示意。七条路线含 70 个可回放工步。相同作业共用工位模型，时间条展示首件先后关系，动画按工步压缩。|Ten supply routes. Seven studies with 70 playable steps share representative cells. Timelines show first-piece precedence. Playback is compressed.')}</p>
-      <p>{tr('拆解展示 122 个示例图号和 754 个装配位置，尺寸和材料未经实机校核。22 种板件可按图号或同材同厚试排。切割按名义轮廓估算，每次穿孔 2 秒，空移 600 mm/s。刀路不能用于机床。|122 sample part numbers and 754 placements. Dimensions and materials are unverified. Nest 22 plate types individually or by grade and gauge. Nominal paths use 2 s per pierce and 600 mm/s rapid. No machine code.')}</p>
-      <p>{tr('未关联排版时采用六件参考工时。制造办公室载入套料方案试排后，按整板刀路、各图号数量和切割顺序计算单日放行和七日预计产量。|Default cutting uses a six-piece reference. Linked patterns drive shift releases and weekly output from plate quantities and actual path order.')}</p>
-      <p>{tr('单日工位试算按日计划，单班 8 小时，空线开工。每台对应一套中桅杆示例件，其他总成假定齐套。两次转运共享车辆，转运耗时 260 / 410 秒，空返 160 秒。等料按焊接班组相邻任务间空闲累计。|Daily plan, one 8 h shift from empty. One example mast kit per rig. Other assemblies assumed available. Two shared fleet trips at 260 / 410 s plus 160 s return. Weld idle sums gaps between jobs per team.')}</p>
-      <p>{tr('工艺连线表示交接关系。设备动作按压缩时间播放，工时、瓶颈和产量均为试算。星号表示未应用的本地试改，刷新即还原。|Flow lines show handoffs. Animations are compressed. All timings and outputs are estimates. * means local draft. Reload to reset.')}</p>
+      <p>{tr('拆解展示 122 个示例图号和 754 个装配位置，尺寸和材料未经实机校核。22 种板件可按图号或按相同材质和板厚模拟排样。切割按名义轮廓估算，每次穿孔 2 秒，空移 600 mm/s。刀路不能用于机床。|122 sample part numbers and 754 placements. Dimensions and materials are unverified. Nest 22 plate types individually or by grade and gauge. Nominal paths use 2 s per pierce and 600 mm/s rapid. No machine code.')}</p>
+      <p>{tr('未关联排版时采用六件参考工时。制造办公室载入套料方案并模拟排产后，按整板刀路、各图号数量和切割顺序计算单日放行和七日预计产量。|Default cutting uses a six-piece reference. Linked patterns drive shift releases and weekly output from plate quantities and actual path order.')}</p>
+      <p>{tr('单日工位模拟采用当天计划，单班 8 小时，空线开工。每台对应一套中桅杆示例件，其他总成按零件已备齐处理。两次转运共享车辆，转运耗时 260 / 410 秒，空返 160 秒。等料按焊接班组相邻任务间空闲累计。|Daily plan, one 8 h shift from empty. One example mast kit per rig. Other assemblies assumed available. Two shared fleet trips at 260 / 410 s plus 160 s return. Weld idle sums gaps between jobs per team.')}</p>
+      <p>{tr('工艺连线表示交接关系。设备动作按压缩时间播放，工时、瓶颈和产量均为模拟结果。星号表示未应用的本地试改，刷新即还原。|Flow lines show handoffs. Animations are compressed. All timings and outputs are estimates. * means local draft. Reload to reset.')}</p>
       </>}
     </article></div>}
   </main>
